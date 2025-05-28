@@ -1,5 +1,5 @@
 default:
-  image: node:lts-alpine
+  image: node:lts
 
 stages:
   - build
@@ -11,6 +11,10 @@ build:
   script:
     - npm install
     - npm run build
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
 
 test:
   stage: test
@@ -21,6 +25,8 @@ test:
 deploy:
   stage: deploy
   script:
+    - curl -fsSL "https://tsuru.io/get" | bash
+    - tsuru target add impaas https://impaas.uk -s
     - tsuru app deploy --app drp38 --dockerfile Dockerfile
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "merge_request_event"'
