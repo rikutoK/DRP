@@ -26,14 +26,16 @@ test:
     # Add more tests here?
 
 deploy:
+  image: docker:stable
   stage: deploy
   script:
+    - apk add --no-cache bash curl
     - curl -fsSL "https://tsuru.io/get" | bash
     - tsuru target add impaas https://impaas.uk -s
-    - tsuru app deploy --app drp38 --dockerfile Dockerfile
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: never  # Skip on MR pipeline
-    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
-      when: always
+    - TSURU_TOKEN="$TSURU_TOKEN_UI tsuru app deploy --app drp38 --dockerfile Dockerfile
+  # rules:
+  #   - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "merge_request_event"'
+  #     when: never  # Skip on MR pipeline
+  #   - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+  #     when: always
   environment: production
