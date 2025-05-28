@@ -12,8 +12,7 @@
   "dependencies": {
     "mime-types": "^2.1.35",
     "mysql2": "^3.10.3",
-    "next": "14.2.5",
-    "next-auth": "^5.0.0-beta.19",
+    "next": "^14.2.29",
     "prettier": "^3.3.3",
     "react": "^18",
     "react-dom": "^18"
@@ -46,7 +45,6 @@
       "name": "Kishan Sambhi",
       "email": "kss22@ic.ac.uk"
     },
-    
     {
       "name": "Matthew Alex",
       "email": "ma4723@ic.ac.uk"

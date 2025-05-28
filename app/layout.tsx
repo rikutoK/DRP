@@ -1,9 +1,6 @@
-import { Client } from "@/components/Client"
-
 import "./globals.css"
 
 import { Metadata } from "next"
-import { SessionProvider } from "next-auth/react"
 import { Inter } from "next/font/google"
 
 // Next object for information in the HTML head
@@ -22,7 +19,7 @@ const RootLayout = ({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <Client>{children}</Client>
+        {children}
       </body>
     </html>
   )
