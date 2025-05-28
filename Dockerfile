@@ -1,5 +1,5 @@
 # Use the official Node.js image as the base image
-FROM node:lts
+FROM node:lts-alpine
 
 # Set the working directory
 WORKDIR /app
@@ -10,7 +10,7 @@ RUN mkdir /app/.next
 
 
 # Copy package.json and package-lock.json
-COPY package*.json ./
+COPY --chown=node:node package*.json ./
 
 # Make a user node & group
 
@@ -18,7 +18,7 @@ COPY package*.json ./
 RUN npm install
 
 # Copy the rest of the application code
-COPY . .
+COPY --chown=node:node . .
 
 # Build the Next.js application
 RUN npm run build
@@ -28,7 +28,6 @@ RUN npm run build
 EXPOSE 3000
 
 # Switch to user node
-RUN chown -R node:node /app
 RUN chown -R node:node /uploads
 USER node
 

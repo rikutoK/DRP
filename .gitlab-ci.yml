@@ -1,0 +1,36 @@
+default:
+  image: node:lts
+
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  script:
+    - npm install
+    - npm run build
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+test:
+  stage: test
+  script:
+    - npm run lint
+    # Add more tests here?
+
+deploy:
+  stage: deploy
+  script:
+    - curl -fsSL "https://tsuru.io/get" | bash
+    - tsuru target add impaas https://impaas.uk -s
+    - tsuru app deploy --app drp38 --dockerfile Dockerfile
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never  # Skip on MR pipeline
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+      when: always
+  environment: production

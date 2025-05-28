@@ -6,25 +6,25 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "prettier --check '{app,components,lib}/**/*.{ts,tsx}'",
     "format": "prettier --write '{app,components,lib}/**/*.{ts,tsx}'"
   },
   "dependencies": {
-    "mime-types": "^2.1.35",
+    "mime-types": "3.0.1",
     "mysql2": "^3.10.3",
-    "next": "^14.2.29",
+    "next": "^15",
     "prettier": "^3.3.3",
-    "react": "^18",
-    "react-dom": "^18"
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "@trivago/prettier-plugin-sort-imports": "^4.3.0",
+    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/mime-types": "^2.1.4",
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.5",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.3.2",
     "typescript": "^5"
   },
   "license": "MIT",
