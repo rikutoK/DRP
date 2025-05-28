@@ -1,6 +1,9 @@
 default:
   image: node:lts
 
+variables:
+  TSURU_TOKEN: $TSURU_TOKEN_UI
+
 stages:
   - build
   - test
