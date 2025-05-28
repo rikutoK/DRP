@@ -1,0 +1,30 @@
+default:
+  image: node:lts-alpine
+
+stages:
+  - build
+  - test
+  - deploy
+
+build:
+  stage: build
+  script:
+    - npm install
+    - npm run build
+
+test:
+  stage: test
+  script:
+    - npm run lint
+    # Add more tests here?
+
+deploy:
+  stage: deploy
+  script:
+    - tsuru app deploy --app drp38 --dockerfile Dockerfile
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: never  # Skip on MR pipeline
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+      when: always
+  environment: production
