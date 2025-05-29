@@ -1,4 +1,5 @@
 import { type Listing, getListings } from "@/lib/data"
+
 import Card from "../ui/Card"
 import Link from "next/link"
 
@@ -19,17 +20,12 @@ export default async function Page() {
           height: "100vh",
         }}
       >
-        {data.map((listing) => (
-          <Link
-            key={listing.id}
-            href={`/browse/${listing.id}`}
-            style={{ textDecoration: "none", color: "inherit" }}
-          >
+        {data.map(listing => (
+          <Link key={listing.id} href={`/browse/${listing.id}`} style={{ textDecoration: "none", color: "inherit" }}>
             <Card title={listing.title}>
               <p>{listing.description}</p>
               <p>
-                <strong>Available:</strong> {listing.startDate} to{" "}
-                {listing.endDate}
+                <strong>Available:</strong> {listing.startDate} to {listing.endDate}
               </p>
               <p>
                 <strong>Price:</strong> £{listing.price}
