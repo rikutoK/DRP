@@ -7,8 +7,8 @@ export type Listing = {
   description: string
   size: number
   price: number
-  startDate: Date
-  endDate: Date
+  start_date: Date
+  end_date: Date
   photos: string[]
 }
 
@@ -23,11 +23,11 @@ export async function getListings(): Promise<Listing[]> {
 
 export async function addListing(listing: Omit<Listing, "id">): Promise<Listing> {
   console.log("Adding listing:", listing)
-  const { title, description, size, price, startDate, endDate, photos } = listing
+  const { title, description, size, price, start_date, end_date, photos } = listing
   await createTableIfNotExists()
   const [result] = await connection.query(
     "INSERT INTO listings (title, description, size, price, start_date, end_date, photos) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [title, description, size, price, startDate, endDate, JSON.stringify(photos)],
+    [title, description, size, price, start_date, end_date, JSON.stringify(photos)],
   )
   const insertId = (result as any).insertId
   return {
@@ -36,8 +36,23 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
     description,
     size,
     price,
-    startDate,
-    endDate,
+    start_date,
+    end_date,
     photos,
+  }
+}
+
+export async function getListingById(id: number): Promise<Listing | null> {
+  const [rows] = await connection.query<any[]>(
+    `SELECT id, title, description, size, price, start_date, end_date, photos
+     FROM listings
+     WHERE id = ?`,
+    [id],
+  )
+  if (rows.length === 0) return null
+  // TODO: parse JSON photos if needed
+  const row = rows[0]
+  return {
+    ...row,
   }
 }

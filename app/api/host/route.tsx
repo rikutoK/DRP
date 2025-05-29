@@ -17,8 +17,8 @@ export async function POST(request: NextRequest) {
     description: description as string,
     size: Number(size),
     price: Number(price),
-    startDate: new Date(startDate),
-    endDate: new Date(endDate),
+    start_date: new Date(startDate),
+    end_date: new Date(endDate),
     photos: photos as string[],
   })
 
