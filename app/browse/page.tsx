@@ -20,22 +20,34 @@ export default async function Page() {
           height: "100vh",
         }}
       >
-        {data.map(listing => (
-          <Link key={listing.id} href={`/browse/${listing.id}`} style={{ textDecoration: "none", color: "inherit" }}>
-            <Card title={listing.title}>
-              <p>{listing.description}</p>
-              <p>
-                <strong>Available:</strong> {listing.startDate} to {listing.endDate}
-              </p>
-              <p>
-                <strong>Price:</strong> £{listing.price}
-              </p>
-              <p>
-                <strong>Size:</strong> {listing.size} sqft
-              </p>
-            </Card>
-          </Link>
-        ))}
+        {data.map(listing => {
+          const start = listing.start_date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          })
+          const end = listing.end_date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric",
+          })
+          return (
+            <Link key={listing.id} href={`/browse/${listing.id}`} style={{ textDecoration: "none", color: "inherit" }}>
+              <Card title={listing.title}>
+                <p>{listing.description}</p>
+                <p>
+                  <strong>Available:</strong> {start} - {end}
+                </p>
+                <p>
+                  <strong>Price:</strong> £{listing.price}
+                </p>
+                <p>
+                  <strong>Size:</strong> {listing.size} sqft
+                </p>
+              </Card>
+            </Link>
+          )
+        })}
       </nav>
 
       {/* Main Content */}

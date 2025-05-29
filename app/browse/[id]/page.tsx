@@ -5,18 +5,26 @@ import { notFound } from "next/navigation"
 
 export const dynamic = "force-dynamic"
 
-type Props = { params: { id: string } }
-
-export default async function ListingPage({ params }: Props) {
-  const listing = await getListingById(Number(params.id))
+export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const listing = await getListingById(Number(id))
   if (!listing) return notFound()
-
+  const start = listing.start_date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  })
+  const end = listing.end_date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  })
   return (
     <div style={{ maxWidth: 600, margin: "2rem auto", fontFamily: "sans-serif" }}>
       <Card title={listing.title}>
         <p>{listing.description}</p>
         <p>
-          <strong>Available:</strong> {listing.startDate} to {listing.endDate}
+          <strong>Available:</strong> {start} - {end}
         </p>
         <p>
           <strong>Price:</strong> £{listing.price}
