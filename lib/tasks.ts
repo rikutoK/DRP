@@ -11,9 +11,20 @@ import connection from "./db"
  */
 const createTableIfNotExists = async () => {
   const sql =
-    "CREATE TABLE IF NOT EXISTS `tasks` (`id` INT(11) AUTO_INCREMENT, `task` TEXT, `file` TEXT, `completed` BOOLEAN DEFAULT FALSE, `uid` TEXT, PRIMARY KEY (`id`))"
+    `CREATE TABLE IF NOT EXISTS listings (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        title VARCHAR(255) NOT NULL,
+        description TEXT NOT NULL,
+        size INT NOT NULL,
+        price DECIMAL(10, 2) NOT NULL,
+        start_date DATETIME NOT NULL,
+        end_date DATETIME NOT NULL,
+        photos TEXT
+    )`
   await connection.query(sql)
 }
+
+export default createTableIfNotExists
 
 /**
  * Update status of a todo task
