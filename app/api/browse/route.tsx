@@ -1,5 +1,6 @@
-import { NextResponse } from 'next/server'
-import { getListings, type Listing } from '@/lib/data'
+import { type Listing, getListings } from "@/lib/data"
+
+import { NextResponse } from "next/server"
 
 export async function GET() {
   const listings: Listing[] = await getListings()

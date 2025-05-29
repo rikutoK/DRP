@@ -1,21 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getListings, addListing, type Listing } from '@/lib/data'
+import { type Listing, addListing, getListings } from "@/lib/data"
+
+import { NextRequest, NextResponse } from "next/server"
 
 export async function POST(request: NextRequest) {
-  console.log('Received request to add a new listing')
+  console.log("Received request to add a new listing")
   const data = await request.json()
   const { title, description, size, price, startDate, endDate, photos } = data
 
   // rudimentary server-side validation
-  if (
-    !title ||
-    !description ||
-    typeof size !== 'number' ||
-    typeof price !== 'number' ||
-    !startDate ||
-    !endDate
-  ) {
-    return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+  if (!title || !description || typeof size !== "number" || typeof price !== "number" || !startDate || !endDate) {
+    return NextResponse.json({ error: "Missing fields" }, { status: 400 })
   }
 
   const newItem = await addListing({

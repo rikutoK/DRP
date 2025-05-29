@@ -10,8 +10,7 @@ import connection from "./db"
  * Create a Tasks table if it doesn't exist
  */
 const createTableIfNotExists = async () => {
-  const sql =
-    `CREATE TABLE IF NOT EXISTS listings (
+  const sql = `CREATE TABLE IF NOT EXISTS listings (
         id INT AUTO_INCREMENT PRIMARY KEY,
         title VARCHAR(255) NOT NULL,
         description TEXT NOT NULL,
