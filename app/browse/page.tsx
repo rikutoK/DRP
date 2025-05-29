@@ -1,6 +1,8 @@
 import Card from '../ui/Card';
 import { type Listing, getListings } from '@/lib/data'
 
+export const dynamic = 'force-dynamic'
+
 export default async function Page() {
     const data: Listing[] = await getListings();
     console.log(data); // Log the fetched data for debugging
