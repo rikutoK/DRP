@@ -1,136 +1,294 @@
 "use client"
 
-import React, { useState } from "react"
+import { useRouter } from "next/navigation"
+import { ChangeEvent, FormEvent, useState } from "react"
 
-export default function Page() {
-  const [photos, setPhotos] = useState<File[]>([])
-  const [error, setError] = useState<string>("")
+//TODO: Integrate the prohibited item tags, address, pictures etc into the
+// database
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return
-    const filesArray = Array.from(e.target.files)
-    setPhotos(filesArray)
+type Stage1 = {
+  title: string
+  description: string
+  size: string
+  price: string
+  startDate: string
+  endDate: string
+  photos: File[]
+}
+
+type Stage2 = {
+  prohibitedItems: string[]
+  about: string
+}
+
+export default function HostForm() {
+  const router = useRouter()
+  const [step, setStep] = useState<1 | 2>(1)
+  const [stage1, setStage1] = useState<Stage1>({
+    title: "",
+    description: "",
+    size: "",
+    price: "",
+    startDate: "",
+    endDate: "",
+    photos: [],
+  })
+  const [stage2, setStage2] = useState<Stage2>({
+    prohibitedItems: [],
+    about: "",
+  })
+
+  /* TODO: Error messages ? */
+  const [error, setError] = useState("")
+
+  /* Handler for all the text/number/date inputs on stage 1 of the form by  using
+   each input's name attribute to know which piece of state to update */
+  function onStage1Change(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = e.target
+
+    /* Make new object copying all of prev and then overrided name */
+    setStage1(prev => ({ ...prev, [name]: value }))
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
+  /* Special because e.target.files is a FileList | null type not a string */
+  function onPhotosChange(e: ChangeEvent<HTMLInputElement>) {
+    const files = e.currentTarget.files
+    if (!files) return
+
+    setStage1(prev => ({
+      ...prev,
+      photos: Array.from(files),
+    }))
+  }
+
+  function onStage2Change(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    const { name, value } = e.target
+    setStage2(prev => ({ ...prev, [name]: value }))
+  }
+
+  /* Allows the enter key to register a new tag */
+  function onProhibitedKey(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Enter") {
+      /* Stop browser's default behaviour of submitting the form */
+      e.preventDefault()
+
+      const v = (e.currentTarget.value || "").trim()
+      if (v && !stage2.prohibitedItems.includes(v)) {
+        /* Only add tag if items not already in list and item non-empty */
+        setStage2(prev => ({
+          ...prev,
+          prohibitedItems: [...prev.prohibitedItems, v],
+        }))
+
+        /* Reset the array instance for the new tag */
+        e.currentTarget.value = ""
+      }
+    }
+  }
+
+  /* Handler for when the user presses the x button on an existing tag */
+  function removeProhibited(item: string) {
+    setStage2(prev => ({
+      ...prev,
+      prohibitedItems: prev.prohibitedItems.filter(x => x !== item),
+    }))
+  }
+
+  function next() {
+    /* Simple front end check that everythings been filled in */
+    const { title, description, size, price, startDate, endDate } = stage1
+    if (!title || !description || !size || !price || !startDate || !endDate) {
+      setError("Please fill in all required fields.")
+      return
+    }
+    /* Everythings filled so theres no error, wipe any old error message in
+       the state */
     setError("")
+    setStep(2)
+  }
 
-    const formData = new FormData(e.currentTarget)
+  function back() {
+    setError("")
+    setStep(1)
+  }
 
-    const title = formData.get("title") as string | null
-    const description = formData.get("description") as string | null
-    const sizeStr = formData.get("size") as string | null
-    const priceStr = formData.get("price") as string | null
-    const startDate = formData.get("startDate") as Date | null
-    const endDate = formData.get("endDate") as Date | null
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    try {
+      setError("")
+      const payload = {
+        title: stage1.title,
+        description: stage1.description,
+        size: Number(stage1.size),
+        price: Number(stage1.price),
+        startDate: stage1.startDate,
+        endDate: stage1.endDate,
+        photos: [], // TODO: file‐upload not yet wired
+      }
+      const res = await fetch("/api/host", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+      /* If something went wrong throw an error which is then caught right below */
+      if (!res.ok) throw new Error(await res.text())
 
-    // Validation
-    if (!title || !description || !sizeStr || !priceStr || !startDate || !endDate) {
-      setError("Please fill in all fields.")
-      return
+      /* Go back to listings page */
+      router.push("/browse")
+    } catch (err: any) {
+      setError(err.message || "Submission failed")
     }
-
-    // if (photos.length < 2) {
-    //   setError("Please upload at least 2 photos.");
-    //   return;
-    // }
-
-    const size = Number(sizeStr)
-    const price = Number(priceStr)
-
-    if (isNaN(size) || isNaN(price)) {
-      setError("Size and Price must be numbers.")
-      return
-    }
-
-    // All good - now you can process or send the data
-    console.log({
-      title,
-      description,
-      size,
-      price,
-      startDate,
-      endDate,
-      photos,
-    })
-
-    const res = await fetch("/api/host", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title,
-        description,
-        size,
-        price,
-        startDate,
-        endDate,
-      }),
-    })
-
-    if (!res.ok) {
-      setError("Failed to save listing.")
-      return
-    }
-
-    alert("Listing saved successfully!")
-
-    // on success, redirect back to listings page (or refresh)
-    // router.push('/listings')
   }
 
   return (
     <div style={{ maxWidth: 600, margin: "2rem auto", fontFamily: "sans-serif" }}>
-      <h1>Space Listing Form</h1>
+      <h1>Host your space</h1>
+
+      {/* Conditionally render error state if error exists right now */}
       {error && <p style={{ color: "red" }}>{error}</p>}
 
-      <form onSubmit={handleSubmit}>
-        <label>
-          Title:
+      {/* Conditionally render form on step. Note that in react, state 
+          changes automatically trigger re-renders */}
+      {step === 1 && (
+        /* Catch browser's default enter key behaviour to try to move on to 
+           the next stage instead of trying to submit the form */
+        <form
+          onSubmit={e => {
+            e.preventDefault()
+            next()
+          }}
+        >
+          <label>
+            Address (title)
+            <br />
+            <input
+              name="title"
+              type="text"
+              value={stage1.title}
+              onChange={onStage1Change}
+              style={{ width: "100%", marginBottom: 10 }}
+              required
+            />
+          </label>
+          <label>
+            Available space description
+            <br />
+            <textarea
+              name="description"
+              rows={3}
+              value={stage1.description}
+              onChange={onStage1Change}
+              style={{ width: "100%", marginBottom: 10 }}
+              required
+            />
+          </label>
+          <label>
+            Size (sqft)
+            <br />
+            <input
+              name="size"
+              type="number"
+              min="0"
+              value={stage1.size}
+              onChange={onStage1Change}
+              style={{ width: "100%", marginBottom: 10 }}
+              required
+            />
+          </label>
+          <label>
+            Price <br />
+            <input
+              name="price"
+              type="number"
+              min="0"
+              value={stage1.price}
+              onChange={onStage1Change}
+              style={{ width: "100%", marginBottom: 10 }}
+              required
+            />
+          </label>
+          <label>
+            Available from / to
+            <br />
+            <input
+              name="startDate"
+              type="date"
+              value={stage1.startDate}
+              onChange={onStage1Change}
+              style={{ marginRight: 10 }}
+              required
+            />
+            <input name="endDate" type="date" value={stage1.endDate} onChange={onStage1Change} required />
+          </label>
           <br />
-          <input name="title" type="text" style={{ width: "100%", marginBottom: 10 }} required />
-        </label>
-
-        <label>
-          Description of the space:
           <br />
-          <textarea name="description" rows={4} style={{ width: "100%", marginBottom: 10 }} required />
-        </label>
+          <label>
+            Photos
+            <br />
+            <input name="photos" type="file" multiple accept="image/*" onChange={onPhotosChange} />
+          </label>
+          <p>{stage1.photos.length} photo(s) selected</p>
 
-        <label>
-          Size (area in sqft):
-          <br />
-          <input name="size" type="number" min="0" style={{ width: "100%", marginBottom: 10 }} required />
-        </label>
+          <button type="button" onClick={next} style={{ padding: "0.5rem 1rem" }}>
+            Next
+          </button>
+        </form>
+      )}
 
-        <label>
-          Price:
-          <br />
-          <input name="price" type="number" min="0" style={{ width: "100%", marginBottom: 10 }} required />
-        </label>
+      {step === 2 && (
+        <form onSubmit={submit}>
+          <h2>Personal preferences</h2>
 
-        <label>
-          Date range available:
-          <br />
-          <input name="startDate" type="date" style={{ marginRight: 10 }} required />
-          <input name="endDate" type="date" required />
-        </label>
+          <label>
+            Prohibited items (press Enter to add)
+            <br />
+            <input
+              type="text"
+              placeholder="e.g. liquids"
+              onKeyDown={onProhibitedKey}
+              style={{ width: "100%", marginBottom: 10 }}
+            />
+          </label>
+          <div style={{ marginBottom: 10 }}>
+            {stage2.prohibitedItems.map(item => (
+              <span
+                key={item}
+                style={{
+                  display: "inline-block",
+                  padding: "2px 6px",
+                  margin: "0 4px 4px 0",
+                  background: "#ddd",
+                  cursor: "pointer",
+                }}
+                onClick={() => removeProhibited(item)}
+              >
+                {item} ×
+              </span>
+            ))}
+          </div>
 
-        <br />
-        <br />
+          <label>
+            A bit about you
+            <br />
+            <textarea
+              name="about"
+              rows={3}
+              value={stage2.about}
+              onChange={onStage2Change}
+              style={{ width: "100%", marginBottom: 10 }}
+            />
+          </label>
 
-        <label>
-          Photos upload:
-          <br />
-          <input name="photos" type="file" multiple accept="image/*" onChange={handlePhotoChange} />
-        </label>
-
-        <p>{photos.length} photo(s) selected</p>
-
-        <button type="submit" style={{ padding: "0.5rem 1rem" }}>
-          Submit
-        </button>
-      </form>
+          <div style={{ display: "flex", gap: 10 }}>
+            <button type="button" onClick={back} style={{ padding: "0.5rem 1rem" }}>
+              Back
+            </button>
+            <button type="submit" style={{ padding: "0.5rem 1rem" }}>
+              Submit
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   )
 }
