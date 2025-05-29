@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
-import connection from '@/lib/db'
+import connection from "@/lib/db"
+
+import { NextRequest, NextResponse } from "next/server"
 
 export async function POST(req: NextRequest) {
   try {

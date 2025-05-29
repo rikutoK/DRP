@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
+import { useState } from "react"
 
 export default function Page() {
   const [result, setResult] = useState<string | null>(null)
@@ -8,14 +8,14 @@ export default function Page() {
 
   const handleClick = async () => {
     try {
-      const res = await fetch('/api/drop', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/drop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
       })
 
       const data = await res.json()
 
-      if (!res.ok) throw new Error(data.error || 'Unknown error')
+      if (!res.ok) throw new Error(data.error || "Unknown error")
 
       setResult(JSON.stringify(data.result, null, 2))
       setError(null)
