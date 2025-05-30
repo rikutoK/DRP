@@ -1,7 +1,8 @@
+import BackButton from "@/app/ui/Back"
 import { type Listing, getListingById } from "@/lib/data"
 
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, useRouter } from "next/navigation"
 
 export const dynamic = "force-dynamic"
 
@@ -29,9 +30,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
     <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
       {/* Back button */}
       <div style={{ marginBottom: "1rem" }}>
-        <Link href="/browse" style={{ textDecoration: "none" }}>
-          ← Back to all listings
-        </Link>
+        <BackButton text = "← Back to all listings"/>
       </div>
 
       {/* Title */}
