@@ -30,7 +30,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
     <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
       {/* Back button */}
       <div style={{ marginBottom: "1rem" }}>
-        <BackButton text = "← Back to all listings"/>
+        <BackButton text="← Back to all listings" />
       </div>
 
       {/* Title */}

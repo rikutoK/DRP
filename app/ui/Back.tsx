@@ -1,13 +1,13 @@
-"use client";
+"use client"
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation"
 
 interface BackButtonProps {
-  text?: string;
+  text?: string
 }
 
 export default function BackButton({ text = "← Back" }: BackButtonProps) {
-  const router = useRouter();
+  const router = useRouter()
 
   return (
     <button
@@ -25,5 +25,5 @@ export default function BackButton({ text = "← Back" }: BackButtonProps) {
     >
       {text}
     </button>
-  );
+  )
 }
