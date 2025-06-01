@@ -31,9 +31,22 @@ export default async function Page() {
             month: "long",
             year: "numeric",
           })
+
+          /* If photos available use first one as thumbnail, else use
+             default placeholder */
+          const thumbnailUrl = listing.photos.length > 0 ? listing.photos[0] : "/drp38-uploads/placeholder.jpg"
+
           return (
             <Link key={listing.id} href={`/browse/${listing.id}`} style={{ textDecoration: "none", color: "inherit" }}>
               <Card title={listing.title}>
+                {/* Thumbnail image */}
+                <div style={{ marginBottom: "0.5rem" }}>
+                  <img
+                    src={thumbnailUrl}
+                    alt={listing.title}
+                    style={{ width: "100%", height: "auto", borderRadius: 4 }}
+                  />
+                </div>
                 <p>{listing.description}</p>
                 <p>
                   <strong>Available:</strong> {start} - {end}
@@ -50,7 +63,7 @@ export default async function Page() {
         })}
       </nav>
 
-      {/* Main Content */}
+      {/* Map */}
       <main style={{ flex: 1, padding: "1rem" }}>
         <h1>Map of locations</h1>
         <p>goes here</p>

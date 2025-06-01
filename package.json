@@ -10,6 +10,7 @@
     "format": "prettier --write '{app,components,lib}/**/*.{ts,tsx}'"
   },
   "dependencies": {
+    "formidable": "^3.5.4",
     "mime-types": "3.0.1",
     "mysql2": "^3.10.3",
     "next": "^15",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+    "@types/formidable": "^3.4.5",
     "@types/mime-types": "^2.1.4",
     "@types/node": "^22",
     "@types/react": "^19",
