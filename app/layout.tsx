@@ -5,8 +5,8 @@ import { Inter } from "next/font/google"
 
 // Next object for information in the HTML head
 export const metadata: Metadata = {
-  title: "DRP38",
-  description: "App for DRP group 38",
+  title: "uStore",
+  description: "uStore - Student storage made simple.",
 }
 
 const inter = Inter({ subsets: ["latin"] })
