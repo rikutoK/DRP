@@ -43,7 +43,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "At least one image is required" }, { status: 400 })
     }
 
-    const UPLOAD_DIR = path.join(process.cwd(), "/drp38-uploads")
+    const UPLOAD_DIR = path.join(process.cwd(), "/public/drp38-uploads")
+
+
     if (!fs.existsSync(UPLOAD_DIR)) {
       fs.mkdirSync(UPLOAD_DIR, { recursive: true })
     }
@@ -59,7 +61,6 @@ export async function POST(request: NextRequest) {
       /* Convert stream of bytes to buffer for fs.writeFile */
       const buffer = Buffer.from(await file.arrayBuffer())
       await fs.promises.writeFile(filePath, buffer)
-
       savedPaths.push(`/drp38-uploads/${uniqueName}`)
     }
 
