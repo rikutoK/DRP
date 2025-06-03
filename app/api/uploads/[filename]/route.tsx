@@ -7,7 +7,7 @@ import path from "path"
 export async function GET(request: Request, { params }: { params: Promise<{ filename: string }> }) {
   const { filename } = await params
   /* build absolute path /app/uploads/someImage.png */
-  const filePath = path.join(process.cwd(), "uploads", filename)
+  const filePath = path.join(process.env.UPLOAD_DIR || "/uploads", filename)
 
   /* return 404 if not exists */
   if (!fs.existsSync(filePath)) {
