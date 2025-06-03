@@ -37,7 +37,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         {/* Back button */}
         <BackButton text="← Back to all listings" />
         {/* Title */}
-        <h1 className="my-6 text-5xl">{listing.title}</h1>
+        <h1 className="my-6 text-5xl">{listing.street}</h1>
 
         {/* Top section: description + gallery */}
         <div className="flex gap-8 mb-8">

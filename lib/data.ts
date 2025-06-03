@@ -3,7 +3,12 @@ import { createListingsTableIfNotExists } from "./tasks"
 
 export type Listing = {
   id: number
-  title: string
+  street: string
+  city: string
+  postcode: string
+  country: string
+  latitude: number
+  longitude: number
   description: string
   size: number
   price: number
@@ -23,16 +28,47 @@ export async function getListings(): Promise<Listing[]> {
 
 export async function addListing(listing: Omit<Listing, "id">): Promise<Listing> {
   console.log("Adding listing:", listing)
-  const { title, description, size, price, start_date, end_date, photos } = listing
+  const {
+    street,
+    city,
+    postcode,
+    country,
+    latitude,
+    longitude,
+    description,
+    size,
+    price,
+    start_date,
+    end_date,
+    photos,
+  } = listing
   await createListingsTableIfNotExists()
   const [result] = await connection.query(
-    "INSERT INTO listings (title, description, size, price, start_date, end_date, photos) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [title, description, size, price, start_date, end_date, JSON.stringify(photos)],
+    "INSERT INTO listings (street, city, postcode, country, latitude, longitude, description, size, price, start_date, end_date, photos) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [
+      street,
+      city,
+      postcode,
+      country,
+      latitude,
+      longitude,
+      description,
+      size,
+      price,
+      start_date,
+      end_date,
+      JSON.stringify(photos),
+    ],
   )
   const insertId = (result as any).insertId
   return {
     id: insertId,
-    title,
+    street,
+    city,
+    postcode,
+    country,
+    latitude,
+    longitude,
     description,
     size,
     price,
@@ -45,7 +81,7 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
 export async function getListingById(id: number): Promise<Listing | null> {
   await createListingsTableIfNotExists()
   const [rows] = await connection.query<any[]>(
-    `SELECT id, title, description, size, price, start_date, end_date, photos
+    `SELECT *
      FROM listings
      WHERE id = ?`,
     [id],

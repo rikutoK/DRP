@@ -12,7 +12,12 @@ import connection from "./db"
 export const createListingsTableIfNotExists = async () => {
   const sql = `CREATE TABLE IF NOT EXISTS listings (
         id INT AUTO_INCREMENT PRIMARY KEY,
-        title VARCHAR(255) NOT NULL,
+        street VARCHAR(255) NOT NULL,
+        city VARCHAR(100) NOT NULL,
+        postcode VARCHAR(20) NOT NULL,
+        country VARCHAR(100) NOT NULL,
+        latitude DECIMAL(9, 6) NOT NULL,
+        longitude DECIMAL(9, 6) NOT NULL,
         description TEXT NOT NULL,
         size INT NOT NULL,
         price DECIMAL(10, 2) NOT NULL,

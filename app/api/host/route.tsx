@@ -1,4 +1,6 @@
+import { Address } from "@/lib/address"
 import { addListing } from "@/lib/data"
+import { getCoordinates } from "@/lib/geolocation"
 
 import fs from "fs"
 import { NextRequest, NextResponse } from "next/server"
@@ -18,8 +20,10 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData()
 
-    /* Extract each text field (string | null) */
-    const title = formData.get("title")?.toString() || ""
+    const street = formData.get("street")?.toString() || ""
+    const city = formData.get("city")?.toString() || ""
+    const postcode = formData.get("postcode")?.toString() || ""
+    const country = formData.get("country")?.toString() || ""
     const description = formData.get("description")?.toString() || ""
     const sizeStr = formData.get("size")?.toString() || ""
     const priceStr = formData.get("price")?.toString() || ""
@@ -29,12 +33,31 @@ export async function POST(request: NextRequest) {
     /* Basic server-side validation of required text fields */
     const size = Number(sizeStr)
     const price = Number(priceStr)
-    if (!title || !description || isNaN(size) || isNaN(price) || !startDate || !endDate) {
+    if (
+      !street ||
+      !city ||
+      !postcode ||
+      !country ||
+      !description ||
+      isNaN(size) ||
+      isNaN(price) ||
+      !startDate ||
+      !endDate
+    ) {
       return NextResponse.json(
         /* TODO: Better errors? */
         { error: "Missing or invalid title/description/size/price/date" },
         { status: 400 },
       )
+    }
+
+    const coord = await getCoordinates(postcode)
+    if (!coord) {
+      return NextResponse.json({ error: "Invalid postcode" }, { status: 400 })
+    }
+    const { latitude, longitude } = coord
+    if (isNaN(latitude) || isNaN(longitude)) {
+      return NextResponse.json({ error: "Invalid coordinates from postcode" }, { status: 400 })
     }
 
     /* Get all entries named "photos" (html input name of form section).
@@ -59,7 +82,12 @@ export async function POST(request: NextRequest) {
     }
 
     const newItem = await addListing({
-      title,
+      street,
+      city,
+      postcode,
+      country,
+      latitude: Number(latitude),
+      longitude: Number(longitude),
       description,
       size,
       price,
