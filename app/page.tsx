@@ -1,4 +1,3 @@
-import Footer from "./ui/Footer"
 import Review from "./ui/Reviews"
 import StartButtons from "./ui/StartButtons"
 
@@ -52,7 +51,6 @@ export default function HomePage() {
         {/* Map here */}
         <StartButtons />
       </section>
-      <Footer />
     </main>
   )
 }

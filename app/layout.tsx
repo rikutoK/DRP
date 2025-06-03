@@ -1,4 +1,5 @@
 import "./globals.css"
+import Footer from "./ui/Footer"
 
 import { Metadata } from "next"
 import { Inter } from "next/font/google"
@@ -18,7 +19,10 @@ const RootLayout = ({
 }>) => {
   return (
     <html lang="en">
-      <body className={inter.className}>{children}</body>
+      <body className={inter.className}>
+        {children}
+        <Footer />
+      </body>
     </html>
   )
 }

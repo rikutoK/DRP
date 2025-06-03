@@ -12,7 +12,7 @@ type ReviewProps = Omit<ReviewType, "listing_id">
 function Review({ id, author, title, text, rating, date, photos }: ReviewProps) {
   dayjs.extend(relativeTime)
   return (
-    <div key={id} className="p-4 border-2 rounded-lg">
+    <div key={id} className="p-4 border-2 rounded-lg bg-primary/10 ">
       <div className="flex justify-between items-center mb-2">
         <span className="text-3xl text-left truncate">{author}</span>
         <span className="text-3xl text-right">{"⭐".repeat(Math.max(1, Math.min(rating, 5)))}</span>
@@ -33,7 +33,7 @@ function Review({ id, author, title, text, rating, date, photos }: ReviewProps) 
       <p className="text-justify">{text}</p>
       {photos.length > 0 && (
         <>
-          <div className="carousel w-full mt-2 p-2 border rounded-sm ">
+          <div className="carousel w-full mt-2 p-2 bg-black border rounded-sm ">
             {photos.map((href, index) => (
               <div key={index} id={`r${id}-s${index}`} className="carousel-item relative w-full">
                 <img
@@ -57,7 +57,6 @@ function Review({ id, author, title, text, rating, date, photos }: ReviewProps) 
         </>
       )}
     </div>
-    // TODO: Add photos if available (use daisyui carousel component for this?)
   )
 }
 
