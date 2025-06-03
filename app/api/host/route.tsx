@@ -45,7 +45,6 @@ export async function POST(request: NextRequest) {
 
     const UPLOAD_DIR = path.join(process.cwd(), "uploads")
 
-
     if (!fs.existsSync(UPLOAD_DIR)) {
       fs.mkdirSync(UPLOAD_DIR, { recursive: true })
     }
