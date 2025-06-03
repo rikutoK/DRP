@@ -1,6 +1,7 @@
 import { type Listing, getListings } from "@/lib/data"
 
 import Card from "../ui/Card"
+import Image from "next/image"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
@@ -40,10 +41,12 @@ export default async function Page() {
               <Card title={listing.title}>
                 {/* Thumbnail image */}
                 <div style={{ marginBottom: "0.5rem" }}>
-                  <img
+                  <Image
                     src={thumbnailUrl}
                     alt={listing.title}
-                    style={{ width: "100%", height: "auto", borderRadius: 4 }}
+                    width={600} // ← REPLACE with your thumbnail’s actual width
+                    height={400} // ← REPLACE with your thumbnail’s actual height
+                    style={{ width: "100%", height: "auto" }}
                   />
                 </div>
                 <p>{listing.description}</p>

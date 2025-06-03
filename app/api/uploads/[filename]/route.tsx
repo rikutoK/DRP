@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 import path from "path"
 
 /* handle GET to /api/uploads/<filename> */
-export async function GET(request: Request, { params }: { params: { filename: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ filename: string }> }) {
   const { filename } = await params
   /* build absolute path /app/uploads/someImage.png */
   const filePath = path.join(process.cwd(), "uploads", filename)
