@@ -96,11 +96,20 @@ export default function HostForm() {
 
   function next() {
     /* Simple front end check that everythings been filled in */
-    const { title, description, size, price, startDate, endDate } = stage1
+
+    /* TODO: Make better errors */
+    const { title, description, size, price, startDate, endDate, photos } = stage1
     if (!title || !description || !size || !price || !startDate || !endDate) {
       setError("Please fill in all required fields.")
       return
     }
+
+    /* Enforce at least one photo */
+    if (photos.length < 1) {
+      setError("Please upload at least one image.")
+      return
+    }
+
     /* Everythings filled so theres no error, wipe any old error message in
        the state */
     setError("")
@@ -116,24 +125,29 @@ export default function HostForm() {
     e.preventDefault()
     try {
       setError("")
-      const payload = {
-        title: stage1.title,
-        description: stage1.description,
-        size: Number(stage1.size),
-        price: Number(stage1.price),
-        startDate: stage1.startDate,
-        endDate: stage1.endDate,
-        photos: [], // TODO: file‐upload not yet wired
-      }
+
+      /* Build FormData */
+      const formData = new FormData()
+      formData.append("title", stage1.title)
+      formData.append("description", stage1.description)
+      formData.append("size", stage1.size) // still as string
+      formData.append("price", stage1.price)
+      formData.append("startDate", stage1.startDate)
+      formData.append("endDate", stage1.endDate)
+
+      /* Append each File under the field name "photos" */
+      stage1.photos.forEach(file => {
+        formData.append("photos", file)
+      })
+
+      /* POST without manually setting Content-Type */
       const res = await fetch("/api/host", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: formData,
       })
-      /* If something went wrong throw an error which is then caught right below */
+
       if (!res.ok) throw new Error(await res.text())
 
-      /* Go back to listings page */
       router.push("/browse")
     } catch (err: any) {
       setError(err.message || "Submission failed")
@@ -147,10 +161,10 @@ export default function HostForm() {
       {/* Conditionally render error state if error exists right now */}
       {error && <p style={{ color: "red" }}>{error}</p>}
 
-      {/* Conditionally render form on step. Note that in react, state 
+      {/* Conditionally render form on step. Note that in react, state
           changes automatically trigger re-renders */}
       {step === 1 && (
-        /* Catch browser's default enter key behaviour to try to move on to 
+        /* Catch browser's default enter key behaviour to try to move on to
            the next stage instead of trying to submit the form */
         <form
           onSubmit={e => {

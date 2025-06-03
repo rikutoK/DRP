@@ -1,6 +1,7 @@
 import { type Listing, getListings } from "@/lib/data"
 
 import Card from "../ui/Card"
+import Image from "next/image"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
@@ -31,9 +32,23 @@ export default async function Page() {
             month: "long",
             year: "numeric",
           })
+
+          /* If photos available use first one as thumbnail, else use
+             default placeholder */
+          const thumbnailUrl = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg"
           return (
             <Link key={listing.id} href={`/browse/${listing.id}`} style={{ textDecoration: "none", color: "inherit" }}>
               <Card title={listing.title}>
+                {/* Thumbnail image */}
+                <div style={{ marginBottom: "0.5rem" }}>
+                  <Image
+                    src={thumbnailUrl}
+                    alt={listing.title}
+                    width={600} // ← REPLACE with your thumbnail’s actual width
+                    height={400} // ← REPLACE with your thumbnail’s actual height
+                    style={{ width: "100%", height: "auto" }}
+                  />
+                </div>
                 <p>{listing.description}</p>
                 <p>
                   <strong>Available:</strong> {start} - {end}
@@ -50,7 +65,7 @@ export default async function Page() {
         })}
       </nav>
 
-      {/* Main Content */}
+      {/* Map */}
       <main style={{ flex: 1, padding: "1rem" }}>
         <h1>Map of locations</h1>
         <p>goes here</p>

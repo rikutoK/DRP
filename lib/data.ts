@@ -17,7 +17,7 @@ export async function getListings(): Promise<Listing[]> {
   const [rows] = await connection.query("SELECT * FROM listings ORDER BY id DESC")
   return (rows as any[]).map(row => ({
     ...row,
-    photos: row.photos ? (JSON.parse(row.photos) as string[]) : [],
+    photos: JSON.parse(row.photos) as string[],
   }))
 }
 
@@ -43,6 +43,7 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
 }
 
 export async function getListingById(id: number): Promise<Listing | null> {
+  await createTableIfNotExists()
   const [rows] = await connection.query<any[]>(
     `SELECT id, title, description, size, price, start_date, end_date, photos
      FROM listings
@@ -50,9 +51,9 @@ export async function getListingById(id: number): Promise<Listing | null> {
     [id],
   )
   if (rows.length === 0) return null
-  // TODO: parse JSON photos if needed
   const row = rows[0]
   return {
     ...row,
+    photos: JSON.parse(row.photos) as string[],
   }
 }

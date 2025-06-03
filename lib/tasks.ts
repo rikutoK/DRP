@@ -18,7 +18,7 @@ const createTableIfNotExists = async () => {
         price DECIMAL(10, 2) NOT NULL,
         start_date DATETIME NOT NULL,
         end_date DATETIME NOT NULL,
-        photos TEXT
+        photos TEXT NOT NULL
     )`
   await connection.query(sql)
 }
