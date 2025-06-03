@@ -34,9 +34,7 @@ export default async function Page() {
 
           /* If photos available use first one as thumbnail, else use
              default placeholder */
-          const thumbnailUrl = listing.photos.length > 0 ? listing.photos[0] : "/public/drp38-uploads/placeholder.jpg"
-          console.log(thumbnailUrl)
-          console.log(`/browse`)
+          const thumbnailUrl = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg"
           return (
             <Link key={listing.id} href={`/browse/${listing.id}`} style={{ textDecoration: "none", color: "inherit" }}>
               <Card title={listing.title}>
