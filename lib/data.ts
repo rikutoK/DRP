@@ -43,7 +43,7 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
 }
 
 export async function getListingById(id: number): Promise<Listing | null> {
-  await createTableIfNotExists()
+  await createListingsTableIfNotExists()
   const [rows] = await connection.query<any[]>(
     `SELECT id, title, description, size, price, start_date, end_date, photos
      FROM listings
