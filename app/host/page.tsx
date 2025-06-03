@@ -128,7 +128,13 @@ export default function HostForm() {
 
       /* Build FormData */
       const formData = new FormData()
-      formData.append("title", stage1.title)
+
+      // TODO link form and data
+      formData.append("street", "South Kensington")
+      formData.append("city", "London")
+      formData.append("postcode", stage1.title)
+      formData.append("country", "United Kingdom")
+
       formData.append("description", stage1.description)
       formData.append("size", stage1.size) // still as string
       formData.append("price", stage1.price)

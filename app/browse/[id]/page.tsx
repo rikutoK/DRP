@@ -34,7 +34,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       </div>
 
       {/* Title */}
-      <h1 style={{ marginBottom: "1rem" }}>{listing.title}</h1>
+      <h1 style={{ marginBottom: "1rem" }}>{listing.street}</h1>
 
       {/* Top section: description + gallery */}
       <div style={{ display: "flex", gap: "2rem", marginBottom: "2rem" }}>
@@ -61,7 +61,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
       {/* Reviews placeholder */}
       <section style={{ marginBottom: "2rem" }}>
-        <h2 style={{ marginBottom: "1rem" }}>Reviews for &quot;{listing.title}&quot;</h2>
+        <h2 style={{ marginBottom: "1rem" }}>Reviews for &quot;{listing.street}&quot;</h2>
         <div
           style={{
             display: "grid",
