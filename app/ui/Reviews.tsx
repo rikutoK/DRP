@@ -1,26 +1,13 @@
+import { Review as ReviewType } from "@/lib/reviews"
+
 import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
-import Link from "next/link"
 import React from "react"
 
-interface ReviewProps {
-  /** The id of the review */
-  id: number
-  /** The author of the review */
-  author: string
-  /** The actual text of the review */
-  title: string
-  /** The actual text of the review */
-  text: string
-  /** The rating of the review, from 1 to 5 */
-  rating: number
-  /** The date of the review */
-  date: Date
-  /** Photos of the review if applicable */
-  photos?: string[]
-}
+type ReviewProps = Omit<ReviewType, "listing_id">
 
 // TODO: Include profile picture of the author
+
 function Review({ id, author, title, text, rating, date, photos }: ReviewProps) {
   dayjs.extend(relativeTime)
   return (

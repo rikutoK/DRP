@@ -1,5 +1,7 @@
 import BackButton from "@/app/ui/Back"
+import Review from "@/app/ui/Reviews"
 import { type Listing, getListingById } from "@/lib/data"
+import { getReviewsForListing } from "@/lib/reviews"
 
 import Link from "next/link"
 import { notFound, useRouter } from "next/navigation"
@@ -13,6 +15,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   if (Number.isNaN(numId)) return notFound()
   const listing = await getListingById(numId)
   if (!listing) return notFound()
+  const reviews = await getReviewsForListing(numId, 1)
 
   /* Format dates */
   const start = listing.start_date.toLocaleDateString("en-GB", {
@@ -62,15 +65,19 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       {/* Reviews placeholder */}
       <section style={{ marginBottom: "2rem" }}>
         <h2 style={{ marginBottom: "1rem" }}>Reviews for &quot;{listing.title}&quot;</h2>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))",
-            gap: "1rem",
-          }}
-        >
-          {/* TODO: Implement reviews */}
-          [Reviews placeholder]
+        <div className="grid grid-cols-3 gap-10">
+          {reviews.map(review => (
+            <Review
+              key={review.id}
+              id={review.id}
+              author={review.author}
+              title={review.title}
+              text={review.text || ""}
+              rating={review.rating}
+              date={review.date}
+              photos={review.photos}
+            />
+          ))}
         </div>
         <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
           <Link href="#" style={{ textDecoration: "underline" }}>
