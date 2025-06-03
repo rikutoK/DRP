@@ -1,5 +1,8 @@
 import BackButton from "@/app/ui/Back"
+import Navbar from "@/app/ui/Navbar"
+import Review from "@/app/ui/Reviews"
 import { type Listing, getListingById } from "@/lib/data"
+import { getReviewsForListing } from "@/lib/reviews"
 
 import Link from "next/link"
 import { notFound, useRouter } from "next/navigation"
@@ -13,6 +16,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   if (Number.isNaN(numId)) return notFound()
   const listing = await getListingById(numId)
   if (!listing) return notFound()
+  const reviews = await getReviewsForListing(numId, 1)
 
   /* Format dates */
   const start = listing.start_date.toLocaleDateString("en-GB", {
@@ -27,50 +31,55 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   })
 
   return (
-    <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
-      {/* Back button */}
-      <div style={{ marginBottom: "1rem" }}>
+    <>
+      <Navbar />
+      <div className="mx-36 my-6">
+        {/* Back button */}
         <BackButton text="← Back to all listings" />
-      </div>
+        {/* Title */}
+        <h1 className="my-6 text-5xl">{listing.street}</h1>
 
-      {/* Title */}
-      <h1 style={{ marginBottom: "1rem" }}>{listing.street}</h1>
-
-      {/* Top section: description + gallery */}
-      <div style={{ display: "flex", gap: "2rem", marginBottom: "2rem" }}>
-        {/* Left: Description & details */}
-        <div style={{ flex: 1 }}>
-          <p style={{ marginBottom: "1rem" }}>{listing.description}</p>
-          <ul style={{ listStyle: "none", padding: 0, marginBottom: "1rem" }}>
-            <li>
-              <strong>Available:</strong> {start} – {end}
-            </li>
-            <li>
-              <strong>Price:</strong> £{listing.price} / mo
-            </li>
-            <li>
-              <strong>Size:</strong> {listing.size} sqft
-            </li>
-          </ul>
-          <button style={{ padding: "0.75rem 1.5rem" }}>Book / Contact</button>
+        {/* Top section: description + gallery */}
+        <div className="flex gap-8 mb-8">
+          {/* Left: Description & details */}
+          <div className="flex-1">
+            <p className="mb-4 text-lg">{listing.description}</p>
+            <ul className="list-none p-0 mt-4 *:text-lg">
+              <li>
+                <strong>Available:</strong> {start} – {end}
+              </li>
+              <li></li>
+              <li>
+                <strong>Size:</strong> {listing.size} sqft
+              </li>
+            </ul>
+            <div className="flex *:m-4 ">
+              <p className="place-content-center text-3xl">£{listing.price}</p>
+              <button className="px-6 py-3 btn btn-primary btn-lg">Book / Contact</button>
+            </div>
+          </div>
+          {/* TODO: Fix photos in database and place photo gallery here */}
+          <div className="flex items-center justify-center w-80 h-64 bg-gray-200 text-gray-500">
+            [ Photo gallery placeholder ]
+          </div>
         </div>
-        {/* TODO: Fix photos in database and palce photo gallery here */}[ Photo gallery placeholder ]
       </div>
-
-      <hr style={{ margin: "2rem 0" }} />
-
-      {/* Reviews placeholder */}
-      <section style={{ marginBottom: "2rem" }}>
-        <h2 style={{ marginBottom: "1rem" }}>Reviews for &quot;{listing.street}&quot;</h2>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill,minmax(200px,1fr))",
-            gap: "1rem",
-          }}
-        >
-          {/* TODO: Implement reviews */}
-          [Reviews placeholder]
+      <div className="divider"></div>
+      <section className="mx-36 my-6">
+        <h2 className="text-4xl mb-6">Reviews</h2>
+        <div className="grid grid-cols-3 gap-x-10 gap-y-6">
+          {reviews.map(review => (
+            <Review
+              key={review.id}
+              id={review.id}
+              author={review.author}
+              title={review.title}
+              text={review.text || ""}
+              rating={review.rating}
+              date={review.date}
+              photos={review.photos}
+            />
+          ))}
         </div>
         <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
           <Link href="#" style={{ textDecoration: "underline" }}>
@@ -79,10 +88,10 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </div>
       </section>
 
-      <hr style={{ margin: "2rem 0" }} />
+      <div className="divider"></div>
 
       {/* Location placeholder */}
-      <section>
+      <section className="mx-36 my-6">
         <h2>Location</h2>
         <div
           style={{
@@ -98,6 +107,6 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           [ Map placeholder ]
         </div>
       </section>
-    </div>
+    </>
   )
 }

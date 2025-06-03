@@ -10,6 +10,7 @@
     "format": "prettier --write '{app,components,lib}/**/*.{ts,tsx}'"
   },
   "dependencies": {
+    "dayjs": "^1.11.13",
     "formidable": "^3.5.4",
     "leaflet": "^1.9.4",
     "mime-types": "3.0.1",

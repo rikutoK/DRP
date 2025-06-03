@@ -41,16 +41,16 @@ export default async function Page() {
           return (
             <Link key={listing.id} href={`/browse/${listing.id}`} style={{ textDecoration: "none", color: "inherit" }}>
               <Card title={listing.street}>
-                {/* Thumbnail image */}
-                <div style={{ marginBottom: "0.5rem" }}>
+                {/* Thumbnail image (wrong, see mockup) */}
+                {/* <div style={{ marginBottom: "0.5rem" }}>
                   <Image
                     src={thumbnailUrl}
-                    alt={listing.street}
+                    alt={listing.street || "Unknown location"}
                     width={600} // ← REPLACE with your thumbnail’s actual width
                     height={400} // ← REPLACE with your thumbnail’s actual height
                     style={{ width: "100%", height: "auto" }}
                   />
-                </div>
+                </div> */}
                 <p>{listing.description}</p>
                 <p>
                   <strong>Available:</strong> {start} - {end}

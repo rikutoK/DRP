@@ -9,7 +9,7 @@ import connection from "./db"
 /**
  * Create a Tasks table if it doesn't exist
  */
-const createTableIfNotExists = async () => {
+export const createListingsTableIfNotExists = async () => {
   const sql = `CREATE TABLE IF NOT EXISTS listings (
         id INT AUTO_INCREMENT PRIMARY KEY,
         street VARCHAR(255) NOT NULL,
@@ -27,8 +27,6 @@ const createTableIfNotExists = async () => {
     )`
   await connection.query(sql)
 }
-
-export default createTableIfNotExists
 
 /**
  * Update status of a todo task
