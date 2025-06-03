@@ -3,6 +3,7 @@ import { addListing } from "@/lib/data"
 import fs from "fs"
 import { NextRequest, NextResponse } from "next/server"
 import path from "path"
+import { env } from "process"
 
 /* Tell Nextjs to auto parse body so we don't automatically get a
    req.json or req.body. We want to access raw request stream
@@ -43,19 +44,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "At least one image is required" }, { status: 400 })
     }
 
-    const UPLOAD_DIR = path.join(process.cwd(), "uploads")
-
-    if (!fs.existsSync(UPLOAD_DIR)) {
-      fs.mkdirSync(UPLOAD_DIR, { recursive: true })
-    }
-
     const savedPaths: string[] = []
     for (const file of photoFiles) {
       const originalName = file.name
 
       /* UUID is timestamp + originalName */
       const uniqueName = `${Date.now()}-${originalName}`
-      const filePath = path.join(UPLOAD_DIR, uniqueName)
+      const filePath = path.join(process.env.UPLOAD_DIR || "/uploads", uniqueName)
 
       /* Convert stream of bytes to buffer for fs.writeFile */
       const buffer = Buffer.from(await file.arrayBuffer())
