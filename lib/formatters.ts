@@ -6,13 +6,11 @@ export function formatDate(input: Date | string | number, locale: string = "en-G
   // If input is a string or number, convert to a Date instance
   const d = input instanceof Date ? input : typeof input === "number" ? new Date(input) : new Date(input)
 
-  // If it’s invalid, return an empty string (or handle as you prefer)
+  // If it’s invalid, return an empty string
   if (Number.isNaN(d.getTime())) {
     return ""
   }
 
-  // Use Intl.DateTimeFormat with “day: 2-digit, month: long, year: numeric”
-  // to get “12 June 2025” (or equivalent in another locale)
   return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
