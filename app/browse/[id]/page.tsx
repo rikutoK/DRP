@@ -1,11 +1,11 @@
 import BackButton from "@/app/ui/Back"
 import Navbar from "@/app/ui/Navbar"
-import Review from "@/app/ui/Reviews"
+import ReviewGrid from "@/app/ui/ReviewGrid"
 import { getListingById } from "@/lib/data"
 import { getReviewsForListing } from "@/lib/reviews"
 
 import Link from "next/link"
-import { notFound, useRouter } from "next/navigation"
+import { notFound } from "next/navigation"
 
 export const dynamic = "force-dynamic"
 
@@ -67,20 +67,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <div className="divider"></div>
       <section className="mx-36 my-6">
         <h2 className="text-4xl mb-6">Reviews</h2>
-        <div className="flex flex-wrap flex-row w-full gap-6">
-          {reviews.map(review => (
-            <Review
-              key={review.id}
-              id={review.id}
-              author={review.author}
-              title={review.title}
-              text={review.text || ""}
-              rating={review.rating}
-              date={review.date}
-              photos={review.photos}
-            />
-          ))}
-        </div>
+        <ReviewGrid reviews={reviews} />
         <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
           <Link href="#" style={{ textDecoration: "underline" }}>
             See more…

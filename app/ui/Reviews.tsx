@@ -24,7 +24,7 @@ const handleScroll = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>, id: st
 function Review({ id, author, title, text, rating, date, photos }: ReviewProps) {
   dayjs.extend(relativeTime)
   return (
-    <div key={id} className="flex-1 p-4 border-2 rounded-lg bg-primary/10 ">
+    <div key={id} className="p-4 border-2 rounded-lg bg-primary/10 ">
       <div className="flex justify-between items-center mb-2">
         <span className="text-2xl text-left truncate">{author}</span>
         <span className="text-xl text-right">{"⭐".repeat(Math.max(1, Math.min(rating, 5)))}</span>
@@ -44,16 +44,16 @@ function Review({ id, author, title, text, rating, date, photos }: ReviewProps) 
           {dayjs(date).fromNow()}
         </span>
       </div>
-      <p className="text-justify">{text}</p>
+      <p className="">{text}</p>
       {photos.length > 0 && (
-        <>
-          <div className="carousel w-full mt-2 p-2 bg-black border rounded-sm ">
+        <div className="text-center mt-2 p-2 bg-black border rounded-md">
+          <div className="carousel max-w-full">
             {photos.map((href, index) => (
               <div key={index} id={`r${id}-s${index}`} className="carousel-item relative w-full">
                 <img
                   src={href}
                   alt={"Review photo"}
-                  className="max-w-xs max-h-xs mx-auto object-cover place-content-center rounded-lg"
+                  className="max-w-none max-h-none mx-auto object-cover place-content-center rounded-lg"
                 />
                 {photos.length > 1 && (
                   <div className="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
@@ -78,7 +78,7 @@ function Review({ id, author, title, text, rating, date, photos }: ReviewProps) 
               </div>
             ))}
           </div>
-        </>
+        </div>
       )}
     </div>
   )

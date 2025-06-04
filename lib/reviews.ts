@@ -44,8 +44,8 @@ export async function getReviewsForListing(listing: number, page: number): Promi
     SELECT * FROM reviews
     WHERE listing_id = ${listing}
     ORDER BY date DESC
-    LIMIT 8
-    OFFSET ${(page - 1) * REVIEWS_PER_PAGE}
+    -- LIMIT ${REVIEWS_PER_PAGE}
+    -- OFFSET ${(page - 1) * REVIEWS_PER_PAGE}
   `
   const [rows] = await connection.query(sql)
   return (rows as any[]).map(row => ({
@@ -97,5 +97,35 @@ export async function createReviewExamples() {
   `)
   await connection.query(`
     INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (7, 2, 'Grace', 'Average Storage', 'Nothing special. It did the job but nothing stood out.', 3, '2025-05-08 16:40:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (8, 1, 'Hannah', 'Super Secure', 'Felt confident leaving my stuff here. Great security system.', 5, '2025-05-09 09:30:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (9, 1, 'Ian', 'Just Okay', 'Not bad, but the lighting inside could be better.', 3, '2025-05-09 15:10:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (10, 1, 'Julia', 'Helpful Staff', 'I wasn’t sure how much space I needed but they helped me figure it out.', 4, '2025-05-10 10:00:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (11, 1, 'Kyle', 'Bad Experience', 'There was a leak in my unit. Really disappointing.', 1, '2025-05-11 08:45:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (12, 1, 'Lara', 'Easy Access', '24/7 access made everything super convenient for me.', 5, '2025-05-11 18:25:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (13, 1, 'Mark', 'Clean but Noisy', 'Unit was clean, but I could hear a lot of noise from nearby traffic.', 3, '2025-05-12 13:35:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (14, 1, 'Nina', 'Great Value', 'Affordable and secure. Will use again if needed.', 5, '2025-05-12 19:50:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (15, 1, 'Oscar', 'Did the Job', 'Nothing fancy but got the job done. Good enough.', 4, '2025-05-13 11:05:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (16, 1, 'Paula', 'Too Small', 'The space looked bigger online. Wish I had gone to see it first.', 2, '2025-05-13 16:30:00', '');
+  `)
+  await connection.query(`
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (17, 1, 'Quinn', 'Perfect for My Needs', 'Exactly what I needed during my move. No complaints.', 5, '2025-05-14 10:45:00', '');
   `)
 }
