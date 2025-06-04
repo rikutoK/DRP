@@ -1,11 +1,15 @@
 "use client"
 
+import { get } from "http"
 import type { Listing } from "../../lib/types"
 import Card from "../ui/Card"
 import Map from "../ui/Map"
 import Image from "next/image"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
+
+import { getCoordinates } from "../../lib/geolocation"
 
 // app/browse/page.tsx
 
@@ -13,6 +17,12 @@ export default function BrowsePage() {
   const [data, setData] = useState<Listing[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const [latitude, setLatitude] = useState<number>(0)
+  const [longitude, setLongitude] = useState<number>(0)
+
+  const searchParams = useSearchParams();
+  const postcode = searchParams.get("postcode") ?? "SW7 2AZ"; 
 
   useEffect(() => {
     async function fetchListings() {
@@ -38,6 +48,23 @@ export default function BrowsePage() {
 
     fetchListings()
   }, [])
+
+  useEffect(() => {
+    async function fetchCoordinates() {
+      if (!postcode) return
+
+      const coordinates = await getCoordinates(postcode)
+      if (coordinates) {
+        setLatitude(coordinates.latitude)
+        setLongitude(coordinates.longitude)
+      } else {
+        setError("Invalid postcode")
+      }
+    }
+
+    fetchCoordinates()
+  }, [])
+
 
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
@@ -100,7 +127,7 @@ export default function BrowsePage() {
 
       {/* Map */}
       <main style={{ flex: 1, padding: "1rem", position: "relative" }}>
-        <Map center={{ latitude: 51.505, longitude: -0.09 }} listings={data || []} />
+        <Map center={{ postcode: postcode, latitude: latitude, longitude: longitude }} listings={data || []} />
       </main>
     </div>
   )
