@@ -1,16 +1,15 @@
-// export interface Task {
-//   /** Id of the task */
-//   id: number
-//   /**
-//    * What the task itself is
-//    * @example Bake a cake
-//    */
-//   task: string
-//   /**
-//    * Name of the file in the upload directory
-//    * @example example.png
-//    */
-//   file: string
-//   /** Task completion status */
-//   completed: boolean
-// }
+export type Listing = {
+  id: number
+  street: string
+  city: string
+  postcode: string
+  country: string
+  latitude: number
+  longitude: number
+  description: string
+  size: number
+  price: number
+  start_date: Date
+  end_date: Date
+  photos: string[]
+}

@@ -1,7 +1,7 @@
 import BackButton from "@/app/ui/Back"
 import Navbar from "@/app/ui/Navbar"
 import Review from "@/app/ui/Reviews"
-import { type Listing, getListingById } from "@/lib/data"
+import { getListingById } from "@/lib/data"
 import { getReviewsForListing } from "@/lib/reviews"
 
 import Link from "next/link"
