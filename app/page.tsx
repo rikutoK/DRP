@@ -36,7 +36,7 @@ export default function HomePage() {
               title="Great service! Highly recommend."
               text="Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque quis elit odio. Proin imperdiet eget enim sed rhoncus. Suspendisse tincidunt faucibus lacus ultrices interdum. Nunc vitae consequat nibh. Etiam nisi lacus, cursus in leo nec, vehicula varius tellus. Etiam convallis arcu ut risus posuere, ullamcorper auctor arcu auctor. Nunc non placerat massa. Donec vitae maximus neque, quis laoreet neque. Cras convallis tellus et nisi blandit, dictum blandit quam aliquam. Vivamus cursus varius lacus, hendrerit sodales mi aliquam et. Fusce maximus consequat turpis. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Aliquam fermentum gravida enim, consequat pellentesque velit aliquet eu. "
               rating={5 - i}
-              date={new Date(Date.now() - (i + 1) * 24 * 60 * 60 * 1000)}
+              date={new Date(Date.now() - (i + 1) * 24 * 60 * 60 * 1000).toLocaleDateString()}
               key={i}
               photos={[]}
             />

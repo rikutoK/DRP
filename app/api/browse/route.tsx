@@ -1,9 +1,9 @@
 import { getListings } from "@/lib/data"
-import type { Listing } from "@/lib/types"
+import type { SerializableListing } from "@/lib/types"
 
 import { NextResponse } from "next/server"
 
 export async function GET() {
-  const listings: Listing[] = await getListings()
+  const listings: SerializableListing[] = await getListings()
   return NextResponse.json(listings)
 }

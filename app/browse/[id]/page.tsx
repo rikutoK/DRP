@@ -19,16 +19,8 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const reviews = await getReviewsForListing(numId, 1)
 
   /* Format dates */
-  const start = listing.start_date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  })
-  const end = listing.end_date.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  })
+  const start = listing.start_date
+  const end = listing.end_date
 
   return (
     <>
