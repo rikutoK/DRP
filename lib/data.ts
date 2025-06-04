@@ -1,9 +1,9 @@
 import connection from "./db"
-import createTableIfNotExists from "./tasks"
+import { createListingsTableIfNotExists } from "./tasks"
 import type { Listing } from "./types"
 
 export async function getListings(): Promise<Listing[]> {
-  await createTableIfNotExists()
+  await createListingsTableIfNotExists()
   const [rows] = await connection.query("SELECT * FROM listings ORDER BY id DESC")
   return (rows as any[]).map(row => ({
     ...row,
@@ -27,7 +27,7 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
     end_date,
     photos,
   } = listing
-  await createTableIfNotExists()
+  await createListingsTableIfNotExists()
   const [result] = await connection.query(
     "INSERT INTO listings (street, city, postcode, country, latitude, longitude, description, size, price, start_date, end_date, photos) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     [
@@ -64,7 +64,7 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
 }
 
 export async function getListingById(id: number): Promise<Listing | null> {
-  await createTableIfNotExists()
+  await createListingsTableIfNotExists()
   const [rows] = await connection.query<any[]>(
     `SELECT *
      FROM listings

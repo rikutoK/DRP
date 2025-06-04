@@ -1,5 +1,8 @@
 "use client"
 
+import { createReviewExamples } from "@/lib/reviews"
+
+import { create } from "domain"
 import { useState } from "react"
 
 export default function Page() {
@@ -25,6 +28,13 @@ export default function Page() {
     }
   }
 
+  const handleClickReviews = async () => {
+    const res = await fetch("/api/reviewexample", {
+      method: "POST",
+    })
+    setResult("Done")
+  }
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-gray-50">
       <button
@@ -32,6 +42,12 @@ export default function Page() {
         className="mt-4 bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700 transition"
       >
         Drop Listings
+      </button>
+      <button
+        onClick={handleClickReviews}
+        className="mt-4 bg-green-600 text-white px-6 py-3 rounded hover:bg-green-700 transition"
+      >
+        Create Review Examples
       </button>
 
       {error && <p className="text-red-600 mt-6">{error}</p>}

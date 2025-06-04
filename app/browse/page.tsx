@@ -82,15 +82,6 @@ export default function BrowsePage() {
                 style={{ textDecoration: "none", color: "inherit" }}
               >
                 <Card title={listing.street}>
-                  <div style={{ marginBottom: "0.5rem" }}>
-                    <Image
-                      src={thumbnailUrl}
-                      alt={listing.street}
-                      width={600}
-                      height={400}
-                      style={{ width: "100%", height: "auto" }}
-                    />
-                  </div>
                   <p>{listing.description}</p>
                   <p>
                     <strong>Available:</strong> {start} – {end}
