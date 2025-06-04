@@ -59,7 +59,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <div className="divider"></div>
       <section className="mx-36 my-6">
         <h2 className="text-4xl mb-6">Reviews</h2>
-        <div className="grid grid-cols-3 gap-x-10 gap-y-6">
+        <div className="flex flex-wrap flex-row w-full gap-6">
           {reviews.map(review => (
             <Review
               key={review.id}

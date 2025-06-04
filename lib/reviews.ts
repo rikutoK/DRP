@@ -81,10 +81,10 @@ export async function insertReviewForListing(review: Omit<ReviewType, "id">): Pr
 export async function createReviewExamples() {
   await createReviewsTableIfNotExists()
   await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (1, 1, 'Alice', 'Great Service', 'The staff were really helpful and the facility was spotless.', 5, '2025-05-01 14:30:00', '');
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (1, 1, 'Alice', 'Great Service', 'The staff were really helpful and the facility was spotless.', 5, '2025-05-01 14:30:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');
   `)
   await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (2, 1, 'Bob', 'Decent Experience', 'Had no major issues. The location is a bit far though.', 4, '2025-05-03 10:15:00', '');
+    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (2, 1, 'Bob', 'Decent Experience', 'Had no major issues. The location is a bit far though.', 4, '2025-05-03 10:15:00', '["/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');
   `)
   await connection.query(`
     INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (3, 1, 'Clara', 'Could be better', 'The unit was clean, but accessing it after hours was inconvenient.', 3, '2025-05-04 09:50:00', '');
