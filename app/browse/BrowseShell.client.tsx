@@ -31,20 +31,18 @@ export default function BrowseShell({ initialListings, initialCoords, postcode, 
   /* Local state for potential future use (unsure if needed) */
   const [listings] = useState(initialListings)
 
-  /* centre becomes client-state so map can re-render - definitely a client
-      job since the map runs on the client anyways */
-  const [centre, setCentre] = useState({
+  const centre = {
     postcode,
     latitude: initialCoords.latitude,
     longitude: initialCoords.longitude,
-  })
+  }
 
   return (
     <div className="flex min-h-screen">
       {/* LEFT COLUMN: filters + cards */}
       <aside className="w-[500px] p-4 overflow-y-auto space-y-4">
         {/* new postcode box */}
-        <PostcodeBox initial={centre.postcode} onCentre={setCentre} />
+        <PostcodeBox />
         {/* filter widgets */}
         {/* <Filter initial={radius} /> */}
 
@@ -53,7 +51,14 @@ export default function BrowseShell({ initialListings, initialCoords, postcode, 
       </aside>
 
       {/* RIGHT COLUMN: client‐side map */}
-      {/* map re-centres whenever `centre` updates */}
+      {/* map re-centres whenever centre updates. 
+        NOTE: 
+        -By the state, each time centre changes, BrowserShell re-renders.
+        This rerender invokes the <Map> component but React keeps the component
+        instance the same since we do not give it a different key.
+        -Re-render != unmount, (i.e. componnet is not removed from the tree,
+         React just calls its function again with the updated params (centre)).
+      */}
       <Map centre={centre} listings={listings} />
     </div>
   )

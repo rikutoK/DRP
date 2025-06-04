@@ -8,6 +8,8 @@ import BrowseShell from "./BrowseShell.client"
 /* Notes about structure of the webpage:
   - UI is a tree of components, with root layout (layout.tsx) as server component.
   - "use client" directive means subtree components are rendered on client
+  - Each time a client goes to a page e.g. /browse, Nextjs unmounts the last page's
+    component tree and mounts the component tree for the new page from scratch.
   - On each request from a client, next/node renders all server components including
     nested server components into the RSC Payload in the browser bundle, 
     which is used to hydrate the streamed html of client subtrees.
@@ -28,13 +30,6 @@ import BrowseShell from "./BrowseShell.client"
      the page so it actually does stuff 
 */
 
-//TODO
-// type SearchParams = Record<string, string | string[] | undefined>
-
-// interface BrowsePageProps {
-//   searchParams: Promise<SearchParams>
-// }
-
 const DEFAULT_COORDS = { latitude: 51.509865, longitude: -0.118092 }
 
 export default async function BrowsePage({
@@ -48,7 +43,7 @@ export default async function BrowsePage({
 
   /* really simple server side validation with a default postcode value of
      Imperial */
-  const postcode = typeof query.postcode === "string" && query.postcode.length ? query.postcode : "SW7 2AZ"
+  const postcode = typeof query.pc === "string" && query.pc.length ? query.pc : "SW7 2AZ"
   const radius = Number(query.radius) || 0
 
   /* Backend fetching of the listings and coordinates */
@@ -64,7 +59,7 @@ export default async function BrowsePage({
       : rawListings.filter(l => kmBetween(safeCoords.latitude, safeCoords.longitude, l.latitude, l.longitude) <= radius)
 
   return (
-    /* begin streaming some html to the browser */
+    /* Call in the shell component to begin streaming some html to the browser */
     <BrowseShell initialListings={listings} initialCoords={safeCoords} postcode={postcode} radius={radius}>
       <ListingsTable listings={listings} />
     </BrowseShell>

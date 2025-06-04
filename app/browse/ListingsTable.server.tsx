@@ -4,6 +4,8 @@ import type { SerializableListing } from "@/lib/types"
    listeners, so would need no hydration on client. Rendering it on the server 
    and then shipping to client as finished html means it reduces bundle size
    improving efficiency on client.
+
+   Its also good since we have server side processing of listings.
 */
 
 import ListingCard from "../ui/ListingCard"
