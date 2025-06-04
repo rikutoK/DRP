@@ -7,7 +7,7 @@ import "leaflet/dist/leaflet.css"
 import { useEffect, useRef, useState } from "react"
 
 type MapProps = {
-  center: { postcode: string, latitude: number; longitude: number }
+  center: { postcode: string; latitude: number; longitude: number }
   listings: Listing[]
 }
 
@@ -41,24 +41,26 @@ const Map: React.FC<MapProps> = ({ center, listings = [] }) => {
       attribution: "&copy; OpenStreetMap contributors",
     }).addTo(map)
 
-    L.marker([center.latitude, center.longitude], {icon: new L.Icon({
-        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
-        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+    L.marker([center.latitude, center.longitude], {
+      icon: new L.Icon({
+        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
+        shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png",
         iconSize: [25, 41],
         iconAnchor: [12, 41],
         popupAnchor: [1, -34],
-        shadowSize: [41, 41]
-      })})
+        shadowSize: [41, 41],
+      }),
+    })
       .addTo(map)
       .bindPopup(center.postcode)
 
-listings.forEach(listing => {
-  const temp = coord.distanceTo(new Coordinate(listing.latitude, listing.longitude));
-  const unit = temp < 1 ? "m" : "km";
-  const distance = temp < 1 ? (temp * 1000).toFixed(0) : temp.toFixed(2);
-  const thumbnailUrl = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg";
+    listings.forEach(listing => {
+      const temp = coord.distanceTo(new Coordinate(listing.latitude, listing.longitude))
+      const unit = temp < 1 ? "m" : "km"
+      const distance = temp < 1 ? (temp * 1000).toFixed(0) : temp.toFixed(2)
+      const thumbnailUrl = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg"
 
-  const popupContent = `
+      const popupContent = `
     <div class="max-w-[220px] min-h-[220px] flex flex-col items-center">
       <img 
         src="${thumbnailUrl}" 
@@ -72,12 +74,10 @@ listings.forEach(listing => {
         <p class="m-0">Distance: ${distance} ${unit}</p>
       </div>
     </div>
-  `;
+  `
 
-  L.marker([listing.latitude, listing.longitude])
-    .addTo(map)
-    .bindPopup(popupContent);
-})
+      L.marker([listing.latitude, listing.longitude]).addTo(map).bindPopup(popupContent)
+    })
 
     return () => {
       map.remove()

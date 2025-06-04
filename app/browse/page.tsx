@@ -1,15 +1,14 @@
 "use client"
 
-import { get } from "http"
+import { getCoordinates } from "../../lib/geolocation"
 import type { Listing } from "../../lib/types"
 import Card from "../ui/Card"
 import Map from "../ui/Map"
+import { get } from "http"
 import Image from "next/image"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
-
-import { getCoordinates } from "../../lib/geolocation"
 
 // app/browse/page.tsx
 
@@ -21,8 +20,8 @@ export default function BrowsePage() {
   const [latitude, setLatitude] = useState<number>(0)
   const [longitude, setLongitude] = useState<number>(0)
 
-  const searchParams = useSearchParams();
-  const postcode = searchParams.get("postcode") ?? "SW7 2AZ"; 
+  const searchParams = useSearchParams()
+  const postcode = searchParams.get("postcode") ?? "SW7 2AZ"
 
   useEffect(() => {
     async function fetchListings() {
@@ -64,7 +63,6 @@ export default function BrowsePage() {
 
     fetchCoordinates()
   }, [])
-
 
   return (
     <div style={{ display: "flex", minHeight: "100vh" }}>
