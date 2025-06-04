@@ -3,8 +3,10 @@
 import type { Listing } from "../../lib/types"
 import Card from "../ui/Card"
 import Map from "../ui/Map"
+import { get } from "http"
 import Image from "next/image"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 
 // app/browse/page.tsx
@@ -13,6 +15,9 @@ export default function BrowsePage() {
   const [data, setData] = useState<Listing[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const [postcode, setPostcode] = useState("SW7 2AZ")
+  const [inputPostcode, setInputPostcode] = useState(postcode)
 
   useEffect(() => {
     async function fetchListings() {
@@ -51,6 +56,36 @@ export default function BrowsePage() {
           height: "100vh",
         }}
       >
+        {/* Postcode Search Bar */}
+        <div style={{ marginBottom: "1rem" }}>
+          <input
+            type="text"
+            value={inputPostcode}
+            onChange={e => setInputPostcode(e.target.value)}
+            placeholder="Enter postcode"
+            style={{
+              width: "80%",
+              padding: "0.5rem",
+              border: "1px solid #ccc",
+              borderRadius: "4px",
+              marginRight: "0.5rem",
+            }}
+          />
+          <button
+            onClick={() => setPostcode(inputPostcode)} // 👈 Only updates real postcode on click
+            style={{
+              padding: "0.5rem 1rem",
+              background: "#0070f3",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            Search
+          </button>
+        </div>
+
         {loading && <p style={{ textAlign: "center", marginTop: "2rem" }}>Loading listings…</p>}
 
         {!loading && error && <p style={{ color: "red", textAlign: "center", marginTop: "2rem" }}>{error}</p>}
@@ -100,7 +135,7 @@ export default function BrowsePage() {
 
       {/* Map */}
       <main style={{ flex: 1, padding: "1rem", position: "relative" }}>
-        <Map center={{ latitude: 51.505, longitude: -0.09 }} listings={data || []} />
+        <Map postcode={postcode} listings={data || []} />
       </main>
     </div>
   )
