@@ -1,4 +1,4 @@
-import { Review, getReviewsForListing, insertReviewForListing } from "@/lib/reviews"
+import { ReviewType, getReviewsForListing, insertReviewForListing } from "@/lib/reviews"
 
 import { NextRequest, NextResponse } from "next/server"
 
@@ -18,7 +18,7 @@ export const GET = async (req: NextRequest) => {
     return NextResponse.json({ message: "Invalid page or listing ID" }, { status: 400 })
   }
 
-  const reviews: Review[] = await getReviewsForListing(listing, page)
+  const reviews: ReviewType[] = await getReviewsForListing(listing, page)
   return NextResponse.json(reviews)
 }
 
@@ -37,7 +37,7 @@ export const GET = async (req: NextRequest) => {
  * }
  */
 export const POST = async (req: NextRequest) => {
-  const review: Omit<Review, "id"> = await req.json()
+  const review: Omit<ReviewType, "id"> = await req.json()
   if (!review) {
     return NextResponse.json({ message: "Invalid request body" }, { status: 400 })
   }

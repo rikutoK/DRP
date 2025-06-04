@@ -1,14 +1,14 @@
 "use client"
 
 import { Coordinate } from "@/lib/coordinate"
-import type { Listing } from "@/lib/types"
+import type { SerializableListing } from "@/lib/types"
 
 import "leaflet/dist/leaflet.css"
 import { useEffect, useRef, useState } from "react"
 
 type MapProps = {
   center: { postcode: string; latitude: number; longitude: number }
-  listings: Listing[]
+  listings: SerializableListing[]
 }
 
 const Map: React.FC<MapProps> = ({ center, listings = [] }) => {
