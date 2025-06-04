@@ -26,7 +26,7 @@ export default function HomePage() {
       {/* Reviews */}
       <section className="mx-24 mb-8">
         <h2 className="text-5xl mb-8">Reviews</h2>
-        <div className="grid grid-cols-3 gap-10">
+        <div className="flex flex-wrap flex-row w-full gap-6">
           {" "}
           {/* TODO: Get these names from the review DB table */}
           {["Gary", "Julia", "Rohan"].map((name, i) => (
