@@ -1,4 +1,5 @@
-import { type Listing, getListings } from "@/lib/data"
+import { getListings } from "@/lib/data"
+import type { Listing } from "@/lib/types"
 
 import { NextResponse } from "next/server"
 

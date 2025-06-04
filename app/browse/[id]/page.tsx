@@ -1,5 +1,5 @@
 import BackButton from "@/app/ui/Back"
-import { type Listing, getListingById } from "@/lib/data"
+import { getListingById } from "@/lib/data"
 
 import Link from "next/link"
 import { notFound, useRouter } from "next/navigation"

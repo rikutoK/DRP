@@ -1,21 +1,6 @@
 import connection from "./db"
 import createTableIfNotExists from "./tasks"
-
-export type Listing = {
-  id: number
-  street: string
-  city: string
-  postcode: string
-  country: string
-  latitude: number
-  longitude: number
-  description: string
-  size: number
-  price: number
-  start_date: Date
-  end_date: Date
-  photos: string[]
-}
+import type { Listing } from "./types"
 
 export async function getListings(): Promise<Listing[]> {
   await createTableIfNotExists()

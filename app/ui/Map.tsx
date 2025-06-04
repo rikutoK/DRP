@@ -1,6 +1,6 @@
 "use client"
 
-import { Listing } from "@/lib/data"
+import type { Listing } from "@/lib/types"
 
 import "leaflet/dist/leaflet.css"
 import { useEffect, useRef, useState } from "react"
