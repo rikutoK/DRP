@@ -24,9 +24,9 @@ export type ReviewType = {
 }
 
 export type ReviewStatsType = {
-  totalReviews: number,
-  averageRating: string,
-  ratingCounts: number[],
+  totalReviews: number
+  averageRating: string
+  ratingCounts: number[]
 }
 
 const createReviewsTableIfNotExists = async () => {

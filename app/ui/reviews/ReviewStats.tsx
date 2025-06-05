@@ -11,7 +11,7 @@ type Props = {
 function ReviewStats({ reviewStats }: Props) {
   const percentages = reviewStats.ratingCounts.map(count => (count / Math.max(...reviewStats.ratingCounts)) * 100)
   return (
-    <div className="flex items-center gap-8 my-6 border rounded-lg p-6 w-min">
+    <div className="flex-1 flex items-center gap-8 border rounded-lg p-6 w-min max-w-min">
       <div className="flex flex-col">
         {percentages.map((value, index) => (
           <div key={index} className="flex-1 inline-flex items-center gap-2">

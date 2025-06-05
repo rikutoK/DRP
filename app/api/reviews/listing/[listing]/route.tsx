@@ -6,9 +6,14 @@ import { NextRequest, NextResponse } from "next/server"
  * Upon request: gets a page of reviews for a listing
  * Usage example: GET /api/reviews/listing/1?page=1
  */
-export const GET = async (req: NextRequest, { params }: {
-  params: Promise<{ listingStr: string }>
-}) => {
+export const GET = async (
+  req: NextRequest,
+  {
+    params,
+  }: {
+    params: Promise<{ listingStr: string }>
+  },
+) => {
   const { listingStr } = await params
   const listing = Number(listingStr)
   const page = Number(req.nextUrl.searchParams.get("page")) || 1
@@ -34,9 +39,14 @@ export const GET = async (req: NextRequest, { params }: {
  *   "photos": []
  * }
  */
-export const PUT = async (req: NextRequest, { params }: {
-  params: Promise<{ listingStr: string }>
-}) => {
+export const PUT = async (
+  req: NextRequest,
+  {
+    params,
+  }: {
+    params: Promise<{ listingStr: string }>
+  },
+) => {
   const data = await req.json()
   const { listingStr } = await params
   const listing = Number(listingStr)

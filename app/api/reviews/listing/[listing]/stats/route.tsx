@@ -1,14 +1,19 @@
-import { NextRequest, NextResponse } from "next/server"
-
 import { getReviewStatsForListing } from "@/lib/reviews"
+
+import { NextRequest, NextResponse } from "next/server"
 
 /**
  * Upon request: gets the stats for reviews of a listing
  * Usage example: GET /api/reviews/listing/1/stats
  */
-export const GET = async (req: NextRequest, { params }: {
-  params: Promise<{ listingStr: string }>
-}) => {
+export const GET = async (
+  req: NextRequest,
+  {
+    params,
+  }: {
+    params: Promise<{ listingStr: string }>
+  },
+) => {
   const { listingStr } = await params
   const listing = Number(listingStr)
 
