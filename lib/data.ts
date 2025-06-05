@@ -1,12 +1,15 @@
 import connection from "./db"
+import { formatDate } from "./formatters"
 import { createListingsTableIfNotExists } from "./tasks"
-import type { Listing } from "./types"
+import type { Listing, SerializableListing } from "./types"
 
-export async function getListings(): Promise<Listing[]> {
+export async function getListings(): Promise<SerializableListing[]> {
   await createListingsTableIfNotExists()
   const [rows] = await connection.query("SELECT * FROM listings ORDER BY id DESC")
   return (rows as any[]).map(row => ({
     ...row,
+    start_date: formatDate(row.start_date),
+    end_date: formatDate(row.end_date),
     photos: JSON.parse(row.photos) as string[],
   }))
 }
@@ -63,7 +66,7 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
   }
 }
 
-export async function getListingById(id: number): Promise<Listing | null> {
+export async function getListingById(id: number): Promise<SerializableListing | null> {
   await createListingsTableIfNotExists()
   const [rows] = await connection.query<any[]>(
     `SELECT *
@@ -75,6 +78,8 @@ export async function getListingById(id: number): Promise<Listing | null> {
   const row = rows[0]
   return {
     ...row,
+    start_date: formatDate(row.start_date),
+    end_date: formatDate(row.end_date),
     photos: JSON.parse(row.photos) as string[],
   }
 }

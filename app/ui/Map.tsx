@@ -1,33 +1,49 @@
 "use client"
 
-import type { Listing } from "@/lib/types"
+import { Coordinate } from "@/lib/coordinate"
+import type { SerializableListing } from "@/lib/types"
 
+import L from "leaflet"
 import "leaflet/dist/leaflet.css"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
 
 type MapProps = {
-  center: { latitude: number; longitude: number }
-  listings: Listing[]
+  center: { postcode: string; latitude: number; longitude: number }
+  listings: SerializableListing[]
 }
 
-const Map: React.FC<MapProps> = ({ center, listings = [] }) => {
-  const mapRef = useRef<HTMLDivElement>(null)
-  const [leafletLoaded, setLeafletLoaded] = useState(false)
-  const [L, setL] = useState<typeof import("leaflet") | null>(null)
+export default function Map({ center, listings }: MapProps) {
+  /* NOTE: 
+     - useRef gives an object whose .current property persists through re-renders
+     - Good for storing stuff React doesnt manage.
+  */
 
+  /* DOM node for Leaflet */
+  const containerRef = useRef<HTMLDivElement>(null)
+  /* Mutable refs that survive re-renders without extra state, so that 
+     Leaflet manages the DOM on its own without causing re-renders for every
+     React state change. */
+  const mapRef = useRef<L.Map | null>(null)
+  const markersRef = useRef<L.LayerGroup | null>(null)
+
+  /* Create map once, then destroy on unmount
+     NOTE:
+     - useEffect(fn, deps) runs fn after the first render (caused by a mount)
+     - fn runs after every re-render IF any value in deps array has changed
+       since the previous render.
+     - If fn returns a function (cleanup function), React calls this function
+       before running fn again due to dependency change in re-render or when
+       the component is unmounted.
+  */
   useEffect(() => {
-    /* Dynamically import Leaflet on the client only */
-    import("leaflet").then(leafletModule => {
-      setL(leafletModule)
-      setLeafletLoaded(true)
-    })
-  }, [])
+    // Only run on mount
+    mapRef.current = L.map(containerRef.current!).setView([center.latitude, center.longitude], 13)
 
-  useEffect(() => {
-    if (!leafletLoaded || !mapRef.current || !L) return
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(mapRef.current)
 
-    /* Now L is only on the browser so its safe to use */
-    const map = L.map(mapRef.current).setView([center.latitude, center.longitude], 13)
+    markersRef.current = L.layerGroup().addTo(mapRef.current)
 
     L.Icon.Default.mergeOptions({
       iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
@@ -35,30 +51,60 @@ const Map: React.FC<MapProps> = ({ center, listings = [] }) => {
       shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
     })
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
-    }).addTo(map)
+    return () => {
+      mapRef.current?.remove() /* Clean up map on unmount */
+    }
+  }) /* Do only once on mount since there are no deps */
+
+  /* Re-centre view when the center changes */
+  useEffect(() => {
+    mapRef.current?.setView([center.latitude, center.longitude], mapRef.current.getZoom())
+  }, [center])
+
+  /*  Refresh markers whenever listings OR centre change */
+  useEffect(() => {
+    const map = mapRef.current
+    const layer = markersRef.current
+    if (!map || !layer) return
+
+    layer.clearLayers()
+
+    /* Green marker for the chosen centre */
+    L.marker([center.latitude, center.longitude], {
+      icon: new L.Icon({
+        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
+        shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png",
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+      }),
+    })
+      .addTo(layer)
+      .bindPopup(center.postcode)
+
+    const centreCoord = new Coordinate(center.latitude, center.longitude)
 
     listings.forEach(listing => {
-      L.marker([listing.latitude, listing.longitude])
-        .addTo(map)
-        .bindPopup(
-          `
-            <div style="max-width: 200px;">
-            <p style="margin: 0;">${listing.street}, ${listing.city}</p>
-            <p style="margin: 0;">${listing.postcode}, ${listing.country}</p>
-            <p style="margin: 0;">Size: ${listing.size} sqft</p>
-            </div>
-          `,
-        )
+      const km = centreCoord.distanceTo(new Coordinate(listing.latitude, listing.longitude))
+      const unit = km < 1 ? "m" : "km"
+      const distance = km < 1 ? (km * 1000).toFixed(0) : km.toFixed(2)
+      const thumb = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg"
+
+      const html = `
+        <div class="max-w-[220px] min-h-[220px] flex flex-col items-center">
+          <img src="${thumb}" class="w-full rounded mb-2 object-cover" />
+          <div class="w-full text-sm">
+            <p class="m-0 font-semibold">${listing.street}, ${listing.city}</p>
+            <p class="m-0">${listing.postcode}, ${listing.country}</p>
+            <p class="m-0">Size: ${listing.size} sqft</p>
+            <p class="m-0">Distance: ${distance} ${unit}</p>
+          </div>
+        </div>
+      `
+
+      L.marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(html)
     })
+  }, [center, listings])
 
-    return () => {
-      map.remove()
-    }
-  }, [leafletLoaded, L, center, listings])
-
-  return <div ref={mapRef} style={{ height: "100%", width: "100%" }} id="map" />
+  /* render container */
+  return <div id="map" ref={containerRef} style={{ width: "100%", height: "100%" }} />
 }
-
-export default Map

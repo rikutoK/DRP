@@ -1,6 +1,7 @@
 "use client"
 
-import { Review as ReviewType } from "@/lib/reviews"
+import { formatDate } from "@/lib/formatters"
+import { ReviewType } from "@/lib/reviews"
 
 import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
@@ -33,14 +34,7 @@ function Review({ id, author, title, text, rating, date, photos }: ReviewProps) 
         <span title={title} className="text-lg text-left truncate">
           {title}
         </span>
-        <span
-          title={date.toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "long",
-            year: "numeric",
-          })}
-          className="text-base-content/65 text-right ml-1 text-nowrap"
-        >
+        <span title={formatDate(date)} className="text-base-content/65 text-right ml-1 text-nowrap">
           {dayjs(date).fromNow()}
         </span>
       </div>

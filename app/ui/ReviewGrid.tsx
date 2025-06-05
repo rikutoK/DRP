@@ -1,7 +1,7 @@
 "use client"
 
 import Review from "@/app/ui/Reviews"
-import { Review as ReviewType } from "@/lib/reviews"
+import { ReviewType } from "@/lib/reviews"
 
 import React from "react"
 import { Masonry } from "react-plock"

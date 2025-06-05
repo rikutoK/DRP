@@ -1,8 +1,10 @@
+import { formatDate } from "@/lib/formatters"
+
 import connection from "./db"
 
 import { ResultSetHeader } from "mysql2"
 
-export type Review = {
+export type ReviewType = {
   /** The id of the review */
   id: number
   /** The id of the listing being reviewed */
@@ -16,7 +18,7 @@ export type Review = {
   /** The rating of the review, from 1 to 5 */
   rating: number
   /** The date of the review */
-  date: Date
+  date: string
   /** Photos of the review if applicable */
   photos: string[]
 }
@@ -38,7 +40,7 @@ const createReviewsTableIfNotExists = async () => {
 
 const REVIEWS_PER_PAGE = 12
 
-export async function getReviewsForListing(listing: number, page: number): Promise<Review[]> {
+export async function getReviewsForListing(listing: number, page: number): Promise<ReviewType[]> {
   await createReviewsTableIfNotExists()
   const sql = `
     SELECT * FROM reviews
@@ -50,11 +52,12 @@ export async function getReviewsForListing(listing: number, page: number): Promi
   const [rows] = await connection.query(sql)
   return (rows as any[]).map(row => ({
     ...row,
+    date: formatDate(row.date),
     photos: row.photos ? (JSON.parse(row.photos) as string[]) : [],
   }))
 }
 
-export async function insertReviewForListing(review: Omit<Review, "id">): Promise<Review> {
+export async function insertReviewForListing(review: Omit<ReviewType, "id">): Promise<ReviewType> {
   console.log("Adding review:", review)
   const { listing_id, author, title, text, rating, date, photos } = review
   await createReviewsTableIfNotExists()

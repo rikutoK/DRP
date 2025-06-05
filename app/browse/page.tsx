@@ -1,107 +1,67 @@
-"use client"
+import ListingsTable from "@/app/browse/ListingsTable.server"
+import { getListings } from "@/lib/data"
+import { getCoordinates } from "@/lib/geolocation"
+import { kmBetween } from "@/lib/haversine"
 
-import type { Listing } from "../../lib/types"
-import Card from "../ui/Card"
-import Map from "../ui/Map"
-import Image from "next/image"
-import Link from "next/link"
-import { useEffect, useState } from "react"
+import BrowseShell from "./BrowseShell.client"
 
-// app/browse/page.tsx
+/* Notes about structure of the webpage:
+  - UI is a tree of components, with root layout (layout.tsx) as server component.
+  - "use client" directive means subtree components are rendered on client
+  - Each time a client goes to a page e.g. /browse, Nextjs unmounts the last page's
+    component tree and mounts the component tree for the new page from scratch.
+  - On each request from a client, next/node renders all server components including
+    nested server components into the RSC Payload in the browser bundle, 
+    which is used to hydrate the streamed html of client subtrees.
+  - We cannot import server components inside the client modules, because the
+    server imports would be placed into the browser bundle, then, when the client
+    tries to render the server component during hydration, it would need to go 
+    back to the server breaking the contract of "render every server component first
+    before dealing with client components"
+  - We therefore use the supported children pattern to get the listingsTable
+    into the client shell 
+*/
 
-export default function BrowsePage() {
-  const [data, setData] = useState<Listing[] | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+/* Note about hydration:
+   - SSR produces plain html as DOM and streams in chunks to browser, so user can
+     see content almost immediately because no JavaScript has to download yet
+   - Browser fetches React bundle that rendered the page on the server
+   - React hydrates client page by attaching the JS event listeners, state etc to 
+     the page so it actually does stuff 
+*/
 
-  useEffect(() => {
-    async function fetchListings() {
-      try {
-        const res = await fetch("/api/browse", { method: "GET" })
-        if (!res.ok) {
-          throw new Error(`Failed to fetch: ${res.statusText}`)
-        }
-        const json: Listing[] = await res.json()
-        setData(
-          json.map(l => ({
-            ...l,
-            start_date: new Date(l.start_date),
-            end_date: new Date(l.end_date),
-          })),
-        )
-      } catch (err: any) {
-        setError(err.message || "Unknown error")
-      } finally {
-        setLoading(false)
-      }
-    }
+const DEFAULT_COORDS = { latitude: 51.509865, longitude: -0.118092 }
 
-    fetchListings()
-  }, [])
+export default async function BrowsePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  /* Cookies and searchParams are promises because HTML is streamed by
+     nextjs into the browser, so we can resolve the promises asynchronously */
+  const query = await searchParams
+
+  /* really simple server side validation with a default postcode value of
+     Imperial */
+  const postcode = typeof query.pc === "string" && query.pc.length ? query.pc : "SW7 2AZ"
+  const radius = Number(query.radius) || 0
+
+  /* Backend fetching of the listings and coordinates */
+  const [rawListings, coords] = await Promise.all([getListings(), getCoordinates(postcode)])
+
+  /* Normalize coordinates so we can pass them to the shell */
+  const safeCoords = coords ? { latitude: coords.latitude, longitude: coords.longitude } : DEFAULT_COORDS
+
+  /* Server side filters go here */
+  const listings =
+    radius === 0
+      ? rawListings
+      : rawListings.filter(l => kmBetween(safeCoords.latitude, safeCoords.longitude, l.latitude, l.longitude) <= radius)
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      {/* Left Navigation Bar */}
-      <nav
-        style={{
-          width: "500px",
-          background: "#eee",
-          padding: "1rem",
-          overflowY: "auto",
-          height: "100vh",
-        }}
-      >
-        {loading && <p style={{ textAlign: "center", marginTop: "2rem" }}>Loading listings…</p>}
-
-        {!loading && error && <p style={{ color: "red", textAlign: "center", marginTop: "2rem" }}>{error}</p>}
-
-        {!loading && !error && (!data || data.length === 0) && (
-          <p style={{ textAlign: "center", marginTop: "2rem" }}>No listings found.</p>
-        )}
-
-        {!loading &&
-          !error &&
-          data &&
-          data.map(listing => {
-            const start = listing.start_date.toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })
-            const end = listing.end_date.toLocaleDateString("en-GB", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })
-            const thumbnailUrl = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg"
-
-            return (
-              <Link
-                key={listing.id}
-                href={`/browse/${listing.id}`}
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <Card title={listing.street}>
-                  <p>{listing.description}</p>
-                  <p>
-                    <strong>Available:</strong> {start} – {end}
-                  </p>
-                  <p>
-                    <strong>Price:</strong> £{listing.price}
-                  </p>
-                  <p>
-                    <strong>Size:</strong> {listing.size} sqft
-                  </p>
-                </Card>
-              </Link>
-            )
-          })}
-      </nav>
-
-      {/* Map */}
-      <main style={{ flex: 1, padding: "1rem", position: "relative" }}>
-        <Map center={{ latitude: 51.505, longitude: -0.09 }} listings={data || []} />
-      </main>
-    </div>
+    /* Call in the shell component to begin streaming some html to the browser */
+    <BrowseShell initialListings={listings} initialCoords={safeCoords} postcode={postcode} radius={radius}>
+      <ListingsTable listings={listings} />
+    </BrowseShell>
   )
 }
