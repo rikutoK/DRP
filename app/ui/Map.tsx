@@ -5,6 +5,7 @@ import type { SerializableListing } from "@/lib/types"
 
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
+import { useRouter } from "next/navigation"
 import { useEffect, useRef } from "react"
 
 type MapProps = {
@@ -13,6 +14,8 @@ type MapProps = {
 }
 
 export default function Map({ center, listings }: MapProps) {
+  const router = useRouter()
+
   /* NOTE: 
      - useRef gives an object whose .current property persists through re-renders
      - Good for storing stuff React doesnt manage.
@@ -76,6 +79,12 @@ export default function Map({ center, listings }: MapProps) {
     }
   }, [center.latitude, center.longitude])
 
+  /* Avoid infinite render loop */
+  const routerRef = useRef(router)
+  useEffect(() => {
+    routerRef.current = router
+  }, [router])
+
   /*  Refresh markers whenever listings OR center change */
   useEffect(() => {
     const map = mapRef.current
@@ -84,7 +93,7 @@ export default function Map({ center, listings }: MapProps) {
 
     layer.clearLayers()
 
-    /* Green marker for the chosen centre */
+    /* Green marker */
     L.marker([center.latitude, center.longitude], {
       icon: new L.Icon({
         iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
@@ -94,30 +103,66 @@ export default function Map({ center, listings }: MapProps) {
       }),
     })
       .addTo(layer)
-      .bindPopup(center.postcode)
+      .bindPopup(
+        `<div class="p-2 text-center text-xs bg-white rounded-lg shadow">
+         You are here
+       </div>`,
+      )
 
-    const centreCoord = new Coordinate(center.latitude, center.longitude)
-
+    /* add one marker per listing with  white-card popup */
     listings.forEach(listing => {
+      const centreCoord = new Coordinate(center.latitude, center.longitude)
       const km = centreCoord.distanceTo(new Coordinate(listing.latitude, listing.longitude))
       const unit = km < 1 ? "m" : "km"
       const distance = km < 1 ? (km * 1000).toFixed(0) : km.toFixed(2)
       const thumb = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg"
 
-      const html = `
-        <div class="max-w-[220px] min-h-[220px] flex flex-col items-center">
-          <img src="${thumb}" class="w-full rounded mb-2 object-cover" />
-          <div class="w-full text-sm">
-            <p class="m-0 font-semibold">${listing.street}, ${listing.city}</p>
-            <p class="m-0">${listing.postcode}, ${listing.country}</p>
-            <p class="m-0">Size: ${listing.size} sqft</p>
-            <p class="m-0">Distance: ${distance} ${unit}</p>
-          </div>
+      const popupHtml = `
+      <div
+        class="listing-popup bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer
+              transition-transform transition-shadow duration-150
+              hover:shadow-2xl hover:-translate-y-1"
+        style="width: 200px;"
+        data-listing-id="${listing.id}"
+      >
+        <img
+          src="${thumb}"
+          class="w-full h-32 object-cover"
+          alt="Thumbnail for ${listing.street}, ${listing.city}"
+        />
+        <div class="p-2 text-xs space-y-1">
+          <p class="font-semibold">${listing.street}, ${listing.city}</p>
+          <p>${listing.postcode}, ${listing.country}</p>
+          <p>Size: ${listing.size} sqft</p>
+          <p>Distance: ${distance} ${unit}</p>
         </div>
-      `
-
-      L.marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(html)
+      </div>
+    `
+      L.marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml)
     })
+
+    /* Attach a click listener to the popup’s root element so any click inside routes */
+    function onPopupOpen(e: L.PopupEvent) {
+      const popupEl = e.popup.getElement()
+      if (!popupEl) return
+
+      popupEl.addEventListener("click", evt => {
+        /* determine which listing id was clicked by finding the closest parent with data-listing-id */
+        const card = (evt.target as HTMLElement).closest<HTMLDivElement>(".listing-popup[data-listing-id]")
+        if (!card) return
+
+        const id = card.dataset.listingId
+        if (id) {
+          routerRef.current.push(`/browse/${id}`)
+        }
+      })
+    }
+
+    map.on("popupopen", onPopupOpen)
+
+    return () => {
+      map.off("popupopen", onPopupOpen)
+    }
   }, [center, listings])
 
   /* render container */
