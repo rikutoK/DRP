@@ -23,6 +23,12 @@ export type ReviewType = {
   photos: string[]
 }
 
+export type ReviewStatsType = {
+  totalReviews: number,
+  averageRating: string,
+  ratingCounts: number[],
+}
+
 const createReviewsTableIfNotExists = async () => {
   const sql = `CREATE TABLE IF NOT EXISTS reviews (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -40,6 +46,7 @@ const createReviewsTableIfNotExists = async () => {
 
 const REVIEWS_PER_PAGE = 12
 
+// TODO: Implement pagination
 export async function getReviewsForListing(listing: number, page: number): Promise<ReviewType[]> {
   await createReviewsTableIfNotExists()
   const sql = `
@@ -75,6 +82,25 @@ export async function insertReviewForListing(review: Omit<ReviewType, "id">): Pr
     rating,
     date,
     photos,
+  }
+}
+
+export async function getReviewStatsForListing(listing: number): Promise<ReviewStatsType> {
+  await createReviewsTableIfNotExists()
+  const sql1 = `
+    (SELECT 'count' AS rating, COUNT(id) as number FROM reviews WHERE listing_id = ${listing})
+    UNION ALL
+    (SELECT 'avg' AS rating, AVG(rating) as number FROM reviews WHERE listing_id = ${listing})
+  `
+  const sql2 = `
+    SELECT rating, COUNT(id) AS number FROM reviews WHERE listing_id = ${listing} GROUP BY rating ORDER BY rating DESC
+  `
+  const [rows1] = await connection.query<any[]>(sql1)
+  const [rows2] = await connection.query<any[]>(sql2)
+  return {
+    totalReviews: Math.floor(rows1[0].number),
+    averageRating: Number(rows1[1].number).toFixed(1),
+    ratingCounts: rows2.map(row => row.number),
   }
 }
 

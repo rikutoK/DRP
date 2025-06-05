@@ -1,4 +1,4 @@
-import Review from "./ui/Reviews"
+import Review from "./ui/reviews/Review"
 import StartButtons from "./ui/StartButtons"
 
 export default function HomePage() {

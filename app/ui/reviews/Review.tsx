@@ -28,7 +28,13 @@ function Review({ id, author, title, text, rating, date, photos }: ReviewProps) 
     <div key={id} className="p-4 border-2 rounded-lg bg-primary/10 ">
       <div className="flex justify-between items-center mb-2">
         <span className="text-2xl text-left truncate">{author}</span>
-        <span className="text-xl text-right">{"⭐".repeat(Math.max(1, Math.min(rating, 5)))}</span>
+        <div className="rating">
+          <div className="mask mask-star-2 bg-yellow-500" aria-label="1 star" aria-current={rating == 1}></div>
+          <div className="mask mask-star-2 bg-yellow-500" aria-label="2 star" aria-current={rating == 2}></div>
+          <div className="mask mask-star-2 bg-yellow-500" aria-label="3 star" aria-current={rating == 3}></div>
+          <div className="mask mask-star-2 bg-yellow-500" aria-label="4 star" aria-current={rating == 4}></div>
+          <div className="mask mask-star-2 bg-yellow-500" aria-label="5 star" aria-current={rating == 5}></div>
+        </div>
       </div>
       <div className="flex justify-between items-center mb-2">
         <span title={title} className="text-lg text-left truncate">

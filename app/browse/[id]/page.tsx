@@ -1,8 +1,9 @@
 import BackButton from "@/app/ui/Back"
 import Navbar from "@/app/ui/Navbar"
-import ReviewGrid from "@/app/ui/ReviewGrid"
+import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
+import ReviewStats from "@/app/ui/reviews/ReviewStats"
 import { getListingById } from "@/lib/data"
-import { getReviewsForListing } from "@/lib/reviews"
+import { getReviewsForListing, getReviewStatsForListing } from "@/lib/reviews"
 
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -17,6 +18,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const listing = await getListingById(numId)
   if (!listing) return notFound()
   const reviews = await getReviewsForListing(numId, 1)
+  const reviewStats = await getReviewStatsForListing(numId)
 
   /* Format dates */
   const start = listing.start_date
@@ -59,6 +61,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <div className="divider"></div>
       <section className="mx-36 my-6">
         <h2 className="text-4xl mb-6">Reviews</h2>
+        <ReviewStats reviewStats={reviewStats}/>
         <ReviewGrid reviews={reviews} />
         <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
           <Link href="#" style={{ textDecoration: "underline" }}>

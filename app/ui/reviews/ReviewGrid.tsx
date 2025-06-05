@@ -1,6 +1,6 @@
 "use client"
 
-import Review from "@/app/ui/Reviews"
+import Review from "@/app/ui/reviews/Review"
 import { ReviewType } from "@/lib/reviews"
 
 import React from "react"
