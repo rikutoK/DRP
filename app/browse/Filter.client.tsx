@@ -125,7 +125,7 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
     <div className="mb-4 sticky top-0 z-10 bg-white space-y-2 border-b border-gray-200">
       {/* Toggle button */}
       <button type="button" className="btn btn-outline w-full" onClick={() => setOpen(o => !o)}>
-        Filters
+        Search Options
         <span className="ml-auto">
           {open ? (
             /* Chevron up */
