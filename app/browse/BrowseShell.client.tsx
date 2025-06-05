@@ -17,7 +17,7 @@ const Map = dynamic(() => import("@/app/browse/Map.client"), {
 
 type Props = {
   /* data from server route */
-  initialListings: SerializableListing[]
+  listings: SerializableListing[]
   initialCoords: { latitude: number; longitude: number }
   postcode: string
   radius: number | null
@@ -31,7 +31,7 @@ type Props = {
 
 /* owns local UI state, not data fetching */
 export default function BrowseShell({
-  initialListings,
+  listings,
   initialCoords,
   postcode,
   radius,
@@ -41,9 +41,6 @@ export default function BrowseShell({
   size,
   children,
 }: Props) {
-  /* Local state for potential future use (unsure if needed) */
-  const [listings] = useState(initialListings)
-
   const centre = {
     postcode,
     latitude: initialCoords.latitude,

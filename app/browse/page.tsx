@@ -3,7 +3,6 @@ import { getListings } from "@/lib/data"
 import { parseFormattedDate } from "@/lib/formatters"
 import { getCoordinates } from "@/lib/geolocation"
 import { kmBetween } from "@/lib/haversine"
-import type { SerializableListing } from "@/lib/types"
 
 import BrowseShell from "./BrowseShell.client"
 
@@ -57,45 +56,37 @@ export default async function BrowsePage({
   /* Normalize coords */
   const safeCoords = coords ? { latitude: coords.latitude, longitude: coords.longitude } : DEFAULT_COORDS
 
-  const radiusFiltered =
-    radius !== null
-      ? rawListings.filter(l => kmBetween(safeCoords.latitude, safeCoords.longitude, l.latitude, l.longitude) <= radius)
-      : rawListings
+  /* Filters */
+  const listings = rawListings.filter(l => {
+    /* ---- radius ------------------------------------------------- */
+    if (radius !== null && kmBetween(safeCoords.latitude, safeCoords.longitude, l.latitude, l.longitude) > radius)
+      return false
 
-  function listingInDateRange(listing: SerializableListing): boolean {
-    // If neither bound was provided, do not filter out anything:
-    if (!fromDate && !toDate) return true
-
-    // Parse the listing's human‐readable date strings:
-    const start = parseFormattedDate(listing.start_date)
-    const end = listing.end_date ? parseFormattedDate(listing.end_date) : start
-
-    // If parsing fails, exclude this listing:
-    if (!start || !end) return false
-
-    // If both fromDate and toDate exist, we require:
-    //    start ≥ fromDate  &&  end ≤ toDate
-    if (fromDate !== null && toDate !== null) {
-      return start >= fromDate && end <= toDate
+    /* ---- date-range -------------------------------------------- */
+    if (fromDate || toDate) {
+      const start = parseFormattedDate(l.start_date)
+      const end = l.end_date ? parseFormattedDate(l.end_date) : start
+      if (!start || !end) return false // malformed
+      if (fromDate && start < fromDate) return false // starts too early
+      if (toDate && end > toDate) return false // ends too late
     }
-    // If only fromDate exists, require: start ≥ fromDate
-    if (fromDate !== null) {
-      return start >= fromDate
+
+    /* ---- price -------------------------------------------------- */
+    if (maxPrice !== null) {
+      if (typeof l.price !== "number" || l.price > maxPrice) return false
     }
-    // If only toDate exists, require: end ≤ toDate
-    return end <= toDate!
-  }
 
-  const dateFiltered = radiusFiltered.filter(listingInDateRange)
+    /* ---- size --------------------------------------------------- */
+    if (maxSize !== null) {
+      if (typeof l.size !== "number" || l.size > maxSize) return false
+    }
 
-  const priceFiltered =
-    maxPrice !== null ? dateFiltered.filter(l => typeof l.price === "number" && l.price <= maxPrice) : dateFiltered
+    return true
+  })
 
-    const listings =
-    maxSize != null ? priceFiltered.filter(l => typeof l.size === "number" && l.size <= maxSize) : priceFiltered
   return (
     <BrowseShell
-      initialListings={listings}
+      listings={listings}
       initialCoords={safeCoords}
       postcode={postcode}
       radius={radius}
