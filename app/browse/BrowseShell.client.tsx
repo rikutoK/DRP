@@ -5,7 +5,6 @@
 import type { SerializableListing } from "@/lib/types"
 
 import Filter from "./Filter.client"
-import PostcodeBox from "./PostCodeBox.client"
 
 import dynamic from "next/dynamic"
 import React, { useState } from "react"
@@ -21,13 +20,27 @@ type Props = {
   initialListings: SerializableListing[]
   initialCoords: { latitude: number; longitude: number }
   postcode: string
-  radius: number
+  radius: number | null
+  from: string | null
+  to: string | null
+  price: number | null
+  size: number | null
   /* server-rendered markup passed via child pattern */
   children: React.ReactNode
 }
 
 /* owns local UI state, not data fetching */
-export default function BrowseShell({ initialListings, initialCoords, postcode, radius, children }: Props) {
+export default function BrowseShell({
+  initialListings,
+  initialCoords,
+  postcode,
+  radius,
+  from,
+  to,
+  price,
+  size,
+  children,
+}: Props) {
   /* Local state for potential future use (unsure if needed) */
   const [listings] = useState(initialListings)
 
@@ -38,13 +51,18 @@ export default function BrowseShell({ initialListings, initialCoords, postcode, 
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex h-screen">
       {/* LEFT COLUMN: filters + cards */}
       <aside className="w-[500px] p-4 overflow-y-auto space-y-4">
-        {/* new postcode box */}
-        <PostcodeBox />
         {/* filter widgets */}
-        {/* <Filter initial={radius} /> */}
+        <Filter
+          postcode={postcode}
+          initialRadius={radius}
+          initialFrom={from}
+          initialTo={to}
+          initialPrice={price}
+          initialSize={size}
+        />
 
         {/* server‐rendered cards */}
         {children}
