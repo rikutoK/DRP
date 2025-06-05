@@ -25,7 +25,7 @@ export type SerializableListing = {
   description: string
   size: number
   price: number
-  start_date: String
-  end_date: String
+  start_date: string
+  end_date: string
   photos: string[]
 }

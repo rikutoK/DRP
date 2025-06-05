@@ -35,9 +35,12 @@ export default function Map({ center, listings }: MapProps) {
        before running fn again due to dependency change in re-render or when
        the component is unmounted.
   */
+
+  const initCoords = useRef<[number, number]>([center.latitude, center.longitude])
+
   useEffect(() => {
     // Only run on mount
-    mapRef.current = L.map(containerRef.current!).setView([center.latitude, center.longitude], 13)
+    mapRef.current = L.map(containerRef.current!).setView(initCoords.current, 13)
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
@@ -54,14 +57,26 @@ export default function Map({ center, listings }: MapProps) {
     return () => {
       mapRef.current?.remove() /* Clean up map on unmount */
     }
-  }) /* Do only once on mount since there are no deps */
+  }, []) /* Do only once on mount since there are no deps */
 
-  /* Re-centre view when the center changes */
+  /* Re-centre view only when the center coords change */
+  const prevCenterRef = useRef<{ latitude: number; longitude: number } | null>(null)
+
   useEffect(() => {
-    mapRef.current?.setView([center.latitude, center.longitude], mapRef.current.getZoom())
-  }, [center])
+    const map = mapRef.current
+    if (!map) return
 
-  /*  Refresh markers whenever listings OR centre change */
+    /* If prevCenterRef is null (first mount), or the coords actually changed then
+     recenter */
+    const prev = prevCenterRef.current
+
+    if (prev === null || prev.latitude !== center.latitude || prev.longitude !== center.longitude) {
+      map.setView([center.latitude, center.longitude], map.getZoom())
+      prevCenterRef.current = { latitude: center.latitude, longitude: center.longitude }
+    }
+  }, [center.latitude, center.longitude])
+
+  /*  Refresh markers whenever listings OR center change */
   useEffect(() => {
     const map = mapRef.current
     const layer = markersRef.current
