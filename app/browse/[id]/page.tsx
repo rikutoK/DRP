@@ -4,6 +4,8 @@ import Review from "@/app/ui/Reviews"
 import { getListingById } from "@/lib/data"
 import { getReviewsForListing } from "@/lib/reviews"
 
+import Modal from "./Modal"
+
 import Link from "next/link"
 import { notFound, useRouter } from "next/navigation"
 
@@ -46,10 +48,9 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               </li>
             </ul>
             <div className="flex *:m-4 ">
-              <p className="place-content-center text-3xl">£{listing.price}</p>
-              <Link href={`/book/${listing.id}`} passHref>
-                <button className="px-6 py-3 btn btn-primary btn-lg" >Book / Contact</button>
-              </Link>
+              <Modal>
+                <div>Put the form here</div>
+              </Modal>
             </div>
           </div>
           {/* TODO: Fix photos in database and place photo gallery here */}
