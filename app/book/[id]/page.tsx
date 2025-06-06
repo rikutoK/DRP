@@ -1,11 +1,8 @@
 import BackButton from "@/app/ui/Back"
-import Navbar from "@/app/ui/Navbar"
-import Review from "@/app/ui/Reviews"
 import { getListingById } from "@/lib/data"
-import { getReviewsForListing } from "@/lib/reviews"
+import BookingForm from "./BookingForm"
 
-import Link from "next/link"
-import { notFound, useRouter } from "next/navigation"
+import { notFound } from "next/navigation"
 
 export default async function BookPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -23,18 +20,15 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
 
   return (
     <>
-      <Navbar />
       <div className="mx-36 my-8">
         <div className="flex items-center justify-between mb-2">
           <h1 className="text-6xl font-bold">Make a booking</h1>
-          <BackButton text="← Back to the listing" />
         </div>
         <hr className="mb-8 border-2 border-gray-300" />
         <div className="flex min-h-[70vh] bg-white rounded-lg shadow-lg overflow-hidden">
           {/* Left side */}
           <div className="w-1/2 p-8 flex flex-col justify-center">
-            {/* Replace with your form component */}
-            Put form component here
+            <BookingForm pricePerDay={listing.price} startDate={start} endDate={end} />
           </div>
           {/* Vertical divider */}
           <div className="w-px bg-gray-300" />
@@ -86,45 +80,3 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
     </>
   )
 }
-
-//   return (
-//     <div className="flex min-h-screen">
-//       <div className="w-1/2">
-//         Put form component here
-//       </div>
-//       <div className="w-1/2">
-//         {/* Back button */}
-//         <BackButton text="← Back to all listings" />
-//         {/* Title */}
-//         <h1 className="my-6 text-5xl">{listing.street}</h1>
-
-//         {/* Top section: description + gallery */}
-//         <div className="flex gap-8 mb-8">
-//           {/* Left: Description & details */}
-//           <div className="flex-1">
-//             <p className="mb-4 text-lg">{listing.description}</p>
-//             <ul className="list-none p-0 mt-4 *:text-lg">
-//               <li>
-//                 <strong>Available:</strong> {start} – {end}
-//               </li>
-//               <li></li>
-//               <li>
-//                 <strong>Size:</strong> {listing.size} sqft
-//               </li>
-//             </ul>
-//             <div className="flex *:m-4 ">
-//               <p className="place-content-center text-3xl">£{listing.price}</p>
-//               <Link href={`/book/${listing.id}`} passHref>
-//                 <button className="px-6 py-3 btn btn-primary btn-lg" >Book / Contact</button>
-//               </Link>
-//             </div>
-//           </div>
-//           {/* TODO: Fix photos in database and place photo gallery here */}
-//           <div className="flex items-center justify-center w-80 h-64 bg-gray-200 text-gray-500">
-//             [ Photo gallery placeholder ]
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   )
-// }
