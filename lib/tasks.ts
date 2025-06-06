@@ -19,7 +19,7 @@ export const createListingsTableIfNotExists = async () => {
         latitude DECIMAL(9, 6) NOT NULL,
         longitude DECIMAL(9, 6) NOT NULL,
         description TEXT NOT NULL,
-        size INT NOT NULL,
+        size DECIMAL(10, 2) NOT NULL,
         price DECIMAL(10, 2) NOT NULL,
         start_date DATETIME NOT NULL,
         end_date DATETIME NOT NULL,

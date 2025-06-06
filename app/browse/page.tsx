@@ -73,12 +73,20 @@ export default async function BrowsePage({
 
     /* ---- price -------------------------------------------------- */
     if (maxPrice !== null) {
-      if (typeof l.price !== "number" || l.price > maxPrice) return false
+      const priceValue = typeof l.price === "string" ? parseFloat(l.price) : l.price
+
+      if (Number.isNaN(priceValue) || priceValue > maxPrice) {
+        return false
+      }
     }
 
     /* ---- size --------------------------------------------------- */
     if (maxSize !== null) {
-      if (typeof l.size !== "number" || l.size > maxSize) return false
+      const sizeValue = typeof l.size === "string" ? parseFloat(l.size) : l.size
+
+      if (Number.isNaN(sizeValue) || sizeValue > maxSize) {
+        return false
+      }
     }
 
     return true
