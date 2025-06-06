@@ -101,10 +101,17 @@ export async function getReviewStatsForListing(listing: number): Promise<ReviewS
   `
   const [rows1] = await connection.query<any[]>(sql1)
   const [rows2] = await connection.query<any[]>(sql2)
+  let ratingCounts: number[] = Array(5).fill(0)
+  rows2.forEach(row => {
+    const ratingIndex = row.rating - 1 // Convert 1-5 rating to 0-4 index
+    if (ratingIndex >= 0 && ratingIndex < 5) {
+      ratingCounts[5 - ratingIndex - 1] = row.number
+    }
+  })
   return {
     totalReviews: Math.floor(rows1[0].number),
     averageRating: Number(rows1[1].number).toFixed(1),
-    ratingCounts: rows2.map(row => row.number),
+    ratingCounts: ratingCounts,
   }
 }
 
