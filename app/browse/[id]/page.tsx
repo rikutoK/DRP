@@ -70,11 +70,12 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
                 <br />
                 <span className="font-bold">5 ⭐ Excellent:</span> Perfectly smooth; secure, clean space; proactive and
                 friendly provider <br />
-                <span className="font-bold">4 ⭐ Good:</span> Smooth experience; space as described; helpful communication{" "}
+                <span className="font-bold">4 ⭐ Good:</span> Smooth experience; space as described; helpful
+                communication <br />
+                <span className="font-bold">3 ⭐ Fair:</span> Met basic expectations but had minor problems or delays{" "}
                 <br />
-                <span className="font-bold">3 ⭐ Fair:</span> Met basic expectations but had minor problems or delays <br />
-                <span className="font-bold">2 ⭐ Problematic:</span> Major issues like late access or inaccurate listing;
-                unreliable provider <br />
+                <span className="font-bold">2 ⭐ Problematic:</span> Major issues like late access or inaccurate
+                listing; unreliable provider <br />
                 <span className="font-bold">1 ⭐ Unacceptable:</span> Items lost/damaged or unsafe conditions; poor
                 communication <br />
               </p>

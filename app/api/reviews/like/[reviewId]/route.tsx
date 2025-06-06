@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server"
 import { likeReview } from "@/lib/reviews"
+
+import { NextRequest, NextResponse } from "next/server"
 
 /** Upon request: likes a review
  *  Usage example: PUT /api/reviews/like/2
@@ -19,7 +20,6 @@ export const PUT = async (
     return NextResponse.json({ message: "Invalid review ID" }, { status: 400 })
   }
   const likedReview = await likeReview(review)
-  if (likedReview)
-    return NextResponse.json(likedReview, { status: 200 })
+  if (likedReview) return NextResponse.json(likedReview, { status: 200 })
   return NextResponse.json({ message: "Failed to like review" }, { status: 500 })
 }

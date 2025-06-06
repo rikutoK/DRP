@@ -20,7 +20,7 @@ export type ReviewType = {
   /** The date of the review */
   date: string
   /** Photos of the review if applicable */
-  photos: string[],
+  photos: string[]
   /** The number of likes the review has received */
   likes: number
 }

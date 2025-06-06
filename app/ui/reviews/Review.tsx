@@ -21,7 +21,6 @@ const handleScroll = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>, id: st
   slide.scrollIntoView({ behavior: "smooth", block: "nearest" })
 }
 
-
 function Review({ id, author, title, text, rating, date, photos, likes }: ReviewProps) {
   dayjs.extend(relativeTime)
   const [liked, setLiked] = useState(false)
@@ -64,11 +63,7 @@ function Review({ id, author, title, text, rating, date, photos, likes }: Review
           <div className="carousel carousel-center w-full max-w-2xl">
             {photos.map((href, index) => (
               <div key={index} id={`r${id}-s${index}`} className="carousel-item relative w-full">
-                <img
-                  src={href}
-                  alt={"Review photo"}
-                  className="w-full m-auto rounded-lg"
-                />
+                <img src={href} alt={"Review photo"} className="w-full m-auto rounded-lg" />
                 {photos.length > 1 && (
                   <div className="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
                     <button
@@ -91,16 +86,35 @@ function Review({ id, author, title, text, rating, date, photos, likes }: Review
                 )}
               </div>
             ))}
-
           </div>
         </div>
       )}
       <div className="w-full text-right">
         <div className="inline-flex text-center items-center gap-2">
           <button className="btn bg-transparent mt-2 " onClick={likeReview} title={liked ? "Unlike" : "Like"}>
-            { !liked && (<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#000000"><path d="M720-144H264v-480l288-288 32 22q17 12 26 30.5t5 38.5l-1 5-38 192h264q30 0 51 21t21 51v57q0 8-1.5 14.5T906-467L786.93-187.8Q778-168 760-156t-40 12Zm-384-72h384l120-279v-57H488l49-243-201 201v378Zm0-378v378-378Zm-72-30v72H120v336h144v72H48v-480h216Z"/></svg>)}
-            { liked && (<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#5cb97d"><path d="M720-144H264v-480l288-288 32 22q18 13 26.5 33t3.5 41l-38 192h264q30 0 51 21t21 51v57q0 8-1.5 14.5T906-467L787-188q-9 20-27 32t-40 12ZM192-624v480H48v-480h144Z"/></svg>)}
-            { liked ? likes + 1 : likes }
+            {!liked && (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="20px"
+                viewBox="0 -960 960 960"
+                width="20px"
+                fill="#000000"
+              >
+                <path d="M720-144H264v-480l288-288 32 22q17 12 26 30.5t5 38.5l-1 5-38 192h264q30 0 51 21t21 51v57q0 8-1.5 14.5T906-467L786.93-187.8Q778-168 760-156t-40 12Zm-384-72h384l120-279v-57H488l49-243-201 201v378Zm0-378v378-378Zm-72-30v72H120v336h144v72H48v-480h216Z" />
+              </svg>
+            )}
+            {liked && (
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                height="20px"
+                viewBox="0 -960 960 960"
+                width="20px"
+                fill="#5cb97d"
+              >
+                <path d="M720-144H264v-480l288-288 32 22q18 13 26.5 33t3.5 41l-38 192h264q30 0 51 21t21 51v57q0 8-1.5 14.5T906-467L787-188q-9 20-27 32t-40 12ZM192-624v480H48v-480h144Z" />
+              </svg>
+            )}
+            {liked ? likes + 1 : likes}
           </button>
         </div>
       </div>
