@@ -23,7 +23,9 @@ export const createListingsTableIfNotExists = async () => {
         price DECIMAL(10, 2) NOT NULL,
         start_date DATETIME NOT NULL,
         end_date DATETIME NOT NULL,
-        photos TEXT NOT NULL
+        photos TEXT NOT NULL,
+        prohibited_items TEXT,
+        seller_bio TEXT
     )`
   await connection.query(sql)
 }

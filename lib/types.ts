@@ -12,6 +12,8 @@ export type Listing = {
   start_date: Date
   end_date: Date
   photos: string[]
+  prohibited_items: string[]
+  seller_bio: string
 }
 
 export type SerializableListing = {
@@ -28,4 +30,6 @@ export type SerializableListing = {
   start_date: string
   end_date: string
   photos: string[]
+  prohibited_items: string[]
+  seller_bio: string
 }

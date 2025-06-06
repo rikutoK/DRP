@@ -11,6 +11,7 @@ export async function getListings(): Promise<SerializableListing[]> {
     start_date: formatDate(row.start_date),
     end_date: formatDate(row.end_date),
     photos: JSON.parse(row.photos) as string[],
+    prohibited_items: JSON.parse(row.prohibited_items) as string[],
   }))
 }
 
@@ -29,10 +30,12 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
     start_date,
     end_date,
     photos,
+    prohibited_items,
+    seller_bio,
   } = listing
   await createListingsTableIfNotExists()
   const [result] = await connection.query(
-    "INSERT INTO listings (street, city, postcode, country, latitude, longitude, description, size, price, start_date, end_date, photos) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO listings (street, city, postcode, country, latitude, longitude, description, size, price, start_date, end_date, photos, prohibited_items, seller_bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     [
       street,
       city,
@@ -46,6 +49,8 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
       start_date,
       end_date,
       JSON.stringify(photos),
+      JSON.stringify(prohibited_items || []),
+      seller_bio || "",
     ],
   )
   const insertId = (result as any).insertId
@@ -63,6 +68,8 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
     start_date,
     end_date,
     photos,
+    prohibited_items,
+    seller_bio,
   }
 }
 
@@ -81,5 +88,6 @@ export async function getListingById(id: number): Promise<SerializableListing | 
     start_date: formatDate(row.start_date),
     end_date: formatDate(row.end_date),
     photos: JSON.parse(row.photos) as string[],
+    prohibited_items: JSON.parse(row.prohibited_items) as string[],
   }
 }

@@ -29,6 +29,8 @@ export async function POST(request: NextRequest) {
     const priceStr = formData.get("price")?.toString() || ""
     const startDate = formData.get("startDate")?.toString() || ""
     const endDate = formData.get("endDate")?.toString() || ""
+    const prohibitedItems = formData.get("prohibitedItems")?.toString() || "[]"
+    const sellerBio = formData.get("sellerBio")?.toString() || ""
 
     /* Basic server-side validation of required text fields */
     const size = Number(sizeStr)
@@ -94,6 +96,8 @@ export async function POST(request: NextRequest) {
       start_date: new Date(startDate),
       end_date: new Date(endDate),
       photos: savedPaths,
+      prohibited_items: JSON.parse(prohibitedItems) as string[],
+      seller_bio: sellerBio,
     })
 
     /* Return the new listing as JSON */
