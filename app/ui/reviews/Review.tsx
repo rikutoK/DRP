@@ -61,13 +61,13 @@ function Review({ id, author, title, text, rating, date, photos, likes }: Review
       <p className="">{text}</p>
       {photos.length > 0 && (
         <div className="text-center mt-2 p-2 bg-black border rounded-md">
-          <div className="carousel max-w-full">
+          <div className="carousel carousel-center w-full max-w-2xl">
             {photos.map((href, index) => (
               <div key={index} id={`r${id}-s${index}`} className="carousel-item relative w-full">
                 <img
                   src={href}
                   alt={"Review photo"}
-                  className="max-w-none max-h-none mx-auto object-cover place-content-center rounded-lg"
+                  className="w-full m-auto rounded-lg"
                 />
                 {photos.length > 1 && (
                   <div className="absolute left-5 right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
