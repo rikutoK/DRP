@@ -48,7 +48,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
             <div className="flex *:m-4 ">
               <p className="place-content-center text-3xl">£{listing.price}</p>
               <Link href={`/book/${listing.id}`} passHref>
-                <button className="px-6 py-3 btn btn-primary btn-lg" >Book / Contact</button>
+                <button className="px-6 py-3 btn btn-primary btn-lg">Book / Contact</button>
               </Link>
             </div>
           </div>

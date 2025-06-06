@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, ChangeEvent, FormEvent } from "react"
+import { ChangeEvent, FormEvent, useState } from "react"
 
 type BookingFormProps = {
   pricePerDay: number
@@ -40,12 +40,12 @@ export default function BookingForm({ pricePerDay, startDate, endDate }: Booking
   }
 
   function onBookingChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-      const { name, value } = e.target
-  
-      /* Make new object copying all of prev and then overrided name */
-      setBooking(prev => ({ ...prev, [name]: value }))
-    }
-  
+    const { name, value } = e.target
+
+    /* Make new object copying all of prev and then overrided name */
+    setBooking(prev => ({ ...prev, [name]: value }))
+  }
+
   /* Allows the enter key to register a new tag */
   function onItemKey(e: React.KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") {
@@ -65,7 +65,7 @@ export default function BookingForm({ pricePerDay, startDate, endDate }: Booking
       }
     }
   }
-  
+
   /* Handler for when the user presses the x button on an existing tag */
   function removeItem(item: string) {
     setBooking(prev => ({
@@ -173,7 +173,7 @@ export default function BookingForm({ pricePerDay, startDate, endDate }: Booking
       <div style={{ fontWeight: "bold", marginTop: 16 }}>
         Price for your dates - {price || "<Price (only displays once dates input)>"}
       </div>
-      
+
       {/* This is a chatgpt button, can change later */}
       <button
         type="submit"
