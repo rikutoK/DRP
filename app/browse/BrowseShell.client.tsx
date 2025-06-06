@@ -7,7 +7,12 @@ import type { SerializableListing } from "@/lib/types"
 import Filter from "./Filter.client"
 
 import dynamic from "next/dynamic"
-import React, { useState } from "react"
+import React, { createContext, useCallback, useMemo, useState } from "react"
+
+/* context so child client components can select a listing */
+export const SelectionContext = createContext<{
+  select: (l: SerializableListing) => void
+}>({ select: () => {} })
 
 /* Lazy-load heavy map (no SSR) on hydration */
 const Map = dynamic(() => import("@/app/browse/Map.client"), {
@@ -29,6 +34,8 @@ type Props = {
   children: React.ReactNode
 }
 
+type Selected = { id: number; token: number } | null
+
 /* owns local UI state, not data fetching */
 export default function BrowseShell({
   listings,
@@ -41,32 +48,45 @@ export default function BrowseShell({
   size,
   children,
 }: Props) {
-  const centre = {
-    postcode,
-    latitude: initialCoords.latitude,
-    longitude: initialCoords.longitude,
-  }
+  /* which listing (if any) is currently selected */
+  const [selected, setSelected] = useState<Selected>(null)
+
+  /* stable callback to pass through context */
+  const select = useCallback((l: SerializableListing) => {
+    setSelected({ id: l.id, token: Date.now() })
+  }, [])
+
+  /* centre based on postcode */
+  const defaultCentre = useMemo(
+    () => ({
+      postcode,
+      latitude: initialCoords.latitude,
+      longitude: initialCoords.longitude,
+    }),
+    [postcode, initialCoords.latitude, initialCoords.longitude],
+  )
 
   return (
-    <div className="flex h-screen">
-      {/* LEFT COLUMN: filters + cards */}
-      <aside className="w-[500px] p-4 overflow-y-auto space-y-4">
-        {/* filter widgets */}
-        <Filter
-          postcode={postcode}
-          initialRadius={radius}
-          initialFrom={from}
-          initialTo={to}
-          initialPrice={price}
-          initialSize={size}
-        />
+    <SelectionContext.Provider value={{ select }}>
+      <div className="flex h-screen">
+        {/* LEFT COLUMN: filters + cards */}
+        <aside className="w-[500px] p-4 overflow-y-auto space-y-4">
+          {/* filter widgets */}
+          <Filter
+            postcode={postcode}
+            initialRadius={radius}
+            initialFrom={from}
+            initialTo={to}
+            initialPrice={price}
+            initialSize={size}
+          />
 
-        {/* server‐rendered cards */}
-        {children}
-      </aside>
+          {/* server‐rendered cards */}
+          {children}
+        </aside>
 
-      {/* RIGHT COLUMN: client‐side map */}
-      {/* map re-centres whenever centre updates. 
+        {/* RIGHT COLUMN: client‐side map */}
+        {/* map re-centres whenever centre updates. 
         NOTE: 
         -By the state, each time centre changes, BrowserShell re-renders.
         This rerender invokes the <Map> component but React keeps the component
@@ -74,7 +94,10 @@ export default function BrowseShell({
         -Re-render != unmount, (i.e. componnet is not removed from the tree,
          React just calls its function again with the updated params (centre)).
       */}
-      <Map centre={centre} listings={listings} />
-    </div>
+
+        {/* RIGHT --- map */}
+        <Map centre={defaultCentre} listings={listings} selected={selected} />
+      </div>
+    </SelectionContext.Provider>
   )
 }

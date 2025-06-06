@@ -11,9 +11,10 @@ import { useEffect, useRef } from "react"
 type MapProps = {
   center: { postcode: string; latitude: number; longitude: number }
   listings: SerializableListing[]
+  selected: { id: number; token: number } | null
 }
 
-export default function Map({ center, listings }: MapProps) {
+export default function Map({ center, listings, selected }: MapProps) {
   const router = useRouter()
 
   /* NOTE: 
@@ -28,6 +29,7 @@ export default function Map({ center, listings }: MapProps) {
      React state change. */
   const mapRef = useRef<L.Map | null>(null)
   const markersRef = useRef<L.LayerGroup | null>(null)
+  const markerByIdRef = useRef<Record<number, L.Marker>>({})
 
   /* Create map once, then destroy on unmount
      NOTE:
@@ -92,6 +94,7 @@ export default function Map({ center, listings }: MapProps) {
     if (!map || !layer) return
 
     layer.clearLayers()
+    markerByIdRef.current = {}
 
     /* Green marker */
     L.marker([center.latitude, center.longitude], {
@@ -138,7 +141,8 @@ export default function Map({ center, listings }: MapProps) {
         </div>
       </div>
     `
-      L.marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml)
+      const m = L.marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml)
+      markerByIdRef.current[listing.id] = m
     })
 
     /* Attach a click listener to the popup’s root element so any click inside routes */
@@ -164,6 +168,21 @@ export default function Map({ center, listings }: MapProps) {
       map.off("popupopen", onPopupOpen)
     }
   }, [center, listings])
+
+  /* When selectedId changes, pan + open popup */
+  useEffect(() => {
+    if (!selected) {
+      return
+    }
+    const map = mapRef.current
+    const marker = markerByIdRef.current[selected.id]
+    if (!map || !marker) {
+      return
+    }
+
+    map.setView(marker.getLatLng(), map.getZoom(), { animate: true })
+    marker.openPopup()
+  }, [selected])
 
   /* render container */
   return <div id="map" ref={containerRef} style={{ width: "100%", height: "100%" }} />
