@@ -16,7 +16,7 @@ function ReviewStats({ reviewStats }: Props) {
         {percentages.map((value, index) => (
           <div key={index} className="flex-1 inline-flex items-center gap-2">
             <p>{5 - index}</p>
-            <progress className="progress progress-warning w-max max-w-64" value={value} max="100"></progress>
+            <progress className="progress progress-warning w-[10vw]" value={value} max="100"></progress>
           </div>
         ))}
       </div>
