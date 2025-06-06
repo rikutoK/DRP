@@ -18,7 +18,7 @@ type Stage1 = {
 
 type Stage2 = {
   prohibitedItems: string[]
-  about: string
+  sellerBio: string
 }
 
 export default function HostForm() {
@@ -35,7 +35,7 @@ export default function HostForm() {
   })
   const [stage2, setStage2] = useState<Stage2>({
     prohibitedItems: [],
-    about: "",
+    sellerBio: "",
   })
 
   /* TODO: Error messages ? */
@@ -145,6 +145,9 @@ export default function HostForm() {
       stage1.photos.forEach(file => {
         formData.append("photos", file)
       })
+
+      formData.append("prohibitedItems", JSON.stringify(stage2.prohibitedItems))
+      formData.append("sellerBio", stage2.sellerBio)
 
       /* POST without manually setting Content-Type */
       const res = await fetch("/api/host", {
@@ -263,6 +266,7 @@ export default function HostForm() {
             Prohibited items (press Enter to add)
             <br />
             <input
+              name="prohibitedItems"
               type="text"
               placeholder="e.g. liquids"
               onKeyDown={onProhibitedKey}
@@ -290,10 +294,11 @@ export default function HostForm() {
           <label>
             A bit about you
             <br />
-            <textarea
-              name="about"
-              rows={3}
-              value={stage2.about}
+            <input
+              name="sellerBio"
+              type="text"
+              placeholder="e.g. I am a local business owner"
+              value={stage2.sellerBio}
               onChange={onStage2Change}
               style={{ width: "100%", marginBottom: 10 }}
             />
