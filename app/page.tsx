@@ -1,5 +1,5 @@
-import Review from "./ui/Reviews"
 import StartButtons from "./ui/StartButtons"
+import Review from "./ui/reviews/Review"
 
 export default function HomePage() {
   return (
@@ -39,6 +39,7 @@ export default function HomePage() {
               date={new Date(Date.now() - (i + 1) * 24 * 60 * 60 * 1000).toLocaleDateString()}
               key={i}
               photos={[]}
+              likes={0}
             />
           ))}
         </div>

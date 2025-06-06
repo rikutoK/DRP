@@ -1,11 +1,12 @@
 import BackButton from "@/app/ui/Back"
 import Navbar from "@/app/ui/Navbar"
-import Review from "@/app/ui/Reviews"
+import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
+import ReviewStats from "@/app/ui/reviews/ReviewStats"
 import { getListingById } from "@/lib/data"
-import { getReviewsForListing } from "@/lib/reviews"
+import { getReviewStatsForListing, getReviewsForListing } from "@/lib/reviews"
 
 import Link from "next/link"
-import { notFound, useRouter } from "next/navigation"
+import { notFound } from "next/navigation"
 
 export const dynamic = "force-dynamic"
 
@@ -17,6 +18,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const listing = await getListingById(numId)
   if (!listing) return notFound()
   const reviews = await getReviewsForListing(numId, 1)
+  const reviewStats = await getReviewStatsForListing(numId)
 
   /* Format dates */
   const start = listing.start_date
@@ -59,25 +61,36 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
       <div className="divider"></div>
       <section className="mx-36 my-6">
         <h2 className="text-4xl mb-6">Reviews</h2>
-        <div className="flex flex-wrap flex-row w-full gap-6">
-          {reviews.map(review => (
-            <Review
-              key={review.id}
-              id={review.id}
-              author={review.author}
-              title={review.title}
-              text={review.text || ""}
-              rating={review.rating}
-              date={review.date}
-              photos={review.photos}
-            />
-          ))}
-        </div>
-        <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
-          <Link href="#" style={{ textDecoration: "underline" }}>
-            See more…
-          </Link>
-        </div>
+        {reviews && reviews.length > 0 && (
+          <>
+            <div className="my-6 flex gap-6 h-min items-center">
+              <ReviewStats reviewStats={reviewStats} />
+              <p className="text-sm">
+                <span className="text-xl leading-10">Rating guide</span>
+                <br />
+                <span className="font-bold">5 ⭐ Excellent:</span> Perfectly smooth; secure, clean space; proactive and
+                friendly provider <br />
+                <span className="font-bold">4 ⭐ Good:</span> Smooth experience; space as described; helpful
+                communication <br />
+                <span className="font-bold">3 ⭐ Fair:</span> Met basic expectations but had minor problems or delays{" "}
+                <br />
+                <span className="font-bold">2 ⭐ Problematic:</span> Major issues like late access or inaccurate
+                listing; unreliable provider <br />
+                <span className="font-bold">1 ⭐ Unacceptable:</span> Items lost/damaged or unsafe conditions; poor
+                communication <br />
+              </p>
+            </div>
+            <ReviewGrid reviews={reviews} />
+            <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
+              <Link href="#" style={{ textDecoration: "underline" }}>
+                See more…
+              </Link>
+            </div>
+          </>
+        )}
+        {(!reviews || reviews.length === 0) && (
+          <p className="text-lg text-base-content/80">No reviews yet. Be the first to leave a review!</p>
+        )}
       </section>
 
       <div className="divider"></div>
