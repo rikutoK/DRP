@@ -5,8 +5,7 @@ import { ReviewType } from "@/lib/reviews"
 
 import dayjs from "dayjs"
 import relativeTime from "dayjs/plugin/relativeTime"
-import Image from "next/image"
-import React, { Fragment } from "react"
+import React, { useState } from "react"
 
 type ReviewProps = Omit<ReviewType, "listing_id">
 
@@ -22,10 +21,25 @@ const handleScroll = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>, id: st
   slide.scrollIntoView({ behavior: "smooth", block: "nearest" })
 }
 
-function Review({ id, author, title, text, rating, date, photos }: ReviewProps) {
+
+function Review({ id, author, title, text, rating, date, photos, likes }: ReviewProps) {
   dayjs.extend(relativeTime)
+  const [liked, setLiked] = useState(false)
+
+  const likeReview = async () => {
+    const action = liked ? "unlike" : "like"
+    const response = await fetch(`/api/reviews/${action}/${id}`, {
+      method: "PUT",
+    })
+    if (!response.ok) {
+      console.error(`Failed to ${action} review with id ${id}`)
+      return
+    }
+    setLiked(!liked)
+  }
+
   return (
-    <div key={id} className="p-4 border-2 rounded-lg bg-primary/10 ">
+    <div key={id} className="p-4 border-2 rounded-lg bg-primary/10 relative">
       <div className="flex justify-between items-center mb-2">
         <span className="text-2xl text-left truncate">{author}</span>
         <div className="rating">
@@ -77,9 +91,19 @@ function Review({ id, author, title, text, rating, date, photos }: ReviewProps) 
                 )}
               </div>
             ))}
+
           </div>
         </div>
       )}
+      <div className="w-full text-right">
+        <div className="inline-flex text-center items-center gap-2">
+          <button className="btn bg-transparent mt-2 " onClick={likeReview} title={liked ? "Unlike" : "Like"}>
+            { !liked && (<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#000000"><path d="M720-144H264v-480l288-288 32 22q17 12 26 30.5t5 38.5l-1 5-38 192h264q30 0 51 21t21 51v57q0 8-1.5 14.5T906-467L786.93-187.8Q778-168 760-156t-40 12Zm-384-72h384l120-279v-57H488l49-243-201 201v378Zm0-378v378-378Zm-72-30v72H120v336h144v72H48v-480h216Z"/></svg>)}
+            { liked && (<svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="#5cb97d"><path d="M720-144H264v-480l288-288 32 22q18 13 26.5 33t3.5 41l-38 192h264q30 0 51 21t21 51v57q0 8-1.5 14.5T906-467L787-188q-9 20-27 32t-40 12ZM192-624v480H48v-480h144Z"/></svg>)}
+            { liked ? likes + 1 : likes }
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

@@ -30,6 +30,7 @@ function ReviewGrid({ reviews }: Props) {
           rating={review.rating}
           date={review.date}
           photos={review.photos}
+          likes={review.likes}
         />
       )}
     />

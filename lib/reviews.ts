@@ -20,7 +20,9 @@ export type ReviewType = {
   /** The date of the review */
   date: string
   /** Photos of the review if applicable */
-  photos: string[]
+  photos: string[],
+  /** The number of likes the review has received */
+  likes: number
 }
 
 export type ReviewStatsType = {
@@ -39,6 +41,7 @@ const createReviewsTableIfNotExists = async () => {
       rating INT CHECK (rating BETWEEN 1 AND 5) NOT NULL,
       date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       photos TEXT,
+      likes INT DEFAULT 0,
       FOREIGN KEY (listing_id) REFERENCES listings(id)
     )`
   await connection.query(sql)
@@ -52,7 +55,7 @@ export async function getReviewsForListing(listing: number, page: number): Promi
   const sql = `
     SELECT * FROM reviews
     WHERE listing_id = ${listing}
-    ORDER BY date DESC
+    ORDER BY likes DESC, date DESC
     -- LIMIT ${REVIEWS_PER_PAGE}
     -- OFFSET ${(page - 1) * REVIEWS_PER_PAGE}
   `
@@ -66,7 +69,7 @@ export async function getReviewsForListing(listing: number, page: number): Promi
 
 export async function insertReviewForListing(review: Omit<ReviewType, "id">): Promise<ReviewType> {
   console.log("Adding review:", review)
-  const { listing_id, author, title, text, rating, date, photos } = review
+  const { listing_id, author, title, text, rating, date, photos, likes } = review
   await createReviewsTableIfNotExists()
   const [result] = await connection.query<ResultSetHeader>(
     "INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -82,6 +85,7 @@ export async function insertReviewForListing(review: Omit<ReviewType, "id">): Pr
     rating,
     date,
     photos,
+    likes,
   }
 }
 
@@ -101,6 +105,17 @@ export async function getReviewStatsForListing(listing: number): Promise<ReviewS
     totalReviews: Math.floor(rows1[0].number),
     averageRating: Number(rows1[1].number).toFixed(1),
     ratingCounts: rows2.map(row => row.number),
+  }
+}
+
+export async function likeReview(reviewId: number, dislike = false): Promise<boolean> {
+  const sql = `UPDATE reviews SET likes = likes ${dislike ? "-" : "+"} 1 WHERE id = ?`
+  const [result] = await connection.query<ResultSetHeader>(sql, [reviewId])
+  if (result.affectedRows > 0) {
+    return true
+  } else {
+    console.error(`Failed to like review with id ${reviewId}`)
+    return false
   }
 }
 

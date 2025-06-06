@@ -11,18 +11,18 @@ export const GET = async (
   {
     params,
   }: {
-    params: Promise<{ listingStr: string }>
+    params: Promise<{ listing: string }>
   },
 ) => {
-  const { listingStr } = await params
-  const listing = Number(listingStr)
+  const { listing } = await params
+  const listingNum = Number(listing)
   const page = Number(req.nextUrl.searchParams.get("page")) || 1
 
-  if (page < 1 || listing < 1) {
+  if (page < 1 || listingNum < 1) {
     return NextResponse.json({ message: "Invalid page or listing ID" }, { status: 400 })
   }
 
-  const reviews: ReviewType[] = await getReviewsForListing(listing, page)
+  const reviews: ReviewType[] = await getReviewsForListing(listingNum, page)
   return NextResponse.json(reviews)
 }
 
@@ -44,17 +44,17 @@ export const PUT = async (
   {
     params,
   }: {
-    params: Promise<{ listingStr: string }>
+    params: Promise<{ listing: string }>
   },
 ) => {
   const data = await req.json()
-  const { listingStr } = await params
-  const listing = Number(listingStr)
-  if (!data || listing < 1) {
+  const { listing } = await params
+  const listingNum = Number(listing)
+  if (!data || listingNum < 1) {
     return NextResponse.json({ message: "Invalid request body" }, { status: 400 })
   }
   try {
-    const review: Omit<ReviewType, "id"> = { listing_id: listing, ...data }
+    const review: Omit<ReviewType, "id"> = { listing_id: listingNum, ...data }
     const newReview = await insertReviewForListing(review)
     return NextResponse.json(newReview, { status: 201 })
   } catch (error) {

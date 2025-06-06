@@ -11,16 +11,16 @@ export const GET = async (
   {
     params,
   }: {
-    params: Promise<{ listingStr: string }>
+    params: Promise<{ listing: string }>
   },
 ) => {
-  const { listingStr } = await params
-  const listing = Number(listingStr)
+  const { listing } = await params
+  const listingNum = Number(listing)
 
-  if (listing < 1) {
+  if (listingNum < 1) {
     return NextResponse.json({ message: "Invalid listing ID" }, { status: 400 })
   }
 
-  const stats = await getReviewStatsForListing(listing)
+  const stats = await getReviewStatsForListing(listingNum)
   return NextResponse.json(stats)
 }
