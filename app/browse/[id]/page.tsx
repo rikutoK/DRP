@@ -1,5 +1,6 @@
 import BackButton from "@/app/ui/Back"
 import Navbar from "@/app/ui/Navbar"
+import PhotoCarousel from "@/app/ui/PhotoCarousel"
 import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
 import ReviewStats from "@/app/ui/reviews/ReviewStats"
 import { getListingById } from "@/lib/data"
@@ -23,20 +24,18 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   /* Format dates */
   const start = listing.start_date
   const end = listing.end_date
-
   return (
     <>
       <Navbar />
-      <div className="mx-36 my-6">
+      <section className="mx-36 my-6">
         {/* Back button */}
         <BackButton text="← Back to all listings" />
-        {/* Title */}
-        <h1 className="my-6 text-5xl">{listing.street}</h1>
-
         {/* Top section: description + gallery */}
-        <div className="flex gap-8 mb-8">
+        <div className="flex items-start gap-8 mb-8">
           {/* Left: Description & details */}
-          <div className="flex-1">
+          <div className="flex-1/2">
+            {/* Title */}
+            <h1 className="my-6 text-5xl">{listing.street}</h1>
             <p className="mb-4 text-lg">{listing.description}</p>
             <ul className="list-none p-0 mt-4 *:text-lg">
               <li>
@@ -54,12 +53,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               </Link>
             </div>
           </div>
-          {/* TODO: Fix photos in database and place photo gallery here */}
-          <div className="flex items-center justify-center w-80 h-64 bg-gray-200 text-gray-500">
-            [ Photo gallery placeholder ]
+          <div className="w-[26rem] *:flex-1/2">
+            <PhotoCarousel id={0} photos={listing.photos} />
           </div>
         </div>
-      </div>
+      </section>
       <div className="divider"></div>
       <section className="mx-36 my-6">
         <h2 className="text-4xl mb-6">Reviews</h2>
