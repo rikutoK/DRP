@@ -157,7 +157,8 @@ export default function HostForm() {
 
       if (!res.ok) throw new Error(await res.text())
 
-      router.push("/browse")
+      router.push("/host/listings")
+      router.refresh() /* force client to fetch fresh RSC payload */
     } catch (err: any) {
       setError(err.message || "Submission failed")
     }
