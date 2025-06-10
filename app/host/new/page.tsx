@@ -1,7 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { ChangeEvent, FormEvent, useState } from "react"
+import { ChangeEvent, FormEvent, useState, useTransition } from "react"
 
 //TODO: Integrate the prohibited item tags, address etc into the
 // database
@@ -124,6 +124,7 @@ export default function HostForm() {
   async function submit(e: FormEvent) {
     e.preventDefault()
     try {
+      const [, startTransition] = useTransition()
       setError("")
 
       /* Build FormData */
@@ -157,7 +158,7 @@ export default function HostForm() {
 
       if (!res.ok) throw new Error(await res.text())
 
-      router.push("/host/listings")
+      startTransition(() => router.push("/host/listings"))
       router.refresh() /* force client to fetch fresh RSC payload */
     } catch (err: any) {
       setError(err.message || "Submission failed")
