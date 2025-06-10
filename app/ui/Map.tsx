@@ -147,7 +147,6 @@ export default function Map({ center, listings, selected }: MapProps) {
 
     /* Attach a click listener to the popup’s root element so any click inside routes */
     function onPopupOpen(e: L.PopupEvent) {
-
       const popupEl = e.popup.getElement()
       if (!popupEl) return
 
