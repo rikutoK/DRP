@@ -1,5 +1,4 @@
 import { getListingById } from "@/lib/data"
-import { getCoordinates } from "@/lib/geolocation"
 import { getReviewStatsForListing, getReviewsForListing } from "@/lib/reviews"
 
 import Listing from "./Listing.client"
@@ -17,10 +16,6 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
   const reviews = await getReviewsForListing(numId, 1)
   const reviewStats = await getReviewStatsForListing(numId)
-  const coords = await getCoordinates(listing.postcode)
-  if (coords) {
-    const { latitude, longitude } = coords
-    return <Listing listing={listing} reviews={reviews} reviewStats={reviewStats} coords={{ latitude, longitude }} />
-  }
-  return <Listing listing={listing} reviews={reviews} reviewStats={reviewStats} />
+
+  return <Listing listing={listing} reviews={reviews} reviewStats={reviewStats} coords={{ latitude: listing.latitude, longitude: listing.longitude }} />
 }

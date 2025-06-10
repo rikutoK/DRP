@@ -35,6 +35,13 @@ export default function Page() {
     setResult("Done")
   }
 
+  const handleClickListings = async () => {
+    const res = await fetch("/api/listingexample", {
+      method: "POST",
+    })
+    setResult("Done")
+  }
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-gray-50">
       <button
@@ -48,6 +55,12 @@ export default function Page() {
         className="mt-4 bg-green-600 text-white px-6 py-3 rounded hover:bg-green-700 transition"
       >
         Create Review Examples
+      </button>
+      <button
+        onClick={handleClickListings}
+        className="mt-4 bg-green-600 text-white px-6 py-3 rounded hover:bg-green-700 transition"
+      >
+        Create Listing Examples
       </button>
 
       {error && <p className="text-red-600 mt-6">{error}</p>}
