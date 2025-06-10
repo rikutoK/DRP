@@ -4,7 +4,7 @@ import { createListingsTableIfNotExists } from "./tasks"
 /* --------------------- Booking Helpers ----------------------------- */
 
 import { createBookingsTableIfNotExists } from "./tasks"
-import type { Listing, SerializableListing } from "./types"
+import type { BookedListing, Listing, SerializableListing } from "./types"
 
 /* --------------------- Listing Helpers ----------------------------- */
 
@@ -114,7 +114,50 @@ export async function addBooking(listingId: number, name: string) {
 export async function getBookingForListing(listingId: number) {
   await createBookingsTableIfNotExists()
   const [rows] = await connection.query<any[]>("SELECT * FROM bookings WHERE listing_id = ?", [listingId])
-  return rows.length ? rows[0] : null
+  if (rows.length === 0) return null
+  const row = rows[0]
+  return row
+}
+
+// select all listings plus any matching booking
+export async function getBookedListings(): Promise<BookedListing[]> {
+  await createBookingsTableIfNotExists()
+  const [rows] = await connection.query<any[]>(`
+    SELECT
+      l.id, l.host_id, l.street, l.city, l.postcode, l.country,
+      l.latitude, l.longitude, l.description,
+      l.size, l.price,
+      l.start_date AS l_start, l.end_date AS l_end,
+      l.photos, l.prohibited_items, l.seller_bio,
+      b.id   AS bookingId,
+      b.renter_name,
+      b.requested_at
+    FROM listings l
+    LEFT JOIN bookings b
+      ON l.id = b.listing_id
+  `)
+
+  return rows.map(row => ({
+    id: row.id,
+    host_id: row.host_id,
+    street: row.street,
+    city: row.city,
+    postcode: row.postcode,
+    country: row.country,
+    latitude: Number(row.latitude),
+    longitude: Number(row.longitude),
+    description: row.description,
+    size: Number(row.size),
+    price: Number(row.price),
+    start_date: formatDate(row.l_start),
+    end_date: formatDate(row.l_end),
+    photos: JSON.parse(row.photos),
+    prohibited_items: JSON.parse(row.prohibited_items || "[]"),
+    seller_bio: row.seller_bio || "",
+    bookingId: row.bookingId ?? null,
+    renter_name: row.renter_name ?? null,
+    requested_at: row.requested_at ? formatDate(row.requested_at) : null,
+  }))
 }
 
 export async function bookingsForHost(hostId: number) {

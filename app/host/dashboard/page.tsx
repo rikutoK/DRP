@@ -1,9 +1,10 @@
 import { bookingsForHost, getListings } from "@/lib/data"
 
+export const dynamic = "force-dynamic"
+
 export default async function Dashboard() {
-  const hostId = 1 // mock
-  const listings = (await getListings()).filter(l => l.host_id === hostId)
-  const bookings = await bookingsForHost(hostId)
+  const hostId = 1 // mock host
+  const [listings, bookings] = await Promise.all([getListings(), bookingsForHost(hostId)])
 
   return (
     <div className="p-6 space-y-6">
