@@ -3,7 +3,7 @@
 import { Coordinate } from "@/lib/coordinate"
 import type { SerializableListing } from "@/lib/types"
 
-import L from "leaflet"
+import { Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef } from "react"
@@ -17,18 +17,18 @@ type MapProps = {
 export default function Map({ center, listings, selected }: MapProps) {
   const router = useRouter()
 
-  /* NOTE: 
+  /* NOTE:
      - useRef gives an object whose .current property persists through re-renders
      - Good for storing stuff React doesnt manage.
   */
 
   /* DOM node for Leaflet */
   const containerRef = useRef<HTMLDivElement>(null)
-  /* Mutable refs that survive re-renders without extra state, so that 
+  /* Mutable refs that survive re-renders without extra state, so that
      Leaflet manages the DOM on its own without causing re-renders for every
      React state change. */
-  const mapRef = useRef<L.Map | null>(null)
-  const markersRef = useRef<L.LayerGroup | null>(null)
+  const mapRef = useRef<LeafletMap | null>(null)
+  const markersRef = useRef<LayerGroup | null>(null)
   const markerByIdRef = useRef<Record<number, L.Marker>>({})
 
   /* Create map once, then destroy on unmount
@@ -45,15 +45,15 @@ export default function Map({ center, listings, selected }: MapProps) {
 
   useEffect(() => {
     // Only run on mount
-    mapRef.current = L.map(containerRef.current!).setView(initCoords.current, 13)
+    mapRef.current = new LeafletMap(containerRef.current!).setView(initCoords.current, 13)
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    new TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
-    }).addTo(mapRef.current)
+    }).addTo(mapRef.current!)
 
-    markersRef.current = L.layerGroup().addTo(mapRef.current)
+    markersRef.current = new LayerGroup().addTo(mapRef.current!)
 
-    L.Icon.Default.mergeOptions({
+    Icon.Default.mergeOptions({
       iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
       iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
       shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
@@ -97,8 +97,8 @@ export default function Map({ center, listings, selected }: MapProps) {
     markerByIdRef.current = {}
 
     /* Green marker */
-    L.marker([center.latitude, center.longitude], {
-      icon: new L.Icon({
+    new Marker([center.latitude, center.longitude], {
+      icon: new Icon({
         iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
         shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png",
         iconSize: [25, 41],
@@ -123,7 +123,7 @@ export default function Map({ center, listings, selected }: MapProps) {
       const popupHtml = `
       <div
         class="listing-popup bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer
-              transition-transform transition-shadow duration-150
+              transition-transform duration-150
               hover:shadow-2xl hover:-translate-y-1"
         style="width: 200px;"
         data-listing-id="${listing.id}"
@@ -141,7 +141,7 @@ export default function Map({ center, listings, selected }: MapProps) {
         </div>
       </div>
     `
-      const m = L.marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml)
+      const m = new Marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml)
       markerByIdRef.current[listing.id] = m
     })
 
