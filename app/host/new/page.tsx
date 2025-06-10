@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { ChangeEvent, FormEvent, useState } from "react"
 
-//TODO: Integrate the prohibited item tags, address, pictures etc into the
+//TODO: Integrate the prohibited item tags, address etc into the
 // database
 
 type Stage1 = {
@@ -150,7 +150,7 @@ export default function HostForm() {
       formData.append("sellerBio", stage2.sellerBio)
 
       /* POST without manually setting Content-Type */
-      const res = await fetch("/api/host", {
+      const res = await fetch("/api/host/listings", {
         method: "POST",
         body: formData,
       })

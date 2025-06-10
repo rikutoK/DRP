@@ -1,4 +1,5 @@
 import BackButton from "@/app/ui/Back"
+import ListingCard from "@/app/ui/ListingCard"
 import { getListingById } from "@/lib/data"
 
 import BookingForm from "./BookingForm"
@@ -29,7 +30,7 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
         <div className="flex min-h-[70vh] bg-white rounded-lg shadow-lg overflow-hidden">
           {/* Left side */}
           <div className="w-1/2 p-8 flex flex-col justify-center">
-            <BookingForm pricePerDay={listing.price} startDate={start} endDate={end} />
+            <BookingForm listingId={listing.id} pricePerDay={listing.price} startDate={start} endDate={end} />
           </div>
           {/* Vertical divider */}
           <div className="w-px bg-gray-300" />
