@@ -17,5 +17,12 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   const reviews = await getReviewsForListing(numId, 1)
   const reviewStats = await getReviewStatsForListing(numId)
 
-  return <Listing listing={listing} reviews={reviews} reviewStats={reviewStats} coords={{ latitude: listing.latitude, longitude: listing.longitude }} />
+  return (
+    <Listing
+      listing={listing}
+      reviews={reviews}
+      reviewStats={reviewStats}
+      coords={{ latitude: listing.latitude, longitude: listing.longitude }}
+    />
+  )
 }
