@@ -107,6 +107,7 @@ export async function addBooking(listingId: number, name: string) {
     "INSERT IGNORE INTO bookings (listing_id, renter_name) VALUES (?,?)",
     [listingId, name],
   )
+  console.log("Adding listing with name:", name)
 }
 
 /* Returns either the single booking or null */

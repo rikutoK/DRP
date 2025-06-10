@@ -1,9 +1,12 @@
+import BookingForm from "@/app/book/[id]/BookingForm"
 import BackButton from "@/app/ui/Back"
 import Navbar from "@/app/ui/Navbar"
 import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
 import ReviewStats from "@/app/ui/reviews/ReviewStats"
 import { getListingById } from "@/lib/data"
 import { getReviewStatsForListing, getReviewsForListing } from "@/lib/reviews"
+
+import Modal from "./Modal"
 
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -48,10 +51,11 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               </li>
             </ul>
             <div className="flex *:m-4 ">
-              <p className="place-content-center text-3xl">£{listing.price}</p>
-              <Link href={`/book/${listing.id}`} passHref>
-                <button className="px-6 py-3 btn btn-primary btn-lg">Book / Contact</button>
-              </Link>
+              <Modal>
+                <div>
+                  <BookingForm listingId={listing.id} pricePerDay={listing.price} startDate={start} endDate={end} />
+                </div>
+              </Modal>
             </div>
           </div>
           {/* TODO: Fix photos in database and place photo gallery here */}
