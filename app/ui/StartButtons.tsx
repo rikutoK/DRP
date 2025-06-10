@@ -6,7 +6,7 @@ const StartButtons: React.FC = () => (
     <Link href="/browse">
       <button className="btn btn-md btn-primary">I need storage</button>
     </Link>
-    <Link href="/host">
+    <Link href="/host/dashboard">
       <button className="btn btn-md btn-secondary">I’ve got space</button>
     </Link>
   </div>

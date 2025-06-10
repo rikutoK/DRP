@@ -1,5 +1,6 @@
 export type Listing = {
   id: number
+  host_id: number
   street: string
   city: string
   postcode: string
@@ -18,6 +19,7 @@ export type Listing = {
 
 export type SerializableListing = {
   id: number
+  host_id: number
   street: string
   city: string
   postcode: string
@@ -32,4 +34,26 @@ export type SerializableListing = {
   photos: string[]
   prohibited_items: string[]
   seller_bio: string
+}
+
+export type BookedListing = {
+  id: number
+  host_id: number
+  street: string
+  city: string
+  postcode: string
+  country: string
+  latitude: number
+  longitude: number
+  description: string
+  size: number
+  price: number
+  start_date: string
+  end_date: string
+  photos: string[]
+  prohibited_items: string[]
+  seller_bio: string
+  bookingId: number | null
+  renter_name: string | null
+  requested_at: string | null
 }

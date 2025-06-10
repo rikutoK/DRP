@@ -12,6 +12,7 @@ import connection from "./db"
 export const createListingsTableIfNotExists = async () => {
   const sql = `CREATE TABLE IF NOT EXISTS listings (
         id INT AUTO_INCREMENT PRIMARY KEY,
+        host_id INT NOT NULL,
         street VARCHAR(255) NOT NULL,
         city VARCHAR(100) NOT NULL,
         postcode VARCHAR(20) NOT NULL,
@@ -26,6 +27,18 @@ export const createListingsTableIfNotExists = async () => {
         photos TEXT NOT NULL,
         prohibited_items TEXT,
         seller_bio TEXT
+    )`
+  await connection.query(sql)
+}
+
+export const createBookingsTableIfNotExists = async () => {
+  const sql = `
+    CREATE TABLE IF NOT EXISTS bookings (
+      id           INT AUTO_INCREMENT PRIMARY KEY,
+      listing_id   INT      NOT NULL UNIQUE,
+      renter_name  VARCHAR(100) NOT NULL,
+      requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
     )`
   await connection.query(sql)
 }

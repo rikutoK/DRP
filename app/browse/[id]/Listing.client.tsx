@@ -1,13 +1,15 @@
 "use client"
 
+import BookingForm from "@/app/book/[id]/BookingForm"
 import BackButton from "@/app/ui/Back"
 import Navbar from "@/app/ui/Navbar"
 import PhotoCarousel from "@/app/ui/PhotoCarousel"
 import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
 import ReviewStats from "@/app/ui/reviews/ReviewStats"
-import { Coordinate } from "@/lib/coordinate"
 import { ReviewStatsType, ReviewType } from "@/lib/reviews"
 import { SerializableListing } from "@/lib/types"
+
+import Modal from "./Modal"
 
 import dynamic from "next/dynamic"
 import Link from "next/link"
@@ -24,7 +26,7 @@ type ListingProps = {
   coords?: { latitude: number; longitude: number }
 }
 
-function Listing({ listing, reviews, reviewStats, coords }: ListingProps) {
+export default function Listing({ listing, reviews, reviewStats, coords }: ListingProps) {
   const start = listing.start_date
   const end = listing.end_date
   return (
@@ -51,9 +53,9 @@ function Listing({ listing, reviews, reviewStats, coords }: ListingProps) {
             </ul>
             <div className="flex *:m-4 ">
               <p className="place-content-center text-3xl">£{listing.price}</p>
-              <Link href={`/book/${listing.id}`} passHref>
-                <button className="px-6 py-3 btn btn-primary btn-lg">Book / Contact</button>
-              </Link>
+              <Modal>
+                <BookingForm listingId={listing.id} pricePerDay={listing.price} startDate={start} endDate={end} />
+              </Modal>
             </div>
           </div>
           <div className="w-[26rem] *:flex-1/2">
@@ -109,5 +111,3 @@ function Listing({ listing, reviews, reviewStats, coords }: ListingProps) {
     </>
   )
 }
-
-export default Listing
