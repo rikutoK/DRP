@@ -8,7 +8,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
   const { filename } = await params
   /* build absolute path /app/uploads/someImage.png */
   const filePath = path.join(process.env.UPLOAD_DIR || "/uploads", filename)
-
   /* return 404 if not exists */
   if (!fs.existsSync(filePath)) {
     return new NextResponse("Not Found", { status: 404 })

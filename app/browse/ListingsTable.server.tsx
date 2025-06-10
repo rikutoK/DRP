@@ -8,7 +8,7 @@ import type { SerializableListing } from "@/lib/types"
    Its also good since we have server side processing of listings.
 */
 
-import ListingCard from "../ui/ListingCard"
+import RenterListingCard from "../ui/RenterListingCard"
 
 export default function ListingsTable({ listings }: { listings: SerializableListing[] }) {
   if (!listings.length) {
@@ -22,7 +22,7 @@ export default function ListingsTable({ listings }: { listings: SerializableList
   return (
     <div className="space-y-4">
       {listings.map(l => (
-        <ListingCard key={l.id} listing={l} />
+        <RenterListingCard key={l.id} listing={l} />
       ))}
     </div>
   )

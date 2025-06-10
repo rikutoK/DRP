@@ -3,6 +3,7 @@
 import { ChangeEvent, FormEvent, useState } from "react"
 
 type BookingFormProps = {
+  listingId: number
   pricePerDay: number
   startDate: string
   endDate: string
@@ -18,7 +19,7 @@ type BookingForm = {
 
 /* Note that we need the start and end date so that I can set a min for the
    booking dates */
-export default function BookingForm({ pricePerDay, startDate, endDate }: BookingFormProps) {
+export default function BookingForm({ listingId, pricePerDay, startDate, endDate }: BookingFormProps) {
   const [booking, setBooking] = useState<BookingForm>({
     bookingStart: "",
     bookingEnd: "",
@@ -74,15 +75,33 @@ export default function BookingForm({ pricePerDay, startDate, endDate }: Booking
     }))
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!booking.bookingStart || !booking.bookingEnd || booking.items.length === 0 || !booking.storedItems) {
       setError("Please fill in all required fields.")
       return
     }
-    setError("")
-    setSubmitted(true)
-    // TODO: Send booking data to API
+    const formData = new FormData()
+    formData.append("listingId", listingId.toString())
+    formData.append("renterName", "Alex Demo User")
+    formData.append("renterEmail", "demo@example.com")
+    formData.append("bookingStart", booking.bookingStart)
+    formData.append("bookingEnd", booking.bookingEnd)
+    formData.append("storedItems", booking.storedItems)
+    formData.append("hostNotes", booking.hostNotes)
+    formData.append("items", JSON.stringify(booking.items))
+
+    const res = await fetch("/api/bookings", {
+      method: "POST",
+      body: formData,
+    })
+
+    if (!res.ok) {
+      const { error } = await res.json()
+      setError(error || "Booking failed")
+    } else {
+      setSubmitted(true)
+    }
   }
 
   return (
