@@ -1,5 +1,4 @@
 import { addBooking } from "@/lib/data"
-import { getCoordinates } from "@/lib/geolocation"
 import { createBookingsTableIfNotExists } from "@/lib/tasks"
 
 import fs from "fs/promises"

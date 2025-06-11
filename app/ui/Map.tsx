@@ -6,7 +6,7 @@ import type { SerializableListing } from "@/lib/types"
 import { Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useTransition } from "react"
 
 type MapProps = {
   center: { postcode: string; latitude: number; longitude: number }
