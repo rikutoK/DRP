@@ -56,4 +56,5 @@ export type BookedListing = {
   bookingId: number | null
   renter_name: string | null
   requested_at: string | null
+  status: string | null
 }

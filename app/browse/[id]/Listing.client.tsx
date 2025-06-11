@@ -1,15 +1,14 @@
 "use client"
 
-import BookingForm from "@/app/book/[id]/BookingForm"
+import BookingForm from "@/app/book/[id]/BookingForm.client"
 import BackButton from "@/app/ui/Back"
+import Modal from "@/app/ui/Modal"
 import Navbar from "@/app/ui/Navbar"
 import PhotoCarousel from "@/app/ui/PhotoCarousel"
 import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
 import ReviewStats from "@/app/ui/reviews/ReviewStats"
 import { ReviewStatsType, ReviewType } from "@/lib/reviews"
 import { SerializableListing } from "@/lib/types"
-
-import Modal from "./Modal"
 
 import dynamic from "next/dynamic"
 import Link from "next/link"

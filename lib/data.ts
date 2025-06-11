@@ -20,6 +20,29 @@ export async function getListings(): Promise<SerializableListing[]> {
   }))
 }
 
+export async function getAvailableListings(): Promise<SerializableListing[]> {
+  await createListingsTableIfNotExists()
+  await createBookingsTableIfNotExists()
+
+  const [rows] = await connection.query<any[]>(`
+    SELECT l.*
+      FROM listings l
+      LEFT JOIN bookings b
+        ON l.id = b.listing_id
+       AND b.status IN ('pending','accepted')
+     WHERE b.id IS NULL
+     ORDER BY l.id DESC;
+  `)
+
+  return rows.map(row => ({
+    ...row,
+    start_date: formatDate(row.start_date),
+    end_date: formatDate(row.end_date),
+    photos: JSON.parse(row.photos),
+    prohibited_items: JSON.parse(row.prohibited_items),
+  }))
+}
+
 export async function addListing(listing: Omit<Listing, "id">): Promise<Listing> {
   console.log("Adding listing:", listing)
   const {
@@ -104,10 +127,26 @@ export async function addBooking(listingId: number, name: string) {
   await createBookingsTableIfNotExists()
   await connection.query(
     /* INSERT-IGNORE means 2nd renter is silently refused */
-    "INSERT IGNORE INTO bookings (listing_id, renter_name) VALUES (?,?)",
+    "INSERT IGNORE INTO bookings (listing_id, renter_name, status) VALUES (?,?, 'pending')",
     [listingId, name],
   )
   console.log("Adding listing with name:", name)
+}
+
+export async function deleteBooking(id: number) {
+  await connection.query("DELETE FROM bookings WHERE id = ?", [id])
+}
+
+export async function bookingsByListing(listingId: number, states: "pending" | "accepted" | "rejected"[]) {
+  const [rows] = await connection.query<any[]>("SELECT * FROM bookings WHERE listing_id = ? AND status IN (?)", [
+    listingId,
+    states,
+  ])
+  return rows
+}
+
+export async function updateBooking(id: number) {
+  await connection.query("UPDATE bookings SET status='accepted' WHERE id = ?", id)
 }
 
 /* Returns either the single booking or null */
@@ -131,7 +170,8 @@ export async function getBookedListings(): Promise<BookedListing[]> {
       l.photos, l.prohibited_items, l.seller_bio,
       b.id   AS bookingId,
       b.renter_name,
-      b.requested_at
+      b.requested_at,
+      b.status
     FROM listings l
     LEFT JOIN bookings b
       ON l.id = b.listing_id
@@ -157,7 +197,15 @@ export async function getBookedListings(): Promise<BookedListing[]> {
     bookingId: row.bookingId ?? null,
     renter_name: row.renter_name ?? null,
     requested_at: row.requested_at ? formatDate(row.requested_at) : null,
+    status: row.status ?? null,
   }))
+}
+
+export async function getPendingByListing(listingId: number) {
+  const [rows] = await connection.query<any[]>("SELECT * FROM bookings WHERE listing_id=? AND status='pending'", [
+    listingId,
+  ])
+  return rows[0] ?? null // at most one pending row
 }
 
 export async function bookingsForHost(hostId: number) {
