@@ -1,9 +1,9 @@
 "use client"
 
+import DualSlider from "../ui/DualSlider"
 import { init } from "next/dist/compiled/webpack/webpack"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState, useTransition } from "react"
-import DualSlider from "../ui/DualSlider"
 
 type Props = {
   postcode: string
@@ -20,7 +20,20 @@ type Props = {
   initialMaxSize: number | null
 }
 
-export default function Filter({ postcode, initialRadius, initialFrom, initialTo, minPrice, maxPrice, initialMinPrice, initialMaxPrice, minSize, maxSize, initialMinSize, initialMaxSize }: Props) {
+export default function Filter({
+  postcode,
+  initialRadius,
+  initialFrom,
+  initialTo,
+  minPrice,
+  maxPrice,
+  initialMinPrice,
+  initialMaxPrice,
+  minSize,
+  maxSize,
+  initialMinSize,
+  initialMaxSize,
+}: Props) {
   const router = useRouter()
   const qs = useSearchParams()
   const [, startTransition] = useTransition()
@@ -89,20 +102,20 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
   }
 
   function setPrice(newPrice: number[]) {
-    setPriceRange(newPrice);
+    setPriceRange(newPrice)
     pushParams({
       minPrice: newPrice[0] === minPrice ? undefined : String(newPrice[0]),
-      maxPrice: newPrice[1] === maxPrice ? undefined : String(newPrice[1])
+      maxPrice: newPrice[1] === maxPrice ? undefined : String(newPrice[1]),
     })
   }
 
   function setSize(newRange: number[]) {
-  setSizeRange(newRange);
-  pushParams({
-    minSize: newRange[0] === minSize ? undefined : String(newRange[0]),
-    maxSize: newRange[1] === maxSize ? undefined : String(newRange[1])
-  });
-}
+    setSizeRange(newRange)
+    pushParams({
+      minSize: newRange[0] === minSize ? undefined : String(newRange[0]),
+      maxSize: newRange[1] === maxSize ? undefined : String(newRange[1]),
+    })
+  }
 
   function resetFilters() {
     setRadiusText("")
@@ -219,16 +232,8 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
             setRange={setPrice}
           />
 
-          
           {/* Size range */}
-          <DualSlider
-            label="Size (sqft)"
-            min={minSize}
-            max={maxSize}
-            step={1}
-            range={sizeRange}
-            setRange={setSize}
-          />
+          <DualSlider label="Size (sqft)" min={minSize} max={maxSize} step={1} range={sizeRange} setRange={setSize} />
 
           {/* Reset Filters */}
           <button type="button" className="btn btn-outline w-full" onClick={resetFilters}>

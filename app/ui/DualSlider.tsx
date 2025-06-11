@@ -1,18 +1,18 @@
-import * as React from 'react';
-import Box from '@mui/material/Box';
-import Slider from '@mui/material/Slider';
+import Box from "@mui/material/Box"
+import Slider from "@mui/material/Slider"
+import * as React from "react"
 
-const minDistance = 0;
+const minDistance = 0
 
 type DualSliderProps = {
-  label: string;
-  min: number;
-  max: number;
-  range: number[];
-  setRange: (newValue: number[]) => void;
-  step: number;
-  valueToText?: (value: number) => string;
-};
+  label: string
+  min: number
+  max: number
+  range: number[]
+  setRange: (newValue: number[]) => void
+  step: number
+  valueToText?: (value: number) => string
+}
 
 const DualSlider: React.FC<DualSliderProps> = ({
   label,
@@ -21,44 +21,44 @@ const DualSlider: React.FC<DualSliderProps> = ({
   range,
   setRange,
   step,
-  valueToText = (value) => value.toString(),
+  valueToText = value => value.toString(),
 }) => {
-  const [inputMin, setInputMin] = React.useState(range[0].toString());
-  const [inputMax, setInputMax] = React.useState(range[1].toString());     
+  const [inputMin, setInputMin] = React.useState(range[0].toString())
+  const [inputMax, setInputMax] = React.useState(range[1].toString())
   React.useEffect(() => {
-    setInputMin(range[0].toString());
-    setInputMax(range[1].toString());
-  }, [range]);
+    setInputMin(range[0].toString())
+    setInputMax(range[1].toString())
+  }, [range])
 
   const handleChange = (event: Event, newValue: number | number[], activeThumb: number) => {
-  if (!Array.isArray(newValue)) return;
+    if (!Array.isArray(newValue)) return
 
-  let [newMin, newMax] = newValue;
+    let [newMin, newMax] = newValue
 
-  if (activeThumb === 0) {
-    newMin = Math.min(newMin, newMax - minDistance);
-  } else {
-    newMax = Math.max(newMax, newMin + minDistance);
+    if (activeThumb === 0) {
+      newMin = Math.min(newMin, newMax - minDistance)
+    } else {
+      newMax = Math.max(newMax, newMin + minDistance)
+    }
+
+    setRange([newMin, newMax])
   }
-
-  setRange([newMin, newMax]);
-};
 
   const handleInputChange = (index: 0 | 1, rawValue: string) => {
-  const parsed = parseInt(rawValue, 10);
-  if (isNaN(parsed)) return;
+    const parsed = parseInt(rawValue, 10)
+    if (isNaN(parsed)) return
 
-  let newMin = range[0];
-  let newMax = range[1];
+    let newMin = range[0]
+    let newMax = range[1]
 
-  if (index === 0) {
-    newMin = Math.max(min, Math.min(parsed, newMax - minDistance));
-  } else {
-    newMax = Math.min(max, Math.max(parsed, newMin + minDistance));
+    if (index === 0) {
+      newMin = Math.max(min, Math.min(parsed, newMax - minDistance))
+    } else {
+      newMax = Math.min(max, Math.max(parsed, newMin + minDistance))
+    }
+
+    setRange([newMin, newMax])
   }
-
-  setRange([newMin, newMax]);
-};
 
   return (
     <div className="flex items-center gap-x-4 w-full">
@@ -71,9 +71,9 @@ const DualSlider: React.FC<DualSliderProps> = ({
           step={step}
           className="input input-bordered w-full"
           value={inputMin}
-          onChange={(e) => setInputMin(e.target.value)}
+          onChange={e => setInputMin(e.target.value)}
           onBlur={() => handleInputChange(0, inputMin)}
-          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           aria-label="Minimum value"
         />
       </div>
@@ -101,14 +101,14 @@ const DualSlider: React.FC<DualSliderProps> = ({
           step={step}
           className="input input-bordered w-full"
           value={inputMax}
-          onChange={(e) => setInputMax(e.target.value)}
+          onChange={e => setInputMax(e.target.value)}
           onBlur={() => handleInputChange(1, inputMax)}
-          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           aria-label="Maximum value"
         />
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default DualSlider;
+export default DualSlider
