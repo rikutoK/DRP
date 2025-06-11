@@ -1,6 +1,8 @@
 import { addListing } from "@/lib/data"
+import { createReviewExamples } from "@/lib/reviews"
 import { createListingsTableIfNotExists } from "@/lib/tasks"
 import { Listing } from "@/lib/types"
+import { getRandomSubset } from "@/lib/reviews"
 
 import { NextRequest, NextResponse } from "next/server"
 
@@ -21,14 +23,6 @@ function choose(choices: any[]) {
   return choices[index]
 }
 
-function getRandomSubset<T>(arr: T[]): T[] {
-  if (arr.length === 0) return []
-
-  const subsetSize = Math.floor(Math.random() * arr.length) + 1
-  const shuffled = [...arr].sort(() => 0.5 - Math.random())
-  return shuffled.slice(0, subsetSize)
-}
-
 const PHOTOS = [
   "/api/uploads/1749591604558-wardrobe.jpeg",
   "/api/uploads/1749591331776-garage.jpeg",
@@ -44,11 +38,11 @@ const createRandomListing = (): Omit<Listing, "id"> => {
   const startDate = getRandomDate(start, end)
   const endDate = getRandomDate(startDate, end)
   // avoid hyde park
-  let latitude = getRandomFloat(51.47, 51.52)
-  let longitude = getRandomFloat(-0.25, -0.11)
+  let latitude = getRandomFloat(51.484, 51.52)
+  let longitude = getRandomFloat(-0.22, -0.13)
   while (51.50005 < latitude && latitude < 51.513 && -0.19 < longitude && longitude < -0.1509) {
-    latitude = getRandomFloat(51.47, 51.52)
-    longitude = getRandomFloat(-0.25, -0.11)
+    latitude = getRandomFloat(51.484, 51.52)
+    longitude = getRandomFloat(-0.22, -0.13)
   }
   return {
     host_id: 1,
@@ -117,10 +111,11 @@ const createRandomListing = (): Omit<Listing, "id"> => {
 export async function POST(req: NextRequest) {
   await createListingsTableIfNotExists()
 
-  const listings: Omit<Listing, "id">[] = Array.from({ length: 400 }, createRandomListing)
+  const listings: Omit<Listing, "id">[] = Array.from({ length: 50 }, createRandomListing)
 
-  for (const listing of listings) {
+  for (const [index, listing] of listings.entries()) {
     await addListing(listing)
+    await createReviewExamples(index + 1)
   }
 
   return NextResponse.json({ status: 200 })
