@@ -8,14 +8,16 @@ import { useState } from "react"
 export default function Page() {
   const [result, setResult] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [disabled, setDisabled] = useState<boolean>(false)
 
   const handleClick = async () => {
     try {
+      setDisabled(true)
       const res = await fetch("/api/drop", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
       })
-
+      setDisabled(false)
       const data = await res.json()
 
       if (!res.ok) throw new Error(data.error || "Unknown error")
@@ -28,38 +30,26 @@ export default function Page() {
     }
   }
 
-  const handleClickReviews = async () => {
-    const res = await fetch("/api/reviewexample", {
+  const handleClickExample = async (endpoint: string) => {
+    setResult("Loading... don't click anything yet")
+    setDisabled(true)
+    const res = await fetch(`/api/${endpoint}example`, {
       method: "POST",
     })
-    setResult("Done")
-  }
-
-  const handleClickListings = async () => {
-    const res = await fetch("/api/listingexample", {
-      method: "POST",
-    })
-    setResult("Done")
+    const code = await res.status
+    if (code != 200) setError("An error occured")
+    else setResult("Done")
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-gray-50">
-      <button
-        onClick={handleClick}
-        className="mt-4 bg-blue-600 text-white px-6 py-3 rounded hover:bg-blue-700 transition"
-      >
+    <div className="flex flex-col *:my-4 items-center justify-center min-h-screen bg-gray-50">
+      <button onClick={handleClick} className="btn btn-secondary btn-wide">
         Drop Listings
       </button>
-      <button
-        onClick={handleClickReviews}
-        className="mt-4 bg-green-600 text-white px-6 py-3 rounded hover:bg-green-700 transition"
-      >
+      <button onClick={() => handleClickExample("review")} className="btn btn-primary btn-wide">
         Create Review Examples
       </button>
-      <button
-        onClick={handleClickListings}
-        className="mt-4 bg-green-600 text-white px-6 py-3 rounded hover:bg-green-700 transition"
-      >
+      <button disabled={disabled} onClick={() => handleClickExample("listing")} className="btn btn-primary btn-wide">
         Create Listing Examples
       </button>
 

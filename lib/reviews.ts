@@ -126,57 +126,56 @@ export async function likeReview(reviewId: number, dislike = false): Promise<boo
   }
 }
 
-export async function createReviewExamples() {
+export function getRandomSubset<T>(arr: T[], size?: number): T[] {
+  if (arr.length === 0) return []
+
+  let subsetSize = size
+  if (size === undefined) {
+    subsetSize = Math.floor(Math.random() * arr.length) + 1
+  }
+  const shuffled = [...arr].sort(() => 0.5 - Math.random())
+  return shuffled.slice(0, subsetSize)
+}
+
+const REVIEW_QUERIES = (listing_id: number) => [
+  // 1-star reviews
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Kyle', 'Bad Experience', 'There was a leak in my unit. Really disappointing.', 1, '2025-05-11 08:45:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Rita', 'Terrible Service', 'Staff was rude and my items were damaged. Would not recommend.', 1, '2025-05-15 09:00:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Sam', 'Not Worth It', 'The storage was dirty and hard to access. Very disappointed.', 1, '2025-05-16 13:20:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Uma', 'Unsafe', 'I did not feel safe leaving my things here. Avoid.', 1, '2025-05-17 11:10:00', '');`,
+
+  // 2-star reviews
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Emma', 'Too Expensive', 'The service is okay, but I feel the price is too high for what you get.', 2, '2025-05-06 12:05:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Paula', 'Too Small', 'The space looked bigger online. Wish I had gone to see it first.', 2, '2025-05-13 16:30:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Vera', 'Not Clean', 'The unit was not as clean as expected. Needs improvement.', 2, '2025-05-18 14:00:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Will', 'Overpriced', 'Too expensive for the size and location.', 2, '2025-05-19 10:30:00', '');`,
+
+  // 3-star reviews
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Clara', 'Could be better', 'The unit was clean, but accessing it after hours was inconvenient.', 3, '2025-05-04 09:50:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Grace', 'Average Storage', 'Nothing special. It did the job but nothing stood out.', 3, '2025-05-08 16:40:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Ian', 'Just Okay', 'Not bad, but the lighting inside could be better.', 3, '2025-05-09 15:10:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Mark', 'Clean but Noisy', 'Unit was clean, but I could hear a lot of noise from nearby traffic.', 3, '2025-05-12 13:35:00', '');`,
+
+  // 4-star reviews
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Bob', 'Decent Experience', 'Had no major issues. The location is a bit far though.', 4, '2025-05-03 10:15:00', '["/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Julia', 'Helpful Staff', 'I wasn’t sure how much space I needed but they helped me figure it out.', 4, '2025-05-10 10:00:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Oscar', 'Did the Job', 'Nothing fancy but got the job done. Good enough.', 4, '2025-05-13 11:05:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Xander', 'Pretty Good', 'Good experience overall, but could be closer to campus.', 4, '2025-05-20 12:00:00', '');`,
+
+  // 5-star reviews
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Alice', 'Great Service', 'The staff were really helpful and the facility was spotless.', 5, '2025-05-01 14:30:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'David', 'Very Satisfied', 'Easy to book and good security. Highly recommend.', 5, '2025-05-05 17:45:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Frank', 'Convenient and Clean', 'Storage was easy to access and very clean. Staff was friendly too.', 5, '2025-05-07 11:20:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Hannah', 'Super Secure', 'Felt confident leaving my stuff here. Great security system.', 5, '2025-05-09 09:30:00', '');`,
+  `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Lara', 'Easy Access', '24/7 access made everything super convenient for me.', 5, '2025-05-11 18:25:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');`,
+]
+
+export async function createReviewExamples(listing?: number) {
+  let listing_id = listing === undefined ? 1 : listing
   await createReviewsTableIfNotExists()
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (1, 1, 'Alice', 'Great Service', 'The staff were really helpful and the facility was spotless.', 5, '2025-05-01 14:30:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (2, 1, 'Bob', 'Decent Experience', 'Had no major issues. The location is a bit far though.', 4, '2025-05-03 10:15:00', '["/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (3, 1, 'Clara', 'Could be better', 'The unit was clean, but accessing it after hours was inconvenient.', 3, '2025-05-04 09:50:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (4, 1, 'David', 'Very Satisfied', 'Easy to book and good security. Highly recommend.', 5, '2025-05-05 17:45:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (5, 1, 'Emma', 'Too Expensive', 'The service is okay, but I feel the price is too high for what you get.', 2, '2025-05-06 12:05:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (6, 2, 'Frank', 'Convenient and Clean', 'Storage was easy to access and very clean. Staff was friendly too.', 5, '2025-05-07 11:20:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (7, 2, 'Grace', 'Average Storage', 'Nothing special. It did the job but nothing stood out.', 3, '2025-05-08 16:40:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (8, 1, 'Hannah', 'Super Secure', 'Felt confident leaving my stuff here. Great security system.', 5, '2025-05-09 09:30:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (9, 1, 'Ian', 'Just Okay', 'Not bad, but the lighting inside could be better.', 3, '2025-05-09 15:10:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (10, 1, 'Julia', 'Helpful Staff', 'I wasn’t sure how much space I needed but they helped me figure it out.', 4, '2025-05-10 10:00:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (11, 1, 'Kyle', 'Bad Experience', 'There was a leak in my unit. Really disappointing.', 1, '2025-05-11 08:45:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (12, 1, 'Lara', 'Easy Access', '24/7 access made everything super convenient for me.', 5, '2025-05-11 18:25:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (13, 1, 'Mark', 'Clean but Noisy', 'Unit was clean, but I could hear a lot of noise from nearby traffic.', 3, '2025-05-12 13:35:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (14, 1, 'Nina', 'Great Value', 'Affordable and secure. Will use again if needed.', 5, '2025-05-12 19:50:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (15, 1, 'Oscar', 'Did the Job', 'Nothing fancy but got the job done. Good enough.', 4, '2025-05-13 11:05:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (16, 1, 'Paula', 'Too Small', 'The space looked bigger online. Wish I had gone to see it first.', 2, '2025-05-13 16:30:00', '');
-  `)
-  await connection.query(`
-    INSERT INTO reviews (id, listing_id, author, title, text, rating, date, photos) VALUES (17, 1, 'Quinn', 'Perfect for My Needs', 'Exactly what I needed during my move. No complaints.', 5, '2025-05-14 10:45:00', '');
-  `)
+
+  let reviewsToAdd = getRandomSubset(REVIEW_QUERIES(listing_id))
+  for (const query of reviewsToAdd) {
+    await connection.query(query)
+  }
 }
