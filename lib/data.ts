@@ -21,7 +21,7 @@ export async function getListings(): Promise<SerializableListing[]> {
 }
 
 export async function addListing(listing: Omit<Listing, "id">): Promise<Listing> {
-  console.log("Adding listing:", listing)
+  // console.log("Adding listing:", listing)
   const {
     host_id,
     street,
