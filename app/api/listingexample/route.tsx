@@ -1,8 +1,8 @@
 import { addListing } from "@/lib/data"
 import { createReviewExamples } from "@/lib/reviews"
+import { getRandomSubset } from "@/lib/reviews"
 import { createListingsTableIfNotExists } from "@/lib/tasks"
 import { Listing } from "@/lib/types"
-import { getRandomSubset } from "@/lib/reviews"
 
 import { NextRequest, NextResponse } from "next/server"
 

@@ -37,31 +37,19 @@ export default function Page() {
       method: "POST",
     })
     const code = await res.status
-    if (code != 200)
-      setError("An error occured")
-    else
-      setResult("Done")
+    if (code != 200) setError("An error occured")
+    else setResult("Done")
   }
 
   return (
     <div className="flex flex-col *:my-4 items-center justify-center min-h-screen bg-gray-50">
-      <button
-        onClick={handleClick}
-        className="btn btn-secondary btn-wide"
-      >
+      <button onClick={handleClick} className="btn btn-secondary btn-wide">
         Drop Listings
       </button>
-      <button
-        onClick={() => handleClickExample("review")}
-        className="btn btn-primary btn-wide"
-      >
+      <button onClick={() => handleClickExample("review")} className="btn btn-primary btn-wide">
         Create Review Examples
       </button>
-      <button
-        disabled={disabled}
-        onClick={() => handleClickExample("listing")}
-        className="btn btn-primary btn-wide"
-      >
+      <button disabled={disabled} onClick={() => handleClickExample("listing")} className="btn btn-primary btn-wide">
         Create Listing Examples
       </button>
 
