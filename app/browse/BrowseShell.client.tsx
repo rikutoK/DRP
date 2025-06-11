@@ -28,8 +28,14 @@ type Props = {
   radius: number | null
   from: string | null
   to: string | null
-  price: number | null
-  size: number | null
+  minPrice: number
+  maxPrice: number
+  initialMinPrice: number | null
+  initialMaxPrice: number | null
+  minSize: number
+  maxSize: number
+  initialMinSize: number | null
+  initialMaxSize: number | null
   /* server-rendered markup passed via child pattern */
   children: React.ReactNode
 }
@@ -44,8 +50,14 @@ export default function BrowseShell({
   radius,
   from,
   to,
-  price,
-  size,
+  minPrice,
+  maxPrice,
+  initialMinPrice,
+  initialMaxPrice,
+  minSize,
+  maxSize,
+  initialMinSize,
+  initialMaxSize,
   children,
 }: Props) {
   /* which listing (if any) is currently selected */
@@ -77,8 +89,14 @@ export default function BrowseShell({
             initialRadius={radius}
             initialFrom={from}
             initialTo={to}
-            initialPrice={price}
-            initialSize={size}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            initialMinPrice={initialMinPrice}
+            initialMaxPrice={initialMaxPrice}
+            minSize={minSize}
+            maxSize={maxSize}
+            initialMinSize={initialMinSize}
+            initialMaxSize={initialMaxSize}
           />
 
           {/* server‐rendered cards */}

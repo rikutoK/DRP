@@ -1,18 +1,26 @@
 "use client"
 
+import { init } from "next/dist/compiled/webpack/webpack"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useState, useTransition } from "react"
+import DualSlider from "../ui/DualSlider"
 
 type Props = {
   postcode: string
   initialRadius: number | null
   initialFrom: string | null
   initialTo: string | null
-  initialPrice: number | null
-  initialSize: number | null
+  minPrice: number
+  maxPrice: number
+  initialMinPrice: number | null
+  initialMaxPrice: number | null
+  minSize: number
+  maxSize: number
+  initialMinSize: number | null
+  initialMaxSize: number | null
 }
 
-export default function Filter({ postcode, initialRadius, initialFrom, initialTo, initialPrice, initialSize }: Props) {
+export default function Filter({ postcode, initialRadius, initialFrom, initialTo, minPrice, maxPrice, initialMinPrice, initialMaxPrice, minSize, maxSize, initialMinSize, initialMaxSize }: Props) {
   const router = useRouter()
   const qs = useSearchParams()
   const [, startTransition] = useTransition()
@@ -26,12 +34,9 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
   )
   const [fromText, setFromText] = useState(initialFrom ?? "")
   const [toText, setToText] = useState(initialTo ?? "")
-  const [priceText, setPriceText] = useState(
-    initialPrice != null && initialPrice >= 0 ? String(initialPrice.toFixed(2)).replace(/\.?0+$/, "") : "",
-  )
-  const [sizeText, setSizeText] = useState(
-    initialSize != null && initialSize >= 0 ? String(initialSize.toFixed(2)).replace(/\.?0+$/, "") : "",
-  )
+
+  const [priceRange, setPriceRange] = useState<number[]>([initialMinPrice ?? minPrice, initialMaxPrice ?? maxPrice])
+  const [sizeRange, setSizeRange] = useState<number[]>([initialMinPrice ?? minSize, initialMaxPrice ?? maxSize])
 
   /* helper to merge new query params then soft-navigate */
   function pushParams(patch: Record<string, string | undefined>) {
@@ -83,41 +88,37 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
     })
   }
 
-  function commitPrice() {
-    const p = parseFloat(priceText)
-    if (!isNaN(p) && p >= 0) {
-      const rounded = Math.round(p * 100) / 100
-      pushParams({ price: String(rounded) })
-    } else {
-      setPriceText("")
-      pushParams({ price: undefined })
-    }
+  function setPrice(newPrice: number[]) {
+    setPriceRange(newPrice);
+    pushParams({
+      minPrice: newPrice[0] === minPrice ? undefined : String(newPrice[0]),
+      maxPrice: newPrice[1] === maxPrice ? undefined : String(newPrice[1])
+    })
   }
 
-  function commitSize() {
-    const s = parseFloat(sizeText)
-    if (!isNaN(s) && s >= 0) {
-      const rounded = Math.round(s * 100) / 100
-      pushParams({ size: String(rounded) })
-    } else {
-      setSizeText("")
-      pushParams({ size: undefined })
-    }
-  }
+  function setSize(newRange: number[]) {
+  setSizeRange(newRange);
+  pushParams({
+    minSize: newRange[0] === minSize ? undefined : String(newRange[0]),
+    maxSize: newRange[1] === maxSize ? undefined : String(newRange[1])
+  });
+}
 
   function resetFilters() {
     setRadiusText("")
     setFromText("")
     setToText("")
-    setPriceText("")
-    setSizeText("")
+    setPriceRange([minPrice, maxPrice])
+    setSizeRange([minSize, maxSize])
 
     pushParams({
       radius: undefined,
       from: undefined,
       to: undefined,
-      price: undefined,
-      size: undefined,
+      minPrice: undefined,
+      maxPrice: undefined,
+      minSize: undefined,
+      maxSize: undefined,
     })
   }
 
@@ -208,52 +209,26 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
             </div>
           </div>
 
-          {/* ── Row 3 : Price & Size ───────────────────────────────────── */}
-          <div className="grid grid-cols-2 gap-2">
-            {/* Max Price (float, up to 2 decimals) */}
-            <div className="space-y-1">
-              <label className="block text-sm font-medium">Max Price (£)</label>
-              <input
-                type="number"
-                min={0}
-                step={0.01}
-                className="input input-bordered w-full"
-                placeholder="e.g. 99.99"
-                value={priceText}
-                onChange={e => {
-                  const raw = e.target.value
-                  if (/^\d*\.?\d{0,2}$/.test(raw)) {
-                    setPriceText(raw)
-                  }
-                }}
-                onBlur={commitPrice}
-                onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                aria-label="Filter by maximum price"
-              />
-            </div>
+          {/* Price range */}
+          <DualSlider
+            label="Price (£)"
+            min={minPrice}
+            max={maxPrice}
+            step={(maxPrice - minPrice) / 100}
+            range={priceRange}
+            setRange={setPrice}
+          />
 
-            {/* Max Size (float up to 2 decimals) */}
-            <div className="space-y-1">
-              <label className="block text-sm font-medium">Max Size (sqft)</label>
-              <input
-                type="number"
-                min={0}
-                step={0.01}
-                className="input input-bordered w-full"
-                placeholder="e.g. 20.00"
-                value={sizeText}
-                onChange={e => {
-                  const raw = e.target.value
-                  if (/^\d*\.?\d{0,2}$/.test(raw)) {
-                    setSizeText(raw)
-                  }
-                }}
-                onBlur={commitSize}
-                onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                aria-label="Filter by maximum size"
-              />
-            </div>
-          </div>
+          
+          {/* Size range */}
+          <DualSlider
+            label="Size (sqft)"
+            min={minSize}
+            max={maxSize}
+            step={1}
+            range={sizeRange}
+            setRange={setSize}
+          />
 
           {/* Reset Filters */}
           <button type="button" className="btn btn-outline w-full" onClick={resetFilters}>
