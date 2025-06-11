@@ -86,11 +86,11 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
               </p>
             </div>
             <ReviewGrid reviews={reviews} />
-            <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
+            {/* <div style={{ textAlign: "right", marginTop: "0.5rem" }}>
               <Link href="#" style={{ textDecoration: "underline" }}>
                 See more…
               </Link>
-            </div>
+            </div> */}
           </>
         )}
         {(!reviews || reviews.length === 0) && (
