@@ -2,7 +2,7 @@
 
 /* the shell recieves the data from the server page and wires all the widgets
    like the map together on the client's end */
-import type { SerializableListing } from "@/lib/types"
+import type { SerializableListingWithReview } from "@/lib/types"
 
 import Filter from "./Filter.client"
 
@@ -11,7 +11,7 @@ import React, { createContext, useCallback, useMemo, useState } from "react"
 
 /* context so child client components can select a listing */
 export const SelectionContext = createContext<{
-  select: (l: SerializableListing) => void
+  select: (l: SerializableListingWithReview) => void
 }>({ select: () => {} })
 
 /* Lazy-load heavy map (no SSR) on hydration */
@@ -22,7 +22,7 @@ const Map = dynamic(() => import("@/app/browse/Map.client"), {
 
 type Props = {
   /* data from server route */
-  listings: SerializableListing[]
+  listings: SerializableListingWithReview[]
   initialCoords: { latitude: number; longitude: number }
   postcode: string
   radius: number | null
@@ -52,7 +52,7 @@ export default function BrowseShell({
   const [selected, setSelected] = useState<Selected>(null)
 
   /* stable callback to pass through context */
-  const select = useCallback((l: SerializableListing) => {
+  const select = useCallback((l: SerializableListingWithReview) => {
     setSelected({ id: l.id, token: Date.now() })
   }, [])
 
@@ -86,8 +86,8 @@ export default function BrowseShell({
         </aside>
 
         {/* RIGHT COLUMN: client‐side map */}
-        {/* map re-centres whenever centre updates. 
-        NOTE: 
+        {/* map re-centres whenever centre updates.
+        NOTE:
         -By the state, each time centre changes, BrowserShell re-renders.
         This rerender invokes the <Map> component but React keeps the component
         instance the same since we do not give it a different key.

@@ -1,7 +1,7 @@
 "use client"
 
 import { SelectionContext } from "@/app/browse/BrowseShell.client"
-import type { SerializableListing } from "@/lib/types"
+import type { SerializableListingWithReview } from "@/lib/types"
 
 import { useContext } from "react"
 
@@ -9,7 +9,7 @@ export default function ListingCardClient({
   listing,
   children,
 }: {
-  listing: SerializableListing
+  listing: SerializableListingWithReview
   children: React.ReactNode
 }) {
   const { select } = useContext(SelectionContext)
@@ -21,11 +21,10 @@ export default function ListingCardClient({
           relative
           border-1 border-black
           rounded-lg
-          p-4
-          transition-transform transition-shadow duration-150
+          px-4 py-2
+          transition-shadow duration-150
           hover:shadow-lg hover:-translate-y-1
-          cursor-pointer
-    "
+          cursor-pointer"
     >
       {children}
 
