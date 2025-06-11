@@ -1,6 +1,7 @@
 import { addListing } from "@/lib/data"
 import { getCoordinates } from "@/lib/geolocation"
 import { createBookingsTableIfNotExists, createListingsTableIfNotExists } from "@/lib/tasks"
+import { revalidatePath } from "next/cache"
 
 import fs from "fs/promises"
 import { NextRequest, NextResponse } from "next/server"
@@ -64,6 +65,9 @@ export async function POST(req: NextRequest) {
       prohibited_items: prohibited,
       seller_bio: sellerBio,
     })
+
+    /* let nextjs purge server cache for /host/listings */
+    revalidatePath("/host/listings")
 
     return NextResponse.json(newL, { status: 201 })
   } catch (err: any) {

@@ -1,6 +1,5 @@
 import type { BookedListing } from "@/lib/types"
 
-import AcceptRejectButtons from "./AcceptRejectButtons.client"
 import InspectPending from "./InspectPending.client"
 
 import Link from "next/link"
@@ -55,7 +54,15 @@ export default function HostListingsTable({ listings }: { listings: BookedListin
               {/* action buttons only for pending */}
               {l.status === "pending" && (
                 <div className="card-actions justify-end mt-2">
-                  <InspectPending bookingId={l.bookingId!} renterName={l.renter_name!} />
+                  <InspectPending
+                    id={l.bookingId!}
+                    renter_name={l.renter_name!}
+                    booking_start={l.start!}
+                    booking_end={l.end!}
+                    items={l.items!}
+                    stored_items={l.stored_items!}
+                    host_notes={l.host_notes!}
+                  />
                 </div>
               )}
             </div>

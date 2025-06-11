@@ -67,7 +67,7 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
     try {
       setPending(true)
       setError("")
-      await requestBooking(listingId, "Demo User")
+      await requestBooking(listingId, form.bookingStart, form.bookingEnd, form.items, form.storedItems, form.hostNotes)
       router.push("/browse")
       router.refresh()
     } catch (err: any) {
