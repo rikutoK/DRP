@@ -17,18 +17,18 @@ export default function HostLayout({ children }: LayoutProps) {
 
         <ul className="menu p-4 w-80 space-y-2">
           <li>
-            <Link href="/host/dashboard" className="rounded-lg">
+            <Link href="/host/dashboard" prefetch className="rounded-lg">
               Dashboard
             </Link>
           </li>
           <li>
-            <Link href="/host/listings" className="rounded-lg">
+            <Link href="/host/listings" prefetch className="rounded-lg">
               My Listings
             </Link>
           </li>
 
           <li>
-            <Link href="/host/new" className="btn btn-primary btn-block mt-4">
+            <Link href="/host/new" prefetch className="btn btn-primary btn-block mt-4">
               + New Listing
             </Link>
           </li>
