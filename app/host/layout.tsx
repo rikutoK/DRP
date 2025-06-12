@@ -1,6 +1,6 @@
 // app/(host)/layout.tsx  ── nested “HostLayout”
-import Link from "next/link";
-import type { PropsWithChildren } from "react";
+import Link from "next/link"
+import type { PropsWithChildren } from "react"
 
 export default function HostLayout({ children }: PropsWithChildren<{}>) {
   return (
@@ -9,9 +9,7 @@ export default function HostLayout({ children }: PropsWithChildren<{}>) {
       <input id="host-drawer" type="checkbox" className="drawer-toggle" />
 
       {/* Main page area — grows and scrolls */}
-      <div className="drawer-content flex flex-col flex-grow overflow-auto">
-        {children}
-      </div>
+      <div className="drawer-content flex flex-col flex-grow overflow-auto">{children}</div>
 
       {/* Sidebar */}
       <div className="drawer-side bg-base-200">
@@ -35,5 +33,5 @@ export default function HostLayout({ children }: PropsWithChildren<{}>) {
         </ul>
       </div>
     </div>
-  );
+  )
 }
