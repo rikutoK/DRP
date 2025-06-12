@@ -1,18 +1,19 @@
-"use client";
+"use client"
 
-import { hostDecision } from "@/app/actions/bookings";
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { hostDecision } from "@/app/actions/bookings"
+
+import { useRouter } from "next/navigation"
+import { useRef, useState } from "react"
 
 type InspectPendingProps = {
-  id: number;
-  renter_name: string;
-  booking_start: string;
-  booking_end: string;
-  items: string;
-  stored_items: string;
-  host_notes: string;
-};
+  id: number
+  renter_name: string
+  booking_start: string
+  booking_end: string
+  items: string
+  stored_items: string
+  host_notes: string
+}
 
 export default function InspectPending({
   id,
@@ -23,24 +24,21 @@ export default function InspectPending({
   stored_items,
   host_notes,
 }: InspectPendingProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const [loading, setLoading] = useState(false)
+  const router = useRouter()
 
   async function decide(ok: boolean) {
-    setLoading(true);
-    await hostDecision(id, ok);
-    setLoading(false);
-    dialogRef.current?.close();
-    router.refresh();
+    setLoading(true)
+    await hostDecision(id, ok)
+    setLoading(false)
+    dialogRef.current?.close()
+    router.refresh()
   }
 
   return (
     <>
-      <button
-        className="btn btn-outline btn-xs"
-        onClick={() => dialogRef.current?.showModal()}
-      >
+      <button className="btn btn-outline btn-xs" onClick={() => dialogRef.current?.showModal()}>
         View
       </button>
 
@@ -61,12 +59,10 @@ export default function InspectPending({
               <strong>Renter:</strong> {renter_name}
             </li>
             <li>
-              <strong>Dates:</strong>{" "}
-              {booking_start.split("T")[0]} → {booking_end.split("T")[0]}
+              <strong>Dates:</strong> {booking_start.split("T")[0]} → {booking_end.split("T")[0]}
             </li>
             <li>
-              <strong>Items:</strong>{" "}
-              {JSON.parse(items || "[]").join(", ")}
+              <strong>Items:</strong> {JSON.parse(items || "[]").join(", ")}
             </li>
             <li>
               <strong>Packaging:</strong> {stored_items}
@@ -79,23 +75,15 @@ export default function InspectPending({
           </ul>
 
           <div className="flex justify-end gap-4 mt-6">
-            <button
-              className="btn btn-success px-6 text-base"
-              disabled={loading}
-              onClick={() => decide(true)}
-            >
+            <button className="btn btn-success px-6 text-base" disabled={loading} onClick={() => decide(true)}>
               Accept
             </button>
-            <button
-              className="btn btn-error px-6 text-base"
-              disabled={loading}
-              onClick={() => decide(false)}
-            >
+            <button className="btn btn-error px-6 text-base" disabled={loading} onClick={() => decide(false)}>
               Reject
             </button>
           </div>
         </div>
       </dialog>
     </>
-  );
+  )
 }
