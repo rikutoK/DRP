@@ -12,7 +12,7 @@ export async function requestBooking(
   stored: string,
   notes: string,
 ) {
-  await addBooking(listingId, "Alex Demo User", bookingStart, bookingEnd, items, stored, notes)
+  await addBooking(listingId, "Alex", bookingStart, bookingEnd, items, stored, notes)
   revalidatePath("/browse")
 }
 
