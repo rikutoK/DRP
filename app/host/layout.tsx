@@ -1,14 +1,17 @@
-import Link from "next/link"
-import type { PropsWithChildren } from "react"
+// app/(host)/layout.tsx  ── nested “HostLayout”
+import Link from "next/link";
+import type { PropsWithChildren } from "react";
 
 export default function HostLayout({ children }: PropsWithChildren<{}>) {
   return (
-    /*  NO h-screen here — we let the parent decide the height  */
-    <div className="drawer lg:drawer-open flex flex-col flex-grow">
+    /*  Row-oriented drawer that can grow, no h-screen  */
+    <div className="drawer lg:drawer-open flex-grow">
       <input id="host-drawer" type="checkbox" className="drawer-toggle" />
 
-      {/* Main page area grows & can scroll */}
-      <div className="drawer-content flex flex-col flex-grow overflow-auto">{children}</div>
+      {/* Main page area — grows and scrolls */}
+      <div className="drawer-content flex flex-col flex-grow overflow-auto">
+        {children}
+      </div>
 
       {/* Sidebar */}
       <div className="drawer-side bg-base-200">
@@ -32,5 +35,5 @@ export default function HostLayout({ children }: PropsWithChildren<{}>) {
         </ul>
       </div>
     </div>
-  )
+  );
 }
