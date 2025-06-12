@@ -32,12 +32,19 @@ export const createListingsTableIfNotExists = async () => {
 }
 
 export const createBookingsTableIfNotExists = async () => {
+  await createListingsTableIfNotExists()
   const sql = `
     CREATE TABLE IF NOT EXISTS bookings (
       id           INT AUTO_INCREMENT PRIMARY KEY,
       listing_id   INT      NOT NULL UNIQUE,
       renter_name  VARCHAR(100) NOT NULL,
       requested_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      start        DATETIME,
+      end          DATETIME,
+      items        TEXT,
+      stored_items TEXT,
+      host_notes   TEXT,
+      status       ENUM('pending','accepted','rejected') NOT NULL DEFAULT 'pending',
       FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE
     )`
   await connection.query(sql)

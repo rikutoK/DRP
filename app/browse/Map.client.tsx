@@ -1,7 +1,7 @@
 "use client"
 
 /* client side map wrapper */
-import type { SerializableListing } from "@/lib/types"
+import type { SerializableListingWithReview } from "@/lib/types"
 
 import Map from "../ui/Map"
 import { MapProps } from "../ui/Map"

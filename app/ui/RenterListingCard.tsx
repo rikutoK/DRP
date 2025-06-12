@@ -93,8 +93,8 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
             </div>
           )}
           <div className="absolute right-4 bottom-2">
-            £{Number(listing.price).toFixed(0)}
-            <span className="text-xs">/week</span>
+            £{Number(listing.price).toFixed(2)}
+            <span className="text-xs">/day</span>
           </div>
         </div>
       </div>

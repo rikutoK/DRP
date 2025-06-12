@@ -99,7 +99,7 @@ const createRandomListing = (): Omit<Listing, "id"> => {
       "Good storage space, flexible access, please contact me for more info!",
     ]),
     size: getRandomFloat(1, 15),
-    price: getRandomInt(1, 25),
+    price: getRandomFloat(1, 8, 2),
     start_date: startDate,
     end_date: endDate,
     photos: getRandomSubset(PHOTOS),
@@ -114,8 +114,8 @@ export async function POST(req: NextRequest) {
   const listings: Omit<Listing, "id">[] = Array.from({ length: 50 }, createRandomListing)
 
   for (const [index, listing] of listings.entries()) {
-    await addListing(listing)
-    await createReviewExamples(index + 1)
+    const listingMade = await addListing(listing)
+    await createReviewExamples(listingMade.id)
   }
 
   return NextResponse.json({ status: 200 })

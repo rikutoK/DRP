@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 })
     }
 
-    await addBooking(listingId, renterName)
+    await addBooking(listingId, renterName, bookingStart, bookingEnd, items, storedItems, hostNotes)
 
     return NextResponse.json({ success: true })
   } catch (err: any) {
