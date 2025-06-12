@@ -67,8 +67,8 @@ export default async function BrowsePage({
       const start = parseFormattedDate(l.start_date)
       const end = l.end_date ? parseFormattedDate(l.end_date) : start
       if (!start || !end) return false // malformed
-      if (fromDate && start < fromDate) return false // starts too early
-      if (toDate && end > toDate) return false // ends too late
+      if (fromDate && fromDate < start) return false // "starts after filter"
+      if (toDate && end < toDate) return false // "ends before filter"
     }
 
     /* ---- price -------------------------------------------------- */
