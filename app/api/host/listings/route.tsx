@@ -1,9 +1,9 @@
 import { addListing } from "@/lib/data"
 import { getCoordinates } from "@/lib/geolocation"
 import { createBookingsTableIfNotExists, createListingsTableIfNotExists } from "@/lib/tasks"
-import { revalidatePath } from "next/cache"
 
 import fs from "fs/promises"
+import { revalidatePath } from "next/cache"
 import { NextRequest, NextResponse } from "next/server"
 import path from "path"
 

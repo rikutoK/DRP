@@ -1,30 +1,36 @@
-import "./globals.css"
-import Footer from "./ui/Footer"
+// app/(host)/layout.tsx  ── nested “HostLayout”
+import Link from "next/link"
+import type { PropsWithChildren } from "react"
 
-import { Metadata } from "next"
-import { Inter } from "next/font/google"
-
-// Next object for information in the HTML head
-export const metadata: Metadata = {
-  title: "uStore",
-  description: "uStore - Student storage made simple.",
-}
-
-const inter = Inter({ subsets: ["latin"] })
-
-const RootLayout = ({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) => {
+export default function HostLayout({ children }: PropsWithChildren<{}>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        {children}
-        <Footer />
-      </body>
-    </html>
+    <div className="drawer lg:drawer-open flex-grow">
+      <input id="host-drawer" type="checkbox" className="drawer-toggle" />
+
+      {/* Main page area — can grow and scroll */}
+      <div className="drawer-content flex flex-col flex-grow overflow-auto">{children}</div>
+
+      {/* Sidebar */}
+      <div className="drawer-side bg-base-200">
+        <label htmlFor="host-drawer" className="drawer-overlay" />
+        <ul className="menu p-4 w-80 space-y-2">
+          <li>
+            <Link href="/host/reviewsDashboard" className="rounded-lg">
+              My Reviews
+            </Link>
+          </li>
+          <li>
+            <Link href="/host/listings" className="rounded-lg">
+              My Listings
+            </Link>
+          </li>
+          <li>
+            <Link href="/host/new" className="btn btn-md btn-secondary">
+              + New Listing
+            </Link>
+          </li>
+        </ul>
+      </div>
+    </div>
   )
 }
-
-export default RootLayout
