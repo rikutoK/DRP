@@ -65,11 +65,13 @@ const DualSlider: React.FC<DualSliderProps> = ({
       <div className="flex flex-col w-24 space-y-1">
         <label className="block text-sm font-medium">Min</label>
         <input
-          type="number"
+          type="text"
+          inputMode="numeric"
+          pattern="\d*"
           min={inputMin}
           max={range[1] - minDistance}
           step={step}
-          className="input input-bordered w-full"
+          className="input w-full text-sm py-0.5"
           value={inputMin}
           onChange={e => setInputMin(e.target.value)}
           onBlur={() => handleInputChange(0, inputMin)}
@@ -95,11 +97,13 @@ const DualSlider: React.FC<DualSliderProps> = ({
       <div className="flex flex-col w-24 space-y-1">
         <label className="block text-sm font-medium">Max</label>
         <input
-          type="number"
+          type="text"
+          inputMode="numeric"
+          pattern="\d*"
           min={range[0] + minDistance}
           max={max}
           step={step}
-          className="input input-bordered w-full"
+          className="input w-full text-sm py-0.5"
           value={inputMax}
           onChange={e => setInputMax(e.target.value)}
           onBlur={() => handleInputChange(1, inputMax)}

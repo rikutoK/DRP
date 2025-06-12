@@ -3,7 +3,7 @@ import { getListings } from "@/lib/data"
 import { parseFormattedDate } from "@/lib/formatters"
 import { getCoordinates } from "@/lib/geolocation"
 import { kmBetween } from "@/lib/haversine"
-import { SortOption } from "@/lib/sortOption"
+import { SortOption, sortOptions } from "@/lib/sortOption"
 
 import BrowseShell from "./BrowseShell.client"
 

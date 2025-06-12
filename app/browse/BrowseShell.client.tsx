@@ -112,17 +112,26 @@ export default function BrowseShell({
           />
 
           {/* sort options */}
-          <div className="flex justify-end ">
-            <details className="dropdown">
-              <summary className="btn m-1 min-w-[8rem]">Sort By: {sortBy}</summary>
-              <ul className="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                {sortOptions.map(option => (
-                  <li key={option}>
-                    <a onClick={() => setSortBy(option)}>{option}</a>
-                  </li>
-                ))}
-              </ul>
-            </details>
+          <div className="dropdown w-full">
+            <div tabIndex={0} role="button" className="btn w-full">
+              Sort By: {sortOptions.find(o => o.key === sortBy)?.label}
+            </div>
+            <ul tabIndex={0} className="dropdown-content menu bg-base-100 rounded-box z-1 w-full p-2 shadow-sm">
+              {sortOptions.map(option => (
+                <li key={option.key}>
+                  <a
+                    onClick={e => {
+                      setSortBy(option.key)
+                      if (document.activeElement instanceof HTMLElement) {
+                        document.activeElement.blur()
+                      }
+                    }}
+                  >
+                    {option.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* server‐rendered cards */}
