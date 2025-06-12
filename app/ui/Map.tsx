@@ -3,18 +3,19 @@
 import { Coordinate } from "@/lib/coordinate"
 import type { SerializableListing } from "@/lib/types"
 
-import { Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
+import { Circle, Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useTransition } from "react"
 
-type MapProps = {
+export type MapProps = {
   center: { postcode: string; latitude: number; longitude: number }
   listings: SerializableListing[]
   selected: { id: number; token: number } | null
+  distanceFilter?: number
 }
 
-export default function Map({ center, listings, selected }: MapProps) {
+export default function Map({ center, listings, selected, distanceFilter }: MapProps) {
   const router = useRouter()
 
   /* NOTE:
@@ -110,6 +111,11 @@ export default function Map({ center, listings, selected }: MapProps) {
         `<div class="p-2 text-center text-xs bg-white rounded-lg shadow">
          You are here
        </div>`,
+      )
+
+    if (distanceFilter)
+      new Circle([center.latitude, center.longitude], { radius: distanceFilter * 1000, fill: false, weight: 2, opacity: 0.5 }).addTo(
+        layer,
       )
 
     /* add one marker per listing with  white-card popup */

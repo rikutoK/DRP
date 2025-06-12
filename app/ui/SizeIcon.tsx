@@ -1,4 +1,5 @@
-import React from "react";
+import React from "react"
+
 const SizeIcon = (props: any) => (
   <svg
     width={30}
@@ -31,5 +32,5 @@ const SizeIcon = (props: any) => (
       }}
     />
   </svg>
-);
-export default SizeIcon;
+)
+export default SizeIcon

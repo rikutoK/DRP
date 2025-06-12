@@ -17,7 +17,7 @@ export type Listing = {
   seller_bio: string
 }
 
-export type SerializableListing = Omit<Listing, 'start_date' | 'end_date'> & {
+export type SerializableListing = Omit<Listing, "start_date" | "end_date"> & {
   start_date: string
   end_date: string
 }

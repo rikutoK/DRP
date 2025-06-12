@@ -39,7 +39,7 @@ export async function getListingsWithAvgReview(): Promise<SerializableListingWit
     end_date: formatDate(row.end_date),
     photos: JSON.parse(row.photos) as string[],
     prohibited_items: JSON.parse(row.prohibited_items) as string[],
-    avg_rating: row.avg_rating ? Number(row.avg_rating).toFixed(1) : null
+    avg_rating: row.avg_rating ? Number(row.avg_rating).toFixed(1) : null,
   }))
 }
 
