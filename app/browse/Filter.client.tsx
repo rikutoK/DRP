@@ -43,28 +43,31 @@ export default function Filter({
   const [, startTransition] = useTransition()
 
   // helper to merge new query params then soft-navigate
-  const pushParams = useCallback((patch: Record<string, string | undefined>) => {
-    const url = new URL(window.location.pathname, window.location.origin)
+  const pushParams = useCallback(
+    (patch: Record<string, string | undefined>) => {
+      const url = new URL(window.location.pathname, window.location.origin)
 
-    qs.forEach((value, key) => {
-      if (!(key in patch)) {
-        url.searchParams.set(key, value)
-      }
-    })
+      qs.forEach((value, key) => {
+        if (!(key in patch)) {
+          url.searchParams.set(key, value)
+        }
+      })
 
-    // Apply our patch (set or delete)
-    Object.entries(patch).forEach(([key, value]) => {
-      if (value === undefined) {
-        url.searchParams.delete(key)
-      } else {
-        url.searchParams.set(key, value)
-      }
-    })
+      // Apply our patch (set or delete)
+      Object.entries(patch).forEach(([key, value]) => {
+        if (value === undefined) {
+          url.searchParams.delete(key)
+        } else {
+          url.searchParams.set(key, value)
+        }
+      })
 
-    startTransition(() => {
-      router.push(url.toString(), { scroll: false })
-    })
-  }, [qs, router, startTransition])
+      startTransition(() => {
+        router.push(url.toString(), { scroll: false })
+      })
+    },
+    [qs, router, startTransition],
+  )
 
   /* Controls whether the filter panel is visible */
   const [open, setOpen] = useState(false)
