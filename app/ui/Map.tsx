@@ -157,7 +157,12 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
     function onPopupOpen(e: L.PopupEvent) {
       const popupEl = e.popup.getElement()
       if (!popupEl) return
-
+      const id = popupEl.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")?.dataset.listingId
+      if (id) {
+        const listing = document.getElementById(`listingCard${id}`)
+        listing?.scrollIntoView({ behavior: "smooth", block: "center" })
+        listing?.classList.add("bg-yellow-500/20")
+      }
       popupEl.addEventListener("click", evt => {
         /* determine which listing id was clicked by finding the closest parent with data-listing-id */
         const card = (evt.target as HTMLElement).closest<HTMLDivElement>(".listing-popup[data-listing-id]")
@@ -170,7 +175,19 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       })
     }
 
+    /* Attach a click listener to the popup’s root element so any click inside routes */
+    function onPopupClose(e: L.PopupEvent) {
+      const popupEl = e.popup.getElement()
+      if (!popupEl) return
+      const id = popupEl.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")?.dataset.listingId
+      if (id) {
+        const listing = document.getElementById(`listingCard${id}`)
+        listing?.classList.remove("bg-yellow-500/20")
+      }
+    }
+
     map.on("popupopen", onPopupOpen)
+    map.on("popupclose", onPopupClose)
 
     return () => {
       map.off("popupopen", onPopupOpen)
