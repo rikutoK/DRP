@@ -108,7 +108,7 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
         <h2 className="text-4xl">Location</h2>
         <div className="size-full bg-gray-200 items-center justify-center overflow-hidden border rounded-lg">
           {coords && (
-            <Map centre={{ postcode: listing.postcode, ...coords }} listings={[listingWithReview]} selected={null} />
+            <Map center={{ postcode: listing.postcode, ...coords }} listings={[listingWithReview]} selected={null} />
           )}
           {!coords && <p className="text-lg"> Error when locating the listing</p>}
         </div>

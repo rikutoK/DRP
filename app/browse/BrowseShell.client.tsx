@@ -66,11 +66,13 @@ export default function BrowseShell({
     [postcode, initialCoords.latitude, initialCoords.longitude],
   )
 
+  const distanceFilter = radius === null ? undefined : radius
+
   return (
     <SelectionContext.Provider value={{ select }}>
       <div className="flex h-screen">
         {/* LEFT COLUMN: filters + cards */}
-        <aside className="w-[500px] p-4 overflow-y-auto space-y-4">
+        <aside className="w-[500px] px-4 pb-4 overflow-y-auto space-y-4">
           {/* filter widgets */}
           <Filter
             postcode={postcode}
@@ -96,7 +98,7 @@ export default function BrowseShell({
       */}
 
         {/* RIGHT --- map */}
-        <Map centre={defaultCentre} listings={listings} selected={selected} />
+        <Map center={defaultCentre} listings={listings} selected={selected} distanceFilter={distanceFilter} />
       </div>
     </SelectionContext.Provider>
   )

@@ -16,6 +16,7 @@ export default function ListingCardClient({
 
   return (
     <div
+      id={`listingCard${listing.id}`}
       onClick={() => select(listing)}
       className="
           relative

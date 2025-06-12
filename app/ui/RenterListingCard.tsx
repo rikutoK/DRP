@@ -69,7 +69,7 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
           </p> */}
           <div className="flex mt-2 items-center gap-2 text-xl">
             <SizeIcon /> {listing.size} sq ft
-            <div className="btn btn-ghost btn-circle tooltip tooltip-bottom z-50">
+            <div className="btn btn-ghost btn-circle tooltip tooltip-bottom z-10">
               <div className="tooltip-content">{getRealLifeComparison(listing.size)}</div>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
