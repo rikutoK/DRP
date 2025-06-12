@@ -5,7 +5,7 @@ import { SortOption, sortOptions } from "@/lib/sortOption"
 import DualSlider from "../ui/DualSlider"
 import { init } from "next/dist/compiled/webpack/webpack"
 import { useRouter, useSearchParams } from "next/navigation"
-import { use, useEffect, useState, useTransition } from "react"
+import { use, useCallback, useEffect, useState, useTransition } from "react"
 
 type Props = {
   postcode: string
@@ -42,39 +42,8 @@ export default function Filter({
   const qs = useSearchParams()
   const [, startTransition] = useTransition()
 
-  /* Controls whether the filter panel is visible */
-  const [open, setOpen] = useState(false)
-
-  const [pcText, setPcText] = useState(postcode)
-  const [radiusText, setRadiusText] = useState(
-    initialRadius != null && initialRadius >= 0 ? String(initialRadius.toFixed(2)).replace(/\.?0+$/, "") : "",
-  )
-  const [fromText, setFromText] = useState(initialFrom ?? "")
-  const [toText, setToText] = useState(initialTo ?? "")
-
-  const [priceRange, setPriceRange] = useState<number[]>([initialMinPrice ?? minPrice, initialMaxPrice ?? maxPrice])
-  useEffect(() => {
-    pushParams({
-      minPrice: priceRange[0] === minPrice ? undefined : String(priceRange[0]),
-      maxPrice: priceRange[1] === maxPrice ? undefined : String(priceRange[1]),
-    })
-  }, [priceRange])
-
-  const [sizeRange, setSizeRange] = useState<number[]>([initialMinSize ?? minSize, initialMaxSize ?? maxSize])
-  useEffect(() => {
-    pushParams({
-      minSize: sizeRange[0] === minSize ? undefined : String(sizeRange[0]),
-      maxSize: sizeRange[1] === maxSize ? undefined : String(sizeRange[1]),
-    })
-  }, [sizeRange])
-
-  const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
-  useEffect(() => {
-    pushParams({ sort: sortBy })
-  }, [sortBy])
-
-  /* helper to merge new query params then soft-navigate */
-  function pushParams(patch: Record<string, string | undefined>) {
+  // helper to merge new query params then soft-navigate
+  const pushParams = useCallback((patch: Record<string, string | undefined>) => {
     const url = new URL(window.location.pathname, window.location.origin)
 
     qs.forEach((value, key) => {
@@ -95,7 +64,38 @@ export default function Filter({
     startTransition(() => {
       router.push(url.toString(), { scroll: false })
     })
-  }
+  }, [qs, router, startTransition])
+
+  /* Controls whether the filter panel is visible */
+  const [open, setOpen] = useState(false)
+
+  const [pcText, setPcText] = useState(postcode)
+  const [radiusText, setRadiusText] = useState(
+    initialRadius != null && initialRadius >= 0 ? String(initialRadius.toFixed(2)).replace(/\.?0+$/, "") : "",
+  )
+  const [fromText, setFromText] = useState(initialFrom ?? "")
+  const [toText, setToText] = useState(initialTo ?? "")
+
+  const [priceRange, setPriceRange] = useState<number[]>([initialMinPrice ?? minPrice, initialMaxPrice ?? maxPrice])
+  useEffect(() => {
+    pushParams({
+      minPrice: priceRange[0] === minPrice ? undefined : String(priceRange[0]),
+      maxPrice: priceRange[1] === maxPrice ? undefined : String(priceRange[1]),
+    })
+  }, [priceRange, maxPrice, minPrice, pushParams])
+
+  const [sizeRange, setSizeRange] = useState<number[]>([initialMinSize ?? minSize, initialMaxSize ?? maxSize])
+  useEffect(() => {
+    pushParams({
+      minSize: sizeRange[0] === minSize ? undefined : String(sizeRange[0]),
+      maxSize: sizeRange[1] === maxSize ? undefined : String(sizeRange[1]),
+    })
+  }, [sizeRange, maxSize, minSize, pushParams])
+
+  const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
+  useEffect(() => {
+    pushParams({ sort: sortBy })
+  }, [sortBy, pushParams])
 
   function commitPostcode() {
     const clean = pcText.trim().toUpperCase()
