@@ -1,15 +1,14 @@
 "use client"
 
-import BookingForm from "@/app/book/[id]/BookingForm"
+import BookingForm from "@/app/book/[id]/BookingForm.client"
 import BackButton from "@/app/ui/Back"
+import Modal from "@/app/ui/Modal"
 import Navbar from "@/app/ui/Navbar"
 import PhotoCarousel from "@/app/ui/PhotoCarousel"
 import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
 import ReviewStats from "@/app/ui/reviews/ReviewStats"
 import { ReviewStatsType, ReviewType } from "@/lib/reviews"
-import { SerializableListing } from "@/lib/types"
-
-import Modal from "./Modal"
+import { SerializableListing, SerializableListingWithReview } from "@/lib/types"
 
 import dynamic from "next/dynamic"
 import Link from "next/link"
@@ -29,6 +28,10 @@ type ListingProps = {
 export default function Listing({ listing, reviews, reviewStats, coords }: ListingProps) {
   const start = listing.start_date
   const end = listing.end_date
+  const listingWithReview: SerializableListingWithReview = {
+    ...listing,
+    avg_rating: reviewStats.averageRating ? Number(reviewStats.averageRating) : null,
+  }
   return (
     <>
       <Navbar />
@@ -104,7 +107,9 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
       <section className="mx-36 *:my-6">
         <h2 className="text-4xl">Location</h2>
         <div className="size-full bg-gray-200 items-center justify-center overflow-hidden border rounded-lg">
-          {coords && <Map centre={{ postcode: listing.postcode, ...coords }} listings={[listing]} selected={null} />}
+          {coords && (
+            <Map center={{ postcode: listing.postcode, ...coords }} listings={[listingWithReview]} selected={null} />
+          )}
           {!coords && <p className="text-lg"> Error when locating the listing</p>}
         </div>
       </section>

@@ -1,34 +1,32 @@
+// app/(host)/layout.tsx  ── nested “HostLayout”
 import Link from "next/link"
 import type { PropsWithChildren } from "react"
 
-type LayoutProps = PropsWithChildren<{}>
-
-export default function HostLayout({ children }: LayoutProps) {
+export default function HostLayout({ children }: PropsWithChildren<{}>) {
   return (
-    <div className="drawer lg:drawer-open h-screen">
+    /*  Row-oriented drawer that can grow, no h-screen  */
+    <div className="drawer lg:drawer-open flex-grow">
       <input id="host-drawer" type="checkbox" className="drawer-toggle" />
 
-      {/* Main content */}
-      <div className="drawer-content">{children}</div>
+      {/* Main page area — grows and scrolls */}
+      <div className="drawer-content flex flex-col flex-grow overflow-auto">{children}</div>
 
-      {/* Sidebar menu */}
+      {/* Sidebar */}
       <div className="drawer-side bg-base-200">
         <label htmlFor="host-drawer" className="drawer-overlay" />
-
         <ul className="menu p-4 w-80 space-y-2">
           <li>
-            <Link href="/host/dashboard" prefetch className="rounded-lg">
-              Dashboard
+            <Link href="/host/reviewsDashboard" className="rounded-lg">
+              My Reviews
             </Link>
           </li>
           <li>
-            <Link href="/host/listings" prefetch className="rounded-lg">
+            <Link href="/host/listings" className="rounded-lg">
               My Listings
             </Link>
           </li>
-
           <li>
-            <Link href="/host/new" prefetch className="btn btn-primary btn-block mt-4">
+            <Link href="/host/new" className="btn btn-md btn-secondary">
               + New Listing
             </Link>
           </li>

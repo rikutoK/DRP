@@ -1,5 +1,5 @@
 import ListingsTable from "@/app/browse/ListingsTable.server"
-import { getListings } from "@/lib/data"
+import { getListingsWithAvgReview } from "@/lib/data"
 import { parseFormattedDate } from "@/lib/formatters"
 import { getCoordinates } from "@/lib/geolocation"
 import { kmBetween } from "@/lib/haversine"
@@ -68,13 +68,16 @@ export default async function BrowsePage({
     }
   }
 
-  const [rawListings, coords] = await Promise.all([getListings(), getCoordinates(postcode)])
+  let sort: SortOption | null = query.sort as SortOption | null
+
+  const [rawListings, coords] = await Promise.all([getListingsWithAvgReview(), getCoordinates(postcode)])
 
   const minPrice = rawListings.length > 0 ? Math.min(...rawListings.map(l => l.price)) : 0
   const maxPrice = rawListings.length > 0 ? Math.max(...rawListings.map(l => l.price)) : 100
   const minSize = rawListings.length > 0 ? Math.min(...rawListings.map(l => l.size)) : 0
   const maxSize = rawListings.length > 0 ? Math.max(...rawListings.map(l => l.size)) : 100
 
+  console.log(rawListings[0].avg_rating)
   /* Normalize coords */
   const safeCoords = coords ? { latitude: coords.latitude, longitude: coords.longitude } : DEFAULT_COORDS
 
@@ -89,8 +92,8 @@ export default async function BrowsePage({
       const start = parseFormattedDate(l.start_date)
       const end = l.end_date ? parseFormattedDate(l.end_date) : start
       if (!start || !end) return false // malformed
-      if (fromDate && start < fromDate) return false // starts too early
-      if (toDate && end > toDate) return false // ends too late
+      if (fromDate && fromDate < start) return false // "starts after filter"
+      if (toDate && end < toDate) return false // "ends before filter"
     }
 
     /* ---- price -------------------------------------------------- */
@@ -161,6 +164,7 @@ export default async function BrowsePage({
       maxSize={maxSize}
       initialMinSize={initialMinSize}
       initialMaxSize={initialMaxSize}
+      sort={sort}
     >
       <ListingsTable listings={listings} />
     </BrowseShell>

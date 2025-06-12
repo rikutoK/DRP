@@ -1,20 +1,21 @@
 "use client"
 
 import { Coordinate } from "@/lib/coordinate"
-import type { SerializableListing } from "@/lib/types"
+import type { SerializableListingWithReview } from "@/lib/types"
 
-import { Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
+import { Circle, Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useTransition } from "react"
 
-type MapProps = {
+export type MapProps = {
   center: { postcode: string; latitude: number; longitude: number }
-  listings: SerializableListing[]
+  listings: SerializableListingWithReview[]
   selected: { id: number; token: number } | null
+  distanceFilter?: number
 }
 
-export default function Map({ center, listings, selected }: MapProps) {
+export default function Map({ center, listings, selected, distanceFilter }: MapProps) {
   const router = useRouter()
 
   /* NOTE:
@@ -99,7 +100,7 @@ export default function Map({ center, listings, selected }: MapProps) {
     /* Green marker */
     new Marker([center.latitude, center.longitude], {
       icon: new Icon({
-        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png",
+        iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
         shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png",
         iconSize: [25, 41],
         iconAnchor: [12, 41],
@@ -107,10 +108,18 @@ export default function Map({ center, listings, selected }: MapProps) {
     })
       .addTo(layer)
       .bindPopup(
-        `<div class="p-2 text-center text-xs bg-white rounded-lg shadow">
+        `<div class="text-center text-xs bg-white">
          You are here
        </div>`,
       )
+
+    if (distanceFilter)
+      new Circle([center.latitude, center.longitude], {
+        radius: distanceFilter * 1000,
+        fill: false,
+        weight: 2,
+        opacity: 0.5,
+      }).addTo(layer)
 
     /* add one marker per listing with  white-card popup */
     listings.forEach(listing => {
@@ -124,8 +133,7 @@ export default function Map({ center, listings, selected }: MapProps) {
       <div
         class="listing-popup bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer
               transition-transform duration-150
-              hover:shadow-2xl hover:-translate-y-1"
-        style="width: 200px;"
+              hover:shadow-2xl hover:-translate-y-1 w-[200px]"
         data-listing-id="${listing.id}"
       >
         <img
@@ -133,10 +141,10 @@ export default function Map({ center, listings, selected }: MapProps) {
           class="w-full h-32 object-cover"
           alt="Thumbnail for ${listing.street}, ${listing.city}"
         />
-        <div class="p-2 text-xs space-y-1">
-          <p class="font-semibold">${listing.street}, ${listing.city}</p>
-          <p>${listing.postcode}, ${listing.country}</p>
-          <p>Size: ${listing.size} sqft</p>
+        <div class="pl-2">
+          <p class="font-semibold mt-0">${listing.street}, ${listing.postcode}</p>
+          <p>Size: ${listing.size} sq ft </p>
+          <p>${listing.avg_rating ? `Average rating: ${listing.avg_rating}⭐` : "No ratings"}</p>
           <p>Distance: ${distance} ${unit}</p>
         </div>
       </div>
@@ -149,7 +157,12 @@ export default function Map({ center, listings, selected }: MapProps) {
     function onPopupOpen(e: L.PopupEvent) {
       const popupEl = e.popup.getElement()
       if (!popupEl) return
-
+      const id = popupEl.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")?.dataset.listingId
+      if (id) {
+        const listing = document.getElementById(`listingCard${id}`)
+        listing?.scrollIntoView({ behavior: "smooth", block: "center" })
+        listing?.classList.add("bg-yellow-500/20")
+      }
       popupEl.addEventListener("click", evt => {
         /* determine which listing id was clicked by finding the closest parent with data-listing-id */
         const card = (evt.target as HTMLElement).closest<HTMLDivElement>(".listing-popup[data-listing-id]")
@@ -162,7 +175,19 @@ export default function Map({ center, listings, selected }: MapProps) {
       })
     }
 
+    /* Attach a click listener to the popup’s root element so any click inside routes */
+    function onPopupClose(e: L.PopupEvent) {
+      const popupEl = e.popup.getElement()
+      if (!popupEl) return
+      const id = popupEl.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")?.dataset.listingId
+      if (id) {
+        const listing = document.getElementById(`listingCard${id}`)
+        listing?.classList.remove("bg-yellow-500/20")
+      }
+    }
+
     map.on("popupopen", onPopupOpen)
+    map.on("popupclose", onPopupClose)
 
     return () => {
       map.off("popupopen", onPopupOpen)

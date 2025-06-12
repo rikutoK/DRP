@@ -3,7 +3,7 @@
 /* the shell recieves the data from the server page and wires all the widgets
    like the map together on the client's end */
 import { SortOption, sortOptions } from "@/lib/sortOption"
-import type { SerializableListing } from "@/lib/types"
+import type { SerializableListingWithReview } from "@/lib/types"
 
 import Filter from "./Filter.client"
 
@@ -13,7 +13,7 @@ import React, { createContext, use, useCallback, useEffect, useMemo, useState } 
 
 /* context so child client components can select a listing */
 export const SelectionContext = createContext<{
-  select: (l: SerializableListing) => void
+  select: (l: SerializableListingWithReview) => void
 }>({ select: () => {} })
 
 /* Lazy-load heavy map (no SSR) on hydration */
@@ -24,7 +24,7 @@ const Map = dynamic(() => import("@/app/browse/Map.client"), {
 
 type Props = {
   /* data from server route */
-  listings: SerializableListing[]
+  listings: SerializableListingWithReview[]
   initialCoords: { latitude: number; longitude: number }
   postcode: string
   radius: number | null
@@ -38,6 +38,7 @@ type Props = {
   maxSize: number
   initialMinSize: number | null
   initialMaxSize: number | null
+  sort: SortOption | null
   /* server-rendered markup passed via child pattern */
   children: React.ReactNode
 }
@@ -60,6 +61,7 @@ export default function BrowseShell({
   maxSize,
   initialMinSize,
   initialMaxSize,
+  sort,
   children,
 }: Props) {
   const router = useRouter()
@@ -69,7 +71,7 @@ export default function BrowseShell({
   const [selected, setSelected] = useState<Selected>(null)
 
   /* stable callback to pass through context */
-  const select = useCallback((l: SerializableListing) => {
+  const select = useCallback((l: SerializableListingWithReview) => {
     setSelected({ id: l.id, token: Date.now() })
   }, [])
 
@@ -83,18 +85,13 @@ export default function BrowseShell({
     [postcode, initialCoords.latitude, initialCoords.longitude],
   )
 
-  const [sortBy, setSortBy] = useState<SortOption>("price")
-  useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString())
-    params.set("sort", sortBy)
-    router.replace(`?${params.toString()}`, { scroll: false })
-  }, [sortBy, router, searchParams])
+  const distanceFilter = radius === null ? undefined : radius
 
   return (
     <SelectionContext.Provider value={{ select }}>
       <div className="flex h-screen">
         {/* LEFT COLUMN: filters + cards */}
-        <aside className="w-[500px] p-4 overflow-y-auto space-y-4">
+        <aside className="w-[500px] px-4 pb-4 overflow-y-auto space-y-4">
           {/* filter widgets */}
           <Filter
             postcode={postcode}
@@ -109,38 +106,16 @@ export default function BrowseShell({
             maxSize={maxSize}
             initialMinSize={initialMinSize}
             initialMaxSize={initialMaxSize}
+            sort={sort}
           />
-
-          {/* sort options */}
-          <div className="dropdown w-full">
-            <div tabIndex={0} role="button" className="btn w-full">
-              Sort By: {sortOptions.find(o => o.key === sortBy)?.label}
-            </div>
-            <ul tabIndex={0} className="dropdown-content menu bg-base-100 rounded-box z-1 w-full p-2 shadow-sm">
-              {sortOptions.map(option => (
-                <li key={option.key}>
-                  <a
-                    onClick={e => {
-                      setSortBy(option.key)
-                      if (document.activeElement instanceof HTMLElement) {
-                        document.activeElement.blur()
-                      }
-                    }}
-                  >
-                    {option.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
 
           {/* server‐rendered cards */}
           {children}
         </aside>
 
         {/* RIGHT COLUMN: client‐side map */}
-        {/* map re-centres whenever centre updates. 
-        NOTE: 
+        {/* map re-centres whenever centre updates.
+        NOTE:
         -By the state, each time centre changes, BrowserShell re-renders.
         This rerender invokes the <Map> component but React keeps the component
         instance the same since we do not give it a different key.
@@ -149,7 +124,7 @@ export default function BrowseShell({
       */}
 
         {/* RIGHT --- map */}
-        <Map centre={defaultCentre} listings={listings} selected={selected} />
+        <Map center={defaultCentre} listings={listings} selected={selected} distanceFilter={distanceFilter} />
       </div>
     </SelectionContext.Provider>
   )

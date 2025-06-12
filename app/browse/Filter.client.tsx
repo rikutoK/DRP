@@ -1,5 +1,7 @@
 "use client"
 
+import { SortOption, sortOptions } from "@/lib/sortOption"
+
 import DualSlider from "../ui/DualSlider"
 import { init } from "next/dist/compiled/webpack/webpack"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -18,6 +20,7 @@ type Props = {
   maxSize: number
   initialMinSize: number | null
   initialMaxSize: number | null
+  sort: SortOption | null
 }
 
 export default function Filter({
@@ -33,6 +36,7 @@ export default function Filter({
   maxSize,
   initialMinSize,
   initialMaxSize,
+  sort,
 }: Props) {
   const router = useRouter()
   const qs = useSearchParams()
@@ -56,13 +60,18 @@ export default function Filter({
     })
   }, [priceRange])
 
-  const [sizeRange, setSizeRange] = useState<number[]>([initialMinPrice ?? minSize, initialMaxPrice ?? maxSize])
+  const [sizeRange, setSizeRange] = useState<number[]>([initialMinSize ?? minSize, initialMaxSize ?? maxSize])
   useEffect(() => {
     pushParams({
       minSize: sizeRange[0] === minSize ? undefined : String(sizeRange[0]),
       maxSize: sizeRange[1] === maxSize ? undefined : String(sizeRange[1]),
     })
   }, [sizeRange])
+
+  const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
+  useEffect(() => {
+    pushParams({ sort: sortBy })
+  }, [sortBy])
 
   /* helper to merge new query params then soft-navigate */
   function pushParams(patch: Record<string, string | undefined>) {
@@ -133,7 +142,7 @@ export default function Filter({
   }
 
   return (
-    <div className="mb-4 sticky top-0 z-10 bg-white space-y-2 border-b border-gray-200">
+    <div className="mb-4 py-4 sticky top-0 z-20 bg-white space-y-2 border-b border-gray-200">
       {/* Toggle button */}
       <button type="button" className="btn btn-outline w-full" onClick={() => setOpen(o => !o)}>
         Search Options
@@ -238,6 +247,29 @@ export default function Filter({
             range={sizeRange}
             setRange={setSizeRange}
           />
+
+          {/* sort options */}
+          <div className="dropdown w-full">
+            <div tabIndex={0} role="button" className="btn w-full">
+              Sort By: {sortOptions.find(o => o.key === sortBy)?.label}
+            </div>
+            <ul tabIndex={0} className="dropdown-content menu bg-base-100 rounded-box z-1 w-full p-2 shadow-sm">
+              {sortOptions.map(option => (
+                <li key={option.key}>
+                  <a
+                    onClick={e => {
+                      setSortBy(option.key)
+                      if (document.activeElement instanceof HTMLElement) {
+                        document.activeElement.blur()
+                      }
+                    }}
+                  >
+                    {option.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           {/* Reset Filters */}
           <button type="button" className="btn btn-outline w-full" onClick={resetFilters}>
