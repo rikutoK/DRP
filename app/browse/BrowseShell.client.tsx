@@ -2,12 +2,14 @@
 
 /* the shell recieves the data from the server page and wires all the widgets
    like the map together on the client's end */
+import { SortOption, sortOptions } from "@/lib/sortOption"
 import type { SerializableListing } from "@/lib/types"
 
 import Filter from "./Filter.client"
 
 import dynamic from "next/dynamic"
-import React, { createContext, useCallback, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import React, { createContext, use, useCallback, useEffect, useMemo, useState } from "react"
 
 /* context so child client components can select a listing */
 export const SelectionContext = createContext<{
@@ -60,6 +62,9 @@ export default function BrowseShell({
   initialMaxSize,
   children,
 }: Props) {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
   /* which listing (if any) is currently selected */
   const [selected, setSelected] = useState<Selected>(null)
 
@@ -77,6 +82,13 @@ export default function BrowseShell({
     }),
     [postcode, initialCoords.latitude, initialCoords.longitude],
   )
+
+  const [sortBy, setSortBy] = useState<SortOption>("price")
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString())
+    params.set("sort", sortBy)
+    router.replace(`?${params.toString()}`, { scroll: false })
+  }, [sortBy, router, searchParams])
 
   return (
     <SelectionContext.Provider value={{ select }}>
@@ -98,6 +110,20 @@ export default function BrowseShell({
             initialMinSize={initialMinSize}
             initialMaxSize={initialMaxSize}
           />
+
+          {/* sort options */}
+          <div className="flex justify-end ">
+            <details className="dropdown">
+              <summary className="btn m-1 min-w-[8rem]">Sort By: {sortBy}</summary>
+              <ul className="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+                {sortOptions.map(option => (
+                  <li key={option}>
+                    <a onClick={() => setSortBy(option)}>{option}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
 
           {/* server‐rendered cards */}
           {children}

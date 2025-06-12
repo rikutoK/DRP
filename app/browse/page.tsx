@@ -3,6 +3,7 @@ import { getListings } from "@/lib/data"
 import { parseFormattedDate } from "@/lib/formatters"
 import { getCoordinates } from "@/lib/geolocation"
 import { kmBetween } from "@/lib/haversine"
+import { SortOption } from "@/lib/sortOption"
 
 import BrowseShell from "./BrowseShell.client"
 
@@ -127,6 +128,21 @@ export default async function BrowsePage({
     }
 
     return true
+  })
+
+  /* Sort the listings (default to price) */
+  const sortBy = (query.sort as SortOption) || "price"
+  listings.sort((a, b) => {
+    if (sortBy === "price") {
+      const priceA = typeof a.price === "string" ? parseFloat(a.price) : a.price
+      const priceB = typeof b.price === "string" ? parseFloat(b.price) : b.price
+      return priceA - priceB
+    } else if (sortBy === "size") {
+      const sizeA = typeof a.size === "string" ? parseFloat(a.size) : a.size
+      const sizeB = typeof b.size === "string" ? parseFloat(b.size) : b.size
+      return sizeA - sizeB
+    }
+    return 0 // Fallback, should not happen
   })
 
   return (
