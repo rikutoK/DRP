@@ -5,7 +5,7 @@
  * @packageDocumentation
  */
 import connection from "./db"
-
+import { createReviewsTableIfNotExists } from "./reviews"
 /**
  * Create a Tasks table if it doesn't exist
  */

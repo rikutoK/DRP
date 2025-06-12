@@ -2,7 +2,7 @@
 
 import { Coordinate } from "@/lib/coordinate"
 import type { SerializableListingWithReview } from "@/lib/types"
-
+import { loadSeen, markSeen } from "@/lib/seen";
 import { Circle, Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
@@ -17,6 +17,7 @@ export type MapProps = {
 
 export default function Map({ center, listings, selected, distanceFilter }: MapProps) {
   const router = useRouter()
+  const seen = loadSeen()
 
   /* NOTE:
      - useRef gives an object whose .current property persists through re-renders
@@ -149,7 +150,20 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
         </div>
       </div>
     `
-      const m = new Marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml)
+      /* choose marker colour */
+      const isSeen = seen.has(listing.id)
+      const iconUrl = isSeen
+        ? "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png"
+        : "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png"
+
+      const m = new Marker([listing.latitude, listing.longitude], {
+        icon: new Icon({
+          iconUrl,
+          shadowUrl: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png",
+          iconSize: [25, 41],
+          iconAnchor: [12, 41],
+        }),
+      }).addTo(layer).bindPopup(popupHtml)
       markerByIdRef.current[listing.id] = m
     })
 
@@ -170,6 +184,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
 
         const id = card.dataset.listingId
         if (id) {
+          markSeen(Number(id));
           routerRef.current.push(`/browse/${id}`)
         }
       })

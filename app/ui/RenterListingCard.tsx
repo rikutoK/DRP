@@ -1,6 +1,7 @@
 /* Server component for listing card */
 import ListingCardClient from "@/app/browse/ListingsSelectButton.client"
 import type { SerializableListingWithReview } from "@/lib/types"
+import SeenWrapper from "@/app/ui/SeenWrapper.client"
 
 import SizeIcon from "./SizeIcon"
 
@@ -59,7 +60,8 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
   const end = listing.end_date
 
   return (
-    <ListingCardClient listing={listing}>
+        <SeenWrapper id={listing.id}>
+      <ListingCardClient listing={listing}>
       <div className="flex flex-row">
         <div className="flex-3/4">
           <p className="text-2xl mb-1">{listing.street}</p>
@@ -99,5 +101,6 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
         </div>
       </div>
     </ListingCardClient>
+</SeenWrapper>
   )
 }
