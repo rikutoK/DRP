@@ -2,12 +2,14 @@
 
 /* the shell recieves the data from the server page and wires all the widgets
    like the map together on the client's end */
+import { SortOption, sortOptions } from "@/lib/sortOption"
 import type { SerializableListingWithReview } from "@/lib/types"
 
 import Filter from "./Filter.client"
 
 import dynamic from "next/dynamic"
-import React, { createContext, useCallback, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import React, { createContext, use, useCallback, useEffect, useMemo, useState } from "react"
 
 /* context so child client components can select a listing */
 export const SelectionContext = createContext<{
@@ -28,8 +30,15 @@ type Props = {
   radius: number | null
   from: string | null
   to: string | null
-  price: number | null
-  size: number | null
+  minPrice: number
+  maxPrice: number
+  initialMinPrice: number | null
+  initialMaxPrice: number | null
+  minSize: number
+  maxSize: number
+  initialMinSize: number | null
+  initialMaxSize: number | null
+  sort: SortOption | null
   /* server-rendered markup passed via child pattern */
   children: React.ReactNode
 }
@@ -44,10 +53,20 @@ export default function BrowseShell({
   radius,
   from,
   to,
-  price,
-  size,
+  minPrice,
+  maxPrice,
+  initialMinPrice,
+  initialMaxPrice,
+  minSize,
+  maxSize,
+  initialMinSize,
+  initialMaxSize,
+  sort,
   children,
 }: Props) {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
   /* which listing (if any) is currently selected */
   const [selected, setSelected] = useState<Selected>(null)
 
@@ -79,8 +98,15 @@ export default function BrowseShell({
             initialRadius={radius}
             initialFrom={from}
             initialTo={to}
-            initialPrice={price}
-            initialSize={size}
+            minPrice={minPrice}
+            maxPrice={maxPrice}
+            initialMinPrice={initialMinPrice}
+            initialMaxPrice={initialMaxPrice}
+            minSize={minSize}
+            maxSize={maxSize}
+            initialMinSize={initialMinSize}
+            initialMaxSize={initialMaxSize}
+            sort={sort}
           />
 
           {/* server‐rendered cards */}

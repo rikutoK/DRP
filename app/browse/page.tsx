@@ -3,6 +3,7 @@ import { getListingsWithAvgReview } from "@/lib/data"
 import { parseFormattedDate } from "@/lib/formatters"
 import { getCoordinates } from "@/lib/geolocation"
 import { kmBetween } from "@/lib/haversine"
+import { SortOption, sortOptions } from "@/lib/sortOption"
 
 import BrowseShell from "./BrowseShell.client"
 
@@ -35,23 +36,46 @@ export default async function BrowsePage({
   const fromDate: Date | null = fromStr ? new Date(fromStr) : null
   const toDate: Date | null = toStr ? new Date(toStr) : null
 
-  let maxPrice: number | null = null
-  if (typeof query.price === "string") {
-    const parsed = parseFloat(query.price)
+  let initialMinPrice: number | null = null
+  if (typeof query.minPrice === "string") {
+    const parsed = parseFloat(query.minPrice)
     if (!Number.isNaN(parsed) && parsed >= 0) {
-      maxPrice = parsed
+      initialMinPrice = parsed
     }
   }
 
-  let maxSize: number | null = null
-  if (typeof query.size === "string") {
-    const parsedSize = parseFloat(query.size)
-    if (!Number.isNaN(parsedSize) && parsedSize >= 0) {
-      maxSize = parsedSize
+  let initialMaxPrice: number | null = null
+  if (typeof query.maxPrice === "string") {
+    const parsed = parseFloat(query.maxPrice)
+    if (!Number.isNaN(parsed) && parsed >= 0) {
+      initialMaxPrice = parsed
     }
   }
+
+  let initialMinSize: number | null = null
+  if (typeof query.minSize === "string") {
+    const parsedSize = parseFloat(query.minSize)
+    if (!Number.isNaN(parsedSize) && parsedSize >= 0) {
+      initialMinSize = parsedSize
+    }
+  }
+
+  let initialMaxSize: number | null = null
+  if (typeof query.maxSize === "string") {
+    const parsedSize = parseFloat(query.maxSize)
+    if (!Number.isNaN(parsedSize) && parsedSize >= 0) {
+      initialMaxSize = parsedSize
+    }
+  }
+
+  let sort: SortOption | null = query.sort as SortOption | null
 
   const [rawListings, coords] = await Promise.all([getListingsWithAvgReview(), getCoordinates(postcode)])
+
+  const minPrice = rawListings.length > 0 ? Math.min(...rawListings.map(l => l.price)) : 0
+  const maxPrice = rawListings.length > 0 ? Math.max(...rawListings.map(l => l.price)) : 100
+  const minSize = rawListings.length > 0 ? Math.min(...rawListings.map(l => l.size)) : 0
+  const maxSize = rawListings.length > 0 ? Math.max(...rawListings.map(l => l.size)) : 100
 
   console.log(rawListings[0].avg_rating)
   /* Normalize coords */
@@ -73,24 +97,55 @@ export default async function BrowsePage({
     }
 
     /* ---- price -------------------------------------------------- */
-    if (maxPrice !== null) {
+    if (initialMinPrice !== null) {
       const priceValue = typeof l.price === "string" ? parseFloat(l.price) : l.price
 
-      if (Number.isNaN(priceValue) || priceValue > maxPrice) {
+      if (Number.isNaN(priceValue) || initialMinPrice > priceValue) {
+        return false
+      }
+    }
+
+    if (initialMaxPrice !== null) {
+      const priceValue = typeof l.price === "string" ? parseFloat(l.price) : l.price
+
+      if (Number.isNaN(priceValue) || priceValue > initialMaxPrice) {
         return false
       }
     }
 
     /* ---- size --------------------------------------------------- */
-    if (maxSize !== null) {
+    if (initialMinSize !== null) {
       const sizeValue = typeof l.size === "string" ? parseFloat(l.size) : l.size
 
-      if (Number.isNaN(sizeValue) || sizeValue > maxSize) {
+      if (Number.isNaN(sizeValue) || initialMinSize > sizeValue) {
+        return false
+      }
+    }
+
+    if (initialMaxSize !== null) {
+      const sizeValue = typeof l.size === "string" ? parseFloat(l.size) : l.size
+
+      if (Number.isNaN(sizeValue) || sizeValue > initialMaxSize) {
         return false
       }
     }
 
     return true
+  })
+
+  /* Sort the listings (default to price) */
+  const sortBy = (query.sort as SortOption) || "price"
+  listings.sort((a, b) => {
+    if (sortBy === "price") {
+      const priceA = typeof a.price === "string" ? parseFloat(a.price) : a.price
+      const priceB = typeof b.price === "string" ? parseFloat(b.price) : b.price
+      return priceA - priceB
+    } else if (sortBy === "size") {
+      const sizeA = typeof a.size === "string" ? parseFloat(a.size) : a.size
+      const sizeB = typeof b.size === "string" ? parseFloat(b.size) : b.size
+      return sizeA - sizeB
+    }
+    return 0 // Fallback, should not happen
   })
 
   return (
@@ -101,8 +156,15 @@ export default async function BrowsePage({
       radius={radius}
       from={fromStr}
       to={toStr}
-      price={maxPrice}
-      size={maxSize}
+      minPrice={minPrice}
+      maxPrice={maxPrice}
+      initialMinPrice={initialMinPrice}
+      initialMaxPrice={initialMaxPrice}
+      minSize={minSize}
+      maxSize={maxSize}
+      initialMinSize={initialMinSize}
+      initialMaxSize={initialMaxSize}
+      sort={sort}
     >
       <ListingsTable listings={listings} />
     </BrowseShell>
