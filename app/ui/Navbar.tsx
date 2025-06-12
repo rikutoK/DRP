@@ -5,7 +5,7 @@ function Navbar() {
   return (
     <div className="navbar bg-base-100 shadow-sm">
       <div className="ml-4 flex-1">
-        <Link className="btn btn-ghost text-xl" href="/">
+        <Link className="btn btn-ghost text-xl" href="/" prefetch>
           uStore
         </Link>
       </div>

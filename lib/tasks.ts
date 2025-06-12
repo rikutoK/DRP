@@ -32,6 +32,7 @@ export const createListingsTableIfNotExists = async () => {
 }
 
 export const createBookingsTableIfNotExists = async () => {
+  await createListingsTableIfNotExists()
   const sql = `
     CREATE TABLE IF NOT EXISTS bookings (
       id           INT AUTO_INCREMENT PRIMARY KEY,
