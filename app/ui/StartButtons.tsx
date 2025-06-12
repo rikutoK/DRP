@@ -91,7 +91,7 @@ const StartButtons: React.FC = () => {
           </div>
         </div>
       </dialog>
-      <Link href="/host/dashboard" prefetch>
+      <Link href="/host/listings" prefetch>
         <button className="btn btn-md btn-secondary">I’ve got space</button>
       </Link>
     </div>
