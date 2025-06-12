@@ -1,10 +1,9 @@
 import "./globals.css"
 import Footer from "./ui/Footer"
 
-import { Metadata } from "next"
+import type { Metadata } from "next"
 import { Inter } from "next/font/google"
 
-// Next object for information in the HTML head
 export const metadata: Metadata = {
   title: "uStore",
   description: "uStore - Student storage made simple.",
@@ -12,19 +11,17 @@ export const metadata: Metadata = {
 
 const inter = Inter({ subsets: ["latin"] })
 
-const RootLayout = ({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) => {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
-        {children}
+      {/* flex column that fills the screen */}
+      <body className={`${inter.className} min-h-screen flex flex-col`}>
+        {/* main content column to grow and scroll */}
+        <div className="flex-grow flex flex-col">{children}</div>
+
+        {/* footer always after the grow-able area */}
         <Footer />
       </body>
     </html>
   )
 }
-
-export default RootLayout

@@ -17,7 +17,7 @@ export type Listing = {
   seller_bio: string
 }
 
-export type SerializableListing = Omit<Listing, 'start_date' | 'end_date'> & {
+export type SerializableListing = Omit<Listing, "start_date" | "end_date"> & {
   start_date: string
   end_date: string
 }
@@ -45,5 +45,11 @@ export type BookedListing = {
   seller_bio: string
   bookingId: number | null
   renter_name: string | null
+  start: string | null
+  end: string | null
+  items: string | null
+  stored_items: string | null
+  host_notes: string | null
   requested_at: string | null
+  status: string | null
 }

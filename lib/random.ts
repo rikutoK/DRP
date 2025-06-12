@@ -6,11 +6,11 @@
  * @returns The same array, shuffled.
  */
 function shuffleArray<T>(array: T[]): T[] {
-    for (let i = array.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [array[i], array[j]] = [array[j], array[i]]; // Swap elements
-    }
-    return array;
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[array[i], array[j]] = [array[j], array[i]] // Swap elements
+  }
+  return array
 }
 
 /**
@@ -24,33 +24,30 @@ function shuffleArray<T>(array: T[]): T[] {
  * @returns A new array containing the random subset of elements.
  *          Returns an empty array if the input array is empty and subsetSize is not 0.
  */
-export function getRandomSubset<T>(
-    sourceArray: ReadonlyArray<T>,
-    subsetSize?: number
-): T[] {
-    if (!sourceArray || sourceArray.length === 0) {
-        return [];
-    }
+export function getRandomSubset<T>(sourceArray: ReadonlyArray<T>, subsetSize?: number): T[] {
+  if (!sourceArray || sourceArray.length === 0) {
+    return []
+  }
 
-    let actualSubsetSize: number;
+  let actualSubsetSize: number
 
-    if (subsetSize === undefined) {
-        // Random size between 0 and sourceArray.length (inclusive)
-        actualSubsetSize = Math.floor(Math.random() * (sourceArray.length + 1));
-    } else {
-        actualSubsetSize = Math.max(0, Math.min(subsetSize, sourceArray.length));
-    }
+  if (subsetSize === undefined) {
+    // Random size between 0 and sourceArray.length (inclusive)
+    actualSubsetSize = Math.floor(Math.random() * (sourceArray.length + 1))
+  } else {
+    actualSubsetSize = Math.max(0, Math.min(subsetSize, sourceArray.length))
+  }
 
-    if (actualSubsetSize === 0) {
-        return [];
-    }
-    if (actualSubsetSize === sourceArray.length) {
-        return [...sourceArray]; // Return a copy of the whole array
-    }
+  if (actualSubsetSize === 0) {
+    return []
+  }
+  if (actualSubsetSize === sourceArray.length) {
+    return [...sourceArray] // Return a copy of the whole array
+  }
 
-    // Create a copy to shuffle, as shuffleArray mutates
-    const shuffledArray = shuffleArray([...sourceArray]);
+  // Create a copy to shuffle, as shuffleArray mutates
+  const shuffledArray = shuffleArray([...sourceArray])
 
-    // Take the first 'actualSubsetSize' elements from the shuffled array
-    return shuffledArray.slice(0, actualSubsetSize);
+  // Take the first 'actualSubsetSize' elements from the shuffled array
+  return shuffledArray.slice(0, actualSubsetSize)
 }
