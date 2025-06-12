@@ -1,14 +1,14 @@
 "use client"
 
 /* client side map wrapper */
-import type { SerializableListing } from "@/lib/types"
+import type { SerializableListingWithReview } from "@/lib/types"
 
 import Map from "../ui/Map"
 import { memo } from "react"
 
 type MapProps = {
   centre: { postcode: string; latitude: number; longitude: number }
-  listings: SerializableListing[]
+  listings: SerializableListingWithReview[]
   selected: { id: number; token: number } | null
 }
 
