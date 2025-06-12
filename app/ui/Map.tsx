@@ -17,7 +17,6 @@ export type MapProps = {
 
 export default function Map({ center, listings, selected, distanceFilter }: MapProps) {
   const router = useRouter()
-  const seen = loadSeen()
 
   /* NOTE:
      - useRef gives an object whose .current property persists through re-renders
@@ -91,6 +90,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
 
   /*  Refresh markers whenever listings OR center change */
   useEffect(() => {
+    const seen = loadSeen()
     const map = mapRef.current
     const layer = markersRef.current
     if (!map || !layer) return
@@ -124,6 +124,8 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
 
     /* add one marker per listing with  white-card popup */
     listings.forEach(listing => {
+      routerRef.current.prefetch(`/browse/${listing.id}`);
+
       const centreCoord = new Coordinate(center.latitude, center.longitude)
       const km = centreCoord.distanceTo(new Coordinate(listing.latitude, listing.longitude))
       const unit = km < 1 ? "m" : "km"
@@ -177,6 +179,9 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
         listing?.scrollIntoView({ behavior: "smooth", block: "center" })
         listing?.classList.add("bg-yellow-500/20")
       }
+
+      routerRef.current.prefetch(`/browse/${id}`) 
+
       popupEl.addEventListener("click", evt => {
         /* determine which listing id was clicked by finding the closest parent with data-listing-id */
         const card = (evt.target as HTMLElement).closest<HTMLDivElement>(".listing-popup[data-listing-id]")

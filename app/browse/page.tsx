@@ -53,7 +53,6 @@ export default async function BrowsePage({
 
   const [rawListings, coords] = await Promise.all([getListingsWithAvgReview(), getCoordinates(postcode)])
 
-
   /* Normalize coords */
   const safeCoords = coords ? { latitude: coords.latitude, longitude: coords.longitude } : DEFAULT_COORDS
 

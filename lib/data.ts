@@ -1,7 +1,7 @@
 import connection from "./db"
 import { formatDate } from "./formatters"
-import { createListingsTableIfNotExists } from "./tasks"
 import { createReviewsTableIfNotExists } from "./reviews"
+import { createListingsTableIfNotExists } from "./tasks"
 /* --------------------- Booking Helpers ----------------------------- */
 
 import { createBookingsTableIfNotExists } from "./tasks"
