@@ -1,5 +1,5 @@
 import ListingsTable from "@/app/browse/ListingsTable.server"
-import { getListings } from "@/lib/data"
+import { getAvailableListings } from "@/lib/data"
 import { parseFormattedDate } from "@/lib/formatters"
 import { getCoordinates } from "@/lib/geolocation"
 import { kmBetween } from "@/lib/haversine"
@@ -51,7 +51,7 @@ export default async function BrowsePage({
     }
   }
 
-  const [rawListings, coords] = await Promise.all([getListings(), getCoordinates(postcode)])
+  const [rawListings, coords] = await Promise.all([getAvailableListings(), getCoordinates(postcode)])
 
   /* Normalize coords */
   const safeCoords = coords ? { latitude: coords.latitude, longitude: coords.longitude } : DEFAULT_COORDS

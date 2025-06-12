@@ -2,11 +2,11 @@
 
 import { ReactNode, useRef, useState } from "react"
 
-type BookingModalProps = {
+type ModalProps = {
   children?: ReactNode
 }
 
-export default function Modal({ children }: BookingModalProps) {
+export default function Modal({ children }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   return (
