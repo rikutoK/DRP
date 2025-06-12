@@ -32,7 +32,7 @@ export type ReviewStatsType = {
   ratingCounts: number[]
 }
 
-const createReviewsTableIfNotExists = async () => {
+export const createReviewsTableIfNotExists = async () => {
   const sql = `CREATE TABLE IF NOT EXISTS reviews (
       id INT AUTO_INCREMENT PRIMARY KEY,
       listing_id INT NOT NULL,
