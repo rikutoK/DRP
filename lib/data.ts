@@ -4,7 +4,7 @@ import { createListingsTableIfNotExists } from "./tasks"
 /* --------------------- Booking Helpers ----------------------------- */
 
 import { createBookingsTableIfNotExists } from "./tasks"
-import type { BookedListing, Listing, SerializableListing } from "./types"
+import type { BookedListing, Listing, SerializableListing, SerializableListingWithReview } from "./types"
 
 /* --------------------- Listing Helpers ----------------------------- */
 
@@ -20,26 +20,26 @@ export async function getListings(): Promise<SerializableListing[]> {
   }))
 }
 
-export async function getAvailableListings(): Promise<SerializableListing[]> {
+export async function getListingsWithAvgReview(): Promise<SerializableListingWithReview[]> {
   await createListingsTableIfNotExists()
-  await createBookingsTableIfNotExists()
-
-  const [rows] = await connection.query<any[]>(`
-    SELECT l.*
-      FROM listings l
-      LEFT JOIN bookings b
-        ON l.id = b.listing_id
-       AND b.status IN ('pending','accepted')
-     WHERE b.id IS NULL
-     ORDER BY l.id DESC;
+  const [rows] = await connection.query(`
+    SELECT l.*, avg_rating
+    FROM listings l
+    LEFT JOIN (
+      SELECT listing_id, AVG(rating) AS avg_rating
+      FROM reviews
+      GROUP BY listing_id
+    ) AS r
+    ON r.listing_id = l.id
+    ORDER BY l.id DESC
   `)
-
-  return rows.map(row => ({
+  return (rows as any[]).map(row => ({
     ...row,
     start_date: formatDate(row.start_date),
     end_date: formatDate(row.end_date),
-    photos: JSON.parse(row.photos),
-    prohibited_items: JSON.parse(row.prohibited_items),
+    photos: JSON.parse(row.photos) as string[],
+    prohibited_items: JSON.parse(row.prohibited_items) as string[],
+    avg_rating: row.avg_rating ? Number(row.avg_rating).toFixed(1) : null,
   }))
 }
 
