@@ -72,7 +72,7 @@ export default function BrowseShell({
     <SelectionContext.Provider value={{ select }}>
       <div className="flex h-screen">
         {/* LEFT COLUMN: filters + cards */}
-        <aside className="w-[500px] p-4 overflow-y-auto space-y-4">
+        <aside className="w-[500px] px-4 pb-4 overflow-y-auto space-y-4">
           {/* filter widgets */}
           <Filter
             postcode={postcode}
