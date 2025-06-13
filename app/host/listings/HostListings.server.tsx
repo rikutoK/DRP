@@ -1,8 +1,7 @@
 import type { BookedListing } from "@/lib/types"
 
+import ChatModal from "./ChatModal.client"
 import InspectPending from "./InspectPending.client"
-
-import Link from "next/link"
 
 export default function HostListingsTable({ listings }: { listings: BookedListing[] }) {
   if (!listings.length) {
@@ -20,14 +19,8 @@ export default function HostListingsTable({ listings }: { listings: BookedListin
             <span className="badge badge-accent">Booked</span>
           ) : null
 
-        /* wrapper */
-        const Wrapper =
-          l.status === "accepted"
-            ? (props: any) => <Link {...props} href={`/host/listings/${l.id}`} />
-            : (props: any) => <div {...props} />
-
         return (
-          <Wrapper
+          <div
             key={l.id}
             className="card border-2 border-black transition
                        hover:shadow-lg hover:-translate-y-1
@@ -42,7 +35,7 @@ export default function HostListingsTable({ listings }: { listings: BookedListin
                 {badge}
               </div>
 
-              {/* details submitted by host */}
+              {/* host-submitted details */}
               <ul className="text-sm space-y-1">
                 <li>Size: {l.size} sqft</li>
                 <li>Price: £{l.price} / day</li>
@@ -51,9 +44,11 @@ export default function HostListingsTable({ listings }: { listings: BookedListin
                 </li>
               </ul>
 
-              {/* action buttons only for pending */}
-              {l.status === "pending" && (
-                <div className="card-actions justify-end mt-2">
+              {/* action zone stuff */}
+              <div className="flex items-center justify-between mt-2">
+                {(l.status === "pending" || l.status === "accepted") && <ChatModal renterName={l.renter_name!} />}
+
+                {l.status === "pending" && (
                   <InspectPending
                     id={l.bookingId!}
                     renter_name={l.renter_name!}
@@ -63,10 +58,10 @@ export default function HostListingsTable({ listings }: { listings: BookedListin
                     stored_items={l.stored_items!}
                     host_notes={l.host_notes!}
                   />
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </Wrapper>
+          </div>
         )
       })}
     </div>
