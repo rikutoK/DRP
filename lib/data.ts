@@ -1,5 +1,6 @@
 import connection from "./db"
 import { formatDate } from "./formatters"
+import { createReviewsTableIfNotExists } from "./reviews"
 import { createListingsTableIfNotExists } from "./tasks"
 /* --------------------- Booking Helpers ----------------------------- */
 
@@ -21,7 +22,7 @@ export async function getListings(): Promise<SerializableListing[]> {
 }
 
 export async function getListingsWithAvgReview(): Promise<SerializableListingWithReview[]> {
-  await createListingsTableIfNotExists()
+  await Promise.all([createListingsTableIfNotExists(), createReviewsTableIfNotExists()])
   const [rows] = await connection.query(`
     SELECT l.*, avg_rating
     FROM listings l

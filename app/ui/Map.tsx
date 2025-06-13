@@ -192,7 +192,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
     return () => {
       map.off("popupopen", onPopupOpen)
     }
-  }, [center, listings])
+  }, [center, listings, distanceFilter])
 
   /* When selectedId changes, pan + open popup */
   useEffect(() => {

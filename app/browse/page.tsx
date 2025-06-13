@@ -77,7 +77,6 @@ export default async function BrowsePage({
   const minSize = rawListings.length > 0 ? Math.min(...rawListings.map(l => l.size)) : 0
   const maxSize = rawListings.length > 0 ? Math.max(...rawListings.map(l => l.size)) : 100
 
-  console.log(rawListings[0].avg_rating)
   /* Normalize coords */
   const safeCoords = coords ? { latitude: coords.latitude, longitude: coords.longitude } : DEFAULT_COORDS
 

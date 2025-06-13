@@ -5,7 +5,7 @@ import { SortOption, sortOptions } from "@/lib/sortOption"
 import DualSlider from "../ui/DualSlider"
 import { init } from "next/dist/compiled/webpack/webpack"
 import { useRouter, useSearchParams } from "next/navigation"
-import { use, useEffect, useState, useTransition } from "react"
+import { use, useCallback, useEffect, useState, useTransition } from "react"
 
 type Props = {
   postcode: string
@@ -42,6 +42,33 @@ export default function Filter({
   const qs = useSearchParams()
   const [, startTransition] = useTransition()
 
+  // helper to merge new query params then soft-navigate
+  const pushParams = useCallback(
+    (patch: Record<string, string | undefined>) => {
+      const url = new URL(window.location.pathname, window.location.origin)
+
+      qs.forEach((value, key) => {
+        if (!(key in patch)) {
+          url.searchParams.set(key, value)
+        }
+      })
+
+      // Apply our patch (set or delete)
+      Object.entries(patch).forEach(([key, value]) => {
+        if (value === undefined) {
+          url.searchParams.delete(key)
+        } else {
+          url.searchParams.set(key, value)
+        }
+      })
+
+      startTransition(() => {
+        router.push(url.toString(), { scroll: false })
+      })
+    },
+    [qs, router, startTransition],
+  )
+
   /* Controls whether the filter panel is visible */
   const [open, setOpen] = useState(false)
 
@@ -58,7 +85,7 @@ export default function Filter({
       minPrice: priceRange[0] === minPrice ? undefined : String(priceRange[0]),
       maxPrice: priceRange[1] === maxPrice ? undefined : String(priceRange[1]),
     })
-  }, [priceRange])
+  }, [priceRange, maxPrice, minPrice, pushParams])
 
   const [sizeRange, setSizeRange] = useState<number[]>([initialMinSize ?? minSize, initialMaxSize ?? maxSize])
   useEffect(() => {
@@ -66,36 +93,12 @@ export default function Filter({
       minSize: sizeRange[0] === minSize ? undefined : String(sizeRange[0]),
       maxSize: sizeRange[1] === maxSize ? undefined : String(sizeRange[1]),
     })
-  }, [sizeRange])
+  }, [sizeRange, maxSize, minSize, pushParams])
 
   const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
   useEffect(() => {
     pushParams({ sort: sortBy })
-  }, [sortBy])
-
-  /* helper to merge new query params then soft-navigate */
-  function pushParams(patch: Record<string, string | undefined>) {
-    const url = new URL(window.location.pathname, window.location.origin)
-
-    qs.forEach((value, key) => {
-      if (!(key in patch)) {
-        url.searchParams.set(key, value)
-      }
-    })
-
-    // Apply our patch (set or delete)
-    Object.entries(patch).forEach(([key, value]) => {
-      if (value === undefined) {
-        url.searchParams.delete(key)
-      } else {
-        url.searchParams.set(key, value)
-      }
-    })
-
-    startTransition(() => {
-      router.push(url.toString(), { scroll: false })
-    })
-  }
+  }, [sortBy, pushParams])
 
   function commitPostcode() {
     const clean = pcText.trim().toUpperCase()
