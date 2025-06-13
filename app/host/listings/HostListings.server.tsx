@@ -30,7 +30,7 @@ export default function HostListingsTable({ listings }: { listings: BookedListin
               {/* header */}
               <div className="flex items-center justify-between">
                 <h2 className="card-title">
-                  {l.street}, {l.city}
+                  {l.postcode}, {l.city}
                 </h2>
                 {badge}
               </div>
