@@ -1,21 +1,73 @@
 "use client"
 
+import { SortOption, sortOptions } from "@/lib/sortOption"
+
+import DualSlider from "../ui/DualSlider"
+import { init } from "next/dist/compiled/webpack/webpack"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useState, useTransition } from "react"
+import { use, useCallback, useEffect, useState, useTransition } from "react"
 
 type Props = {
   postcode: string
   initialRadius: number | null
   initialFrom: string | null
   initialTo: string | null
-  initialPrice: number | null
-  initialSize: number | null
+  minPrice: number
+  maxPrice: number
+  initialMinPrice: number | null
+  initialMaxPrice: number | null
+  minSize: number
+  maxSize: number
+  initialMinSize: number | null
+  initialMaxSize: number | null
+  sort: SortOption | null
 }
 
-export default function Filter({ postcode, initialRadius, initialFrom, initialTo, initialPrice, initialSize }: Props) {
+export default function Filter({
+  postcode,
+  initialRadius,
+  initialFrom,
+  initialTo,
+  minPrice,
+  maxPrice,
+  initialMinPrice,
+  initialMaxPrice,
+  minSize,
+  maxSize,
+  initialMinSize,
+  initialMaxSize,
+  sort,
+}: Props) {
   const router = useRouter()
   const qs = useSearchParams()
   const [, startTransition] = useTransition()
+
+  // helper to merge new query params then soft-navigate
+  const pushParams = useCallback(
+    (patch: Record<string, string | undefined>) => {
+      const url = new URL(window.location.pathname, window.location.origin)
+
+      qs.forEach((value, key) => {
+        if (!(key in patch)) {
+          url.searchParams.set(key, value)
+        }
+      })
+
+      // Apply our patch (set or delete)
+      Object.entries(patch).forEach(([key, value]) => {
+        if (value === undefined) {
+          url.searchParams.delete(key)
+        } else {
+          url.searchParams.set(key, value)
+        }
+      })
+
+      startTransition(() => {
+        router.push(url.toString(), { scroll: false })
+      })
+    },
+    [qs, router, startTransition],
+  )
 
   /* Controls whether the filter panel is visible */
   const [open, setOpen] = useState(false)
@@ -26,36 +78,27 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
   )
   const [fromText, setFromText] = useState(initialFrom ?? "")
   const [toText, setToText] = useState(initialTo ?? "")
-  const [priceText, setPriceText] = useState(
-    initialPrice != null && initialPrice >= 0 ? String(initialPrice.toFixed(2)).replace(/\.?0+$/, "") : "",
-  )
-  const [sizeText, setSizeText] = useState(
-    initialSize != null && initialSize >= 0 ? String(initialSize.toFixed(2)).replace(/\.?0+$/, "") : "",
-  )
 
-  /* helper to merge new query params then soft-navigate */
-  function pushParams(patch: Record<string, string | undefined>) {
-    const url = new URL(window.location.pathname, window.location.origin)
-
-    qs.forEach((value, key) => {
-      if (!(key in patch)) {
-        url.searchParams.set(key, value)
-      }
+  const [priceRange, setPriceRange] = useState<number[]>([initialMinPrice ?? minPrice, initialMaxPrice ?? maxPrice])
+  useEffect(() => {
+    pushParams({
+      minPrice: priceRange[0] === minPrice ? undefined : String(priceRange[0]),
+      maxPrice: priceRange[1] === maxPrice ? undefined : String(priceRange[1]),
     })
+  }, [priceRange, maxPrice, minPrice, pushParams])
 
-    // Apply our patch (set or delete)
-    Object.entries(patch).forEach(([key, value]) => {
-      if (value === undefined) {
-        url.searchParams.delete(key)
-      } else {
-        url.searchParams.set(key, value)
-      }
+  const [sizeRange, setSizeRange] = useState<number[]>([initialMinSize ?? minSize, initialMaxSize ?? maxSize])
+  useEffect(() => {
+    pushParams({
+      minSize: sizeRange[0] === minSize ? undefined : String(sizeRange[0]),
+      maxSize: sizeRange[1] === maxSize ? undefined : String(sizeRange[1]),
     })
+  }, [sizeRange, maxSize, minSize, pushParams])
 
-    startTransition(() => {
-      router.push(url.toString(), { scroll: false })
-    })
-  }
+  const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
+  useEffect(() => {
+    pushParams({ sort: sortBy })
+  }, [sortBy, pushParams])
 
   function commitPostcode() {
     const clean = pcText.trim().toUpperCase()
@@ -83,41 +126,21 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
     })
   }
 
-  function commitPrice() {
-    const p = parseFloat(priceText)
-    if (!isNaN(p) && p >= 0) {
-      const rounded = Math.round(p * 100) / 100
-      pushParams({ price: String(rounded) })
-    } else {
-      setPriceText("")
-      pushParams({ price: undefined })
-    }
-  }
-
-  function commitSize() {
-    const s = parseFloat(sizeText)
-    if (!isNaN(s) && s >= 0) {
-      const rounded = Math.round(s * 100) / 100
-      pushParams({ size: String(rounded) })
-    } else {
-      setSizeText("")
-      pushParams({ size: undefined })
-    }
-  }
-
   function resetFilters() {
     setRadiusText("")
     setFromText("")
     setToText("")
-    setPriceText("")
-    setSizeText("")
+    setPriceRange([minPrice, maxPrice])
+    setSizeRange([minSize, maxSize])
 
     pushParams({
       radius: undefined,
       from: undefined,
       to: undefined,
-      price: undefined,
-      size: undefined,
+      minPrice: undefined,
+      maxPrice: undefined,
+      minSize: undefined,
+      maxSize: undefined,
     })
   }
 
@@ -208,51 +231,47 @@ export default function Filter({ postcode, initialRadius, initialFrom, initialTo
             </div>
           </div>
 
-          {/* ── Row 3 : Price & Size ───────────────────────────────────── */}
-          <div className="grid grid-cols-2 gap-2">
-            {/* Max Price (float, up to 2 decimals) */}
-            <div className="space-y-1">
-              <label className="block text-sm font-medium">Max Price (£)</label>
-              <input
-                type="number"
-                min={0}
-                step={0.01}
-                className="input input-bordered w-full"
-                placeholder="e.g. 99.99"
-                value={priceText}
-                onChange={e => {
-                  const raw = e.target.value
-                  if (/^\d*\.?\d{0,2}$/.test(raw)) {
-                    setPriceText(raw)
-                  }
-                }}
-                onBlur={commitPrice}
-                onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                aria-label="Filter by maximum price"
-              />
-            </div>
+          {/* Price range */}
+          <DualSlider
+            label="Price (£)"
+            min={minPrice}
+            max={maxPrice}
+            step={(maxPrice - minPrice) / 100}
+            range={priceRange}
+            setRange={setPriceRange}
+          />
 
-            {/* Max Size (float up to 2 decimals) */}
-            <div className="space-y-1">
-              <label className="block text-sm font-medium">Max Size (sqft)</label>
-              <input
-                type="number"
-                min={0}
-                step={0.01}
-                className="input input-bordered w-full"
-                placeholder="e.g. 20.00"
-                value={sizeText}
-                onChange={e => {
-                  const raw = e.target.value
-                  if (/^\d*\.?\d{0,2}$/.test(raw)) {
-                    setSizeText(raw)
-                  }
-                }}
-                onBlur={commitSize}
-                onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                aria-label="Filter by maximum size"
-              />
+          {/* Size range */}
+          <DualSlider
+            label="Size (sqft)"
+            min={minSize}
+            max={maxSize}
+            step={1}
+            range={sizeRange}
+            setRange={setSizeRange}
+          />
+
+          {/* sort options */}
+          <div className="dropdown w-full">
+            <div tabIndex={0} role="button" className="btn w-full">
+              Sort By: {sortOptions.find(o => o.key === sortBy)?.label}
             </div>
+            <ul tabIndex={0} className="dropdown-content menu bg-base-100 rounded-box z-1 w-full p-2 shadow-sm">
+              {sortOptions.map(option => (
+                <li key={option.key}>
+                  <a
+                    onClick={e => {
+                      setSortBy(option.key)
+                      if (document.activeElement instanceof HTMLElement) {
+                        document.activeElement.blur()
+                      }
+                    }}
+                  >
+                    {option.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Reset Filters */}
