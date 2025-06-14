@@ -5,7 +5,6 @@ import ListingClient from "./Listing.client"
 
 import { notFound } from "next/navigation"
 
-
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const numId = Number(id)
