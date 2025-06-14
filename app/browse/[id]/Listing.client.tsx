@@ -1,37 +1,52 @@
 "use client"
 
-import BookingForm from "@/app/book/[id]/BookingForm.client"
 import BackButton from "@/app/ui/Back"
 import Modal from "@/app/ui/Modal"
 import Navbar from "@/app/ui/Navbar"
-import PhotoCarousel from "@/app/ui/PhotoCarousel"
-import ReviewGrid from "@/app/ui/reviews/ReviewGrid"
-import ReviewStats from "@/app/ui/reviews/ReviewStats"
 import { ReviewStatsType, ReviewType } from "@/lib/reviews"
-import { SerializableListing, SerializableListingWithReview } from "@/lib/types"
+import type { SerializableListing } from "@/lib/types"
 
 import dynamic from "next/dynamic"
-import Link from "next/link"
+import React, { useMemo } from "react"
 
+// Dynamically import client-only modules
+const BookingForm = dynamic(() => import("@/app/book/[id]/BookingForm.client"), {
+  ssr: false,
+  loading: () => <div className="py-8 text-center">Loading booking form...</div>,
+})
+const PhotoCarousel = dynamic(() => import("@/app/ui/PhotoCarousel"), {
+  ssr: false,
+  loading: () => <div className="h-64 bg-gray-100 animate-pulse" />,
+})
+const ReviewGrid = dynamic(() => import("@/app/ui/reviews/ReviewGrid"), {
+  ssr: false,
+  loading: () => <div className="h-32 bg-gray-100 animate-pulse" />,
+})
+const ReviewStats = dynamic(() => import("@/app/ui/reviews/ReviewStats"), {
+  ssr: false,
+  loading: () => <div className="h-8 w-32 bg-gray-100 animate-pulse" />,
+})
 const Map = dynamic(() => import("@/app/browse/Map.client"), {
   ssr: false,
-  loading: () => <div className="flex-1 flex items-center justify-center">Loading map…</div>,
+  loading: () => <div className="h-64 bg-gray-200 animate-pulse" />,
 })
 
-type ListingProps = {
+export type ListingProps = {
   listing: SerializableListing
   reviews: ReviewType[]
   reviewStats: ReviewStatsType
-  coords?: { latitude: number; longitude: number }
+  coords: { latitude: number; longitude: number }
 }
 
 export default function Listing({ listing, reviews, reviewStats, coords }: ListingProps) {
-  const start = listing.start_date
-  const end = listing.end_date
-  const listingWithReview: SerializableListingWithReview = {
-    ...listing,
-    avg_rating: reviewStats.averageRating ? Number(reviewStats.averageRating) : null,
-  }
+  const { start_date, end_date, street, description, size, price, photos, postcode } = listing
+
+  // Memoize listing with rating
+  const listingWithReview = useMemo(
+    () => ({ ...listing, avg_rating: Number(reviewStats.averageRating) }),
+    [listing, reviewStats],
+  )
+
   return (
     <>
       <Navbar />
@@ -47,7 +62,7 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
             <p className="mb-4 text-lg">{listing.description}</p>
             <ul className="list-none p-0 mt-4 *:text-lg">
               <li>
-                <strong>Available:</strong> {start} – {end}
+                <strong>Available:</strong> {start_date} – {end_date}
               </li>
               <li></li>
               <li>
@@ -57,7 +72,12 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
             <div className="flex *:m-4 ">
               <p className="place-content-center text-3xl">£{listing.price}</p>
               <Modal>
-                <BookingForm listingId={listing.id} pricePerDay={listing.price} startDate={start} endDate={end} />
+                <BookingForm
+                  listingId={listing.id}
+                  pricePerDay={listing.price}
+                  startDate={start_date}
+                  endDate={end_date}
+                />
               </Modal>
             </div>
           </div>

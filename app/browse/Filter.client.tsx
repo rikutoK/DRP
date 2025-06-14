@@ -1,16 +1,10 @@
 "use client"
 
-import { useRouter } from "next/navigation"
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useTransition,
-} from "react"
-
 import DualSlider from "@/app/ui/DualSlider"
 import { SortOption, sortOptions } from "@/lib/sortOption"
+
+import { useRouter } from "next/navigation"
+import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 
 /* ------------------------------------------------------------------
  * Props
@@ -78,7 +72,7 @@ export default function Filter(props: Props) {
 
       startTransition(() => router.push(next.toString(), { scroll: false }))
     },
-    [router, startTransition]
+    [router, startTransition],
   )
 
   /* ----------------------------------------------------------------
@@ -89,22 +83,14 @@ export default function Filter(props: Props) {
   /* text inputs */
   const [pcText, setPcText] = useState(postcode)
   const [radiusText, setRadiusText] = useState(
-    initialRadius != null && initialRadius >= 0
-      ? String(Number(initialRadius.toFixed(2)))
-      : ""
+    initialRadius != null && initialRadius >= 0 ? String(Number(initialRadius.toFixed(2))) : "",
   )
   const [fromText, setFromText] = useState(initialFrom ?? "")
   const [toText, setToText] = useState(initialTo ?? "")
 
   /* slider state */
-  const [priceRange, setPriceRange] = useState<number[]>([
-    initialMinPrice ?? minPrice,
-    initialMaxPrice ?? maxPrice,
-  ])
-  const [sizeRange, setSizeRange] = useState<number[]>([
-    initialMinSize ?? minSize,
-    initialMaxSize ?? maxSize,
-  ])
+  const [priceRange, setPriceRange] = useState<number[]>([initialMinPrice ?? minPrice, initialMaxPrice ?? maxPrice])
+  const [sizeRange, setSizeRange] = useState<number[]>([initialMinSize ?? minSize, initialMaxSize ?? maxSize])
 
   /* sort state */
   const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
@@ -122,7 +108,6 @@ export default function Filter(props: Props) {
 
   // Size
   useEffect(() => {
-
     pushParams({
       minSize: sizeRange[0] === minSize ? undefined : String(sizeRange[0]),
       maxSize: sizeRange[1] === maxSize ? undefined : String(sizeRange[1]),
@@ -183,11 +168,7 @@ export default function Filter(props: Props) {
   return (
     <div className="mb-4 py-4 sticky top-0 z-20 bg-white space-y-2 border-b border-gray-200">
       {/* Toggle */}
-      <button
-        type="button"
-        className="btn btn-outline w-full"
-        onClick={() => setOpen(o => !o)}
-      >
+      <button type="button" className="btn btn-outline w-full" onClick={() => setOpen(o => !o)}>
         Search Options
         <span className="ml-auto">
           {open ? (
