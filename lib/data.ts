@@ -34,7 +34,11 @@ export async function getListings(): Promise<SerializableListing[]> {
 }
 
 export async function getListingsWithAvgReview(filters: ListingsFilter = {}): Promise<SerializableListingWithReview[]> {
-  await Promise.all([createListingsTableIfNotExists(), createReviewsTableIfNotExists()])
+  await Promise.all([
+    createListingsTableIfNotExists(),
+    createReviewsTableIfNotExists(),
+    createBookingsTableIfNotExists(),
+  ])
 
   const { center, radiusKm, priceMin, priceMax, sizeMin, sizeMax, startDate, endDate, sortBy } = filters
 
@@ -45,9 +49,14 @@ export async function getListingsWithAvgReview(filters: ListingsFilter = {}): Pr
       SELECT listing_id, AVG(rating) AS avg_rating
       FROM reviews
       GROUP BY listing_id
-    ) r ON r.listing_id = l.id`
+    ) r ON r.listing_id = l.id
+    LEFT JOIN bookings b
+      ON b.listing_id = l.id
+     AND b.status IN ('pending', 'accepted')`
 
-  const conditions: string[] = []
+  const conditions: string[] = [
+    "b.id IS NULL", // only listings without bookings
+  ]
   const params: any[] = []
 
   // Spatial filter

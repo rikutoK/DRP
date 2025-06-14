@@ -47,8 +47,6 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
     [listing, reviewStats],
   )
 
-  console.log(listing.id)
-
   return (
     <>
       <Navbar />
