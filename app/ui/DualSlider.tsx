@@ -1,6 +1,5 @@
 "use client"
 
-import Box from "@mui/material/Box"
 import Slider from "@mui/material/Slider"
 import * as React from "react"
 
@@ -16,54 +15,58 @@ type DualSliderProps = {
   valueToText?: (value: number) => string
 }
 
-const DualSlider: React.FC<DualSliderProps> = ({
+export default function DualSlider({
   label,
   min,
   max,
   range,
   setRange,
   step,
-  // 2dp //
   valueToText = value => value.toFixed(2),
-}) => {
+}: DualSliderProps) {
+  // Internal state for smooth dragging
+  const [internalRange, setInternalRange] = React.useState<number[]>(range)
   const [inputMin, setInputMin] = React.useState(range[0].toFixed(2))
   const [inputMax, setInputMax] = React.useState(range[1].toFixed(2))
 
   React.useEffect(() => {
-    // 2dp //
+    setInternalRange(range)
     setInputMin(range[0].toFixed(2))
     setInputMax(range[1].toFixed(2))
   }, [range])
 
+  // Handle live thumb movement without committing
   const handleChange = (event: Event, newValue: number | number[], activeThumb: number) => {
     if (!Array.isArray(newValue)) return
-
     let [newMin, newMax] = newValue
-
     if (activeThumb === 0) {
       newMin = Math.min(newMin, newMax - minDistance)
     } else {
       newMax = Math.max(newMax, newMin + minDistance)
     }
-
-    // Update range with raw numbers (unrounded)
-    setRange([newMin, newMax])
+    setInternalRange([newMin, newMax])
   }
 
+  // Commit range on drag end
+  const handleChangeCommitted = (event: React.SyntheticEvent | Event, newValue: number | number[]) => {
+    if (!Array.isArray(newValue)) return
+    setRange(newValue)
+  }
+
+  // Handle manual input changes
   const handleInputChange = (index: 0 | 1, rawValue: string) => {
     const parsed = parseFloat(rawValue)
     if (isNaN(parsed)) return
-
-    let newMin = range[0]
-    let newMax = range[1]
-
+    let [newMin, newMax] = internalRange
     if (index === 0) {
       newMin = Math.max(min, Math.min(parsed, newMax - minDistance))
+      setInternalRange([newMin, newMax])
+      setRange([newMin, newMax])
     } else {
       newMax = Math.min(max, Math.max(parsed, newMin + minDistance))
+      setInternalRange([newMin, newMax])
+      setRange([newMin, newMax])
     }
-
-    setRange([newMin, newMax])
   }
 
   return (
@@ -75,7 +78,7 @@ const DualSlider: React.FC<DualSliderProps> = ({
           inputMode="decimal"
           pattern="[0-9]*\\.?[0-9]*"
           min={min}
-          max={range[1] - minDistance}
+          max={internalRange[1] - minDistance}
           step={step}
           className="input w-full text-sm py-0.5"
           value={inputMin}
@@ -89,10 +92,10 @@ const DualSlider: React.FC<DualSliderProps> = ({
       <div className="flex-1 space-y-1">
         <label className="block text-sm font-medium">{label}</label>
         <Slider
-          value={range}
+          value={internalRange}
           onChange={handleChange}
+          onChangeCommitted={handleChangeCommitted}
           valueLabelDisplay="auto"
-          // format slider's value label to 2dp
           valueLabelFormat={valueToText}
           getAriaValueText={valueToText}
           min={min}
@@ -108,7 +111,7 @@ const DualSlider: React.FC<DualSliderProps> = ({
           type="text"
           inputMode="decimal"
           pattern="[0-9]*\\.?[0-9]*"
-          min={range[0] + minDistance}
+          min={internalRange[0] + minDistance}
           max={max}
           step={step}
           className="input w-full text-sm py-0.5"
@@ -122,5 +125,3 @@ const DualSlider: React.FC<DualSliderProps> = ({
     </div>
   )
 }
-
-export default DualSlider
