@@ -89,7 +89,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
         <div class="pl-2">
           <p class="font-semibold mt-0">${listing.street}, ${listing.postcode}</p>
           <p>Size: ${listing.size} sq ft</p>
-          <p>${listing.avg_rating >= 1 ? `Average rating: ${listing.avg_rating}⭐` : "No ratings"}</p>
+          <p>${listing.avg_rating >= 1 ? `Average rating: ${listing.avg_rating}⭐` : "No ratings"}</p>
           <p>Distance: ${distance} ${unit}</p>
         </div>
       </div>`
