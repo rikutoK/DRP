@@ -3,101 +3,112 @@
 import { Coordinate } from "@/lib/coordinate"
 import type { SerializableListingWithReview } from "@/lib/types"
 
-import { Circle, Icon, LayerGroup, Map as LeafletMap, Marker, TileLayer } from "leaflet"
+import { Circle, Icon, LayerGroup, Map as LeafletMap, Marker, type PopupEvent, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
-import { useEffect, useRef, useTransition } from "react"
+import { useCallback, useEffect, useRef } from "react"
 
-export type MapProps = {
+/* ------------------------------------------------------------------
+ * Types & Constants
+ * ---------------------------------------------------------------- */
+export interface MapProps {
   center: { postcode: string; latitude: number; longitude: number }
   listings: SerializableListingWithReview[]
   selected: { id: number; token: number } | null
   distanceFilter?: number
 }
 
+Icon.Default.mergeOptions({
+  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+})
+
+/* ------------------------------------------------------------------
+ * Component
+ * ---------------------------------------------------------------- */
 export default function Map({ center, listings, selected, distanceFilter }: MapProps) {
+  /* Refs that persist across renders without causing rerenders */
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const mapRef = useRef<LeafletMap | null>(null)
+  const markerLayerRef = useRef<LayerGroup | null>(null)
+  const markerByIdRef = useRef<Record<number, Marker>>({})
+
   const router = useRouter()
 
-  /* NOTE:
-     - useRef gives an object whose .current property persists through re-renders
-     - Good for storing stuff React doesnt manage.
-  */
+  // track which listing pages we've already prefetched
+  const prefetched = useRef<Set<number>>(new Set())
 
-  /* DOM node for Leaflet */
-  const containerRef = useRef<HTMLDivElement>(null)
-  /* Mutable refs that survive re-renders without extra state, so that
-     Leaflet manages the DOM on its own without causing re-renders for every
-     React state change. */
-  const mapRef = useRef<LeafletMap | null>(null)
-  const markersRef = useRef<LayerGroup | null>(null)
-  const markerByIdRef = useRef<Record<number, L.Marker>>({})
-
-  /* Create map once, then destroy on unmount
-     NOTE:
-     - useEffect(fn, deps) runs fn after the first render (caused by a mount)
-     - fn runs after every re-render IF any value in deps array has changed
-       since the previous render.
-     - If fn returns a function (cleanup function), React calls this function
-       before running fn again due to dependency change in re-render or when
-       the component is unmounted.
-  */
-
-  const initCoords = useRef<[number, number]>([center.latitude, center.longitude])
+  /* ----------------------------------------------------------------
+   * Map initialisation — run exactly once on mount
+   * ---------------------------------------------------------------- */
 
   useEffect(() => {
-    // Only run on mount
-    mapRef.current = new LeafletMap(containerRef.current!).setView(initCoords.current, 13)
-
+    if (!containerRef.current) return
+    const initialCoords: [number, number] = [center.latitude, center.longitude]
+    /* Create map, tile layer, and empty marker layer */
+    mapRef.current = new LeafletMap(containerRef.current).setView(initialCoords, 13)
     new TileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
-    }).addTo(mapRef.current!)
-
-    markersRef.current = new LayerGroup().addTo(mapRef.current!)
-
-    Icon.Default.mergeOptions({
-      iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-      iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-      shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-    })
+    }).addTo(mapRef.current)
+    markerLayerRef.current = new LayerGroup().addTo(mapRef.current)
 
     return () => {
-      mapRef.current?.remove() /* Clean up map on unmount */
+      mapRef.current?.remove()
     }
-  }, []) /* Do only once on mount since there are no deps */
+  }, [center.latitude, center.longitude])
 
-  /* Re-centre view only when the center coords change */
-  const prevCenterRef = useRef<{ latitude: number; longitude: number } | null>(null)
-
+  /* ----------------------------------------------------------------
+   * Keep map centred when `center` prop changes
+   * ---------------------------------------------------------------- */
+  const prevCenter = useRef(center)
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
 
-    /* If prevCenterRef is null (first mount), or the coords actually changed then
-     recenter */
-    const prev = prevCenterRef.current
-
-    if (prev === null || prev.latitude !== center.latitude || prev.longitude !== center.longitude) {
+    if (prevCenter.current.latitude !== center.latitude || prevCenter.current.longitude !== center.longitude) {
       map.setView([center.latitude, center.longitude], map.getZoom())
-      prevCenterRef.current = { latitude: center.latitude, longitude: center.longitude }
+      prevCenter.current = center
     }
-  }, [center.latitude, center.longitude])
+  }, [center])
 
-  /* Avoid infinite render loop */
-  const routerRef = useRef(router)
-  useEffect(() => {
-    routerRef.current = router
-  }, [router])
+  /* ----------------------------------------------------------------
+   * Helper: create popup HTML for a listing
+   * ---------------------------------------------------------------- */
+  const popupHtml = useCallback(
+    (listing: SerializableListingWithReview) => {
+      const centreCoord = new Coordinate(center.latitude, center.longitude)
+      const km = centreCoord.distanceTo(new Coordinate(listing.latitude, listing.longitude))
+      const unit = km < 1 ? "m" : "km"
+      const distance = km < 1 ? (km * 1000).toFixed(0) : km.toFixed(2)
+      const thumb = listing.photos[0] || "/uploads/placeholder.jpg"
 
-  /*  Refresh markers whenever listings OR center change */
+      return `
+      <div class="listing-popup bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer transition-transform duration-150 hover:shadow-2xl hover:-translate-y-1 w-[200px]" data-listing-id="${listing.id}">
+        <img src="${thumb}" class="w-full h-32 object-cover" alt="Thumbnail for ${listing.street}, ${listing.city}" />
+        <div class="pl-2">
+          <p class="font-semibold mt-0">${listing.street}, ${listing.postcode}</p>
+          <p>Size: ${listing.size} sq ft</p>
+          <p>${listing.avg_rating ? `Average rating: ${listing.avg_rating}⭐` : "No ratings"}</p>
+          <p>Distance: ${distance} ${unit}</p>
+        </div>
+      </div>`
+    },
+    [center.latitude, center.longitude],
+  )
+
+  /* ----------------------------------------------------------------
+   * Refresh markers whenever listings / centre / distanceFilter change
+   * ---------------------------------------------------------------- */
   useEffect(() => {
     const map = mapRef.current
-    const layer = markersRef.current
+    const layer = markerLayerRef.current
     if (!map || !layer) return
 
     layer.clearLayers()
     markerByIdRef.current = {}
 
-    /* Green marker */
+    /* User location marker */
     new Marker([center.latitude, center.longitude], {
       icon: new Icon({
         iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png",
@@ -107,108 +118,80 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       }),
     })
       .addTo(layer)
-      .bindPopup(
-        `<div class="text-center text-xs bg-white">
-         You are here
-       </div>`,
-      )
+      .bindPopup('<div class="text-center text-xs bg-white">You are here</div>')
 
-    if (distanceFilter)
+    /* Distance circle */
+    if (distanceFilter) {
       new Circle([center.latitude, center.longitude], {
         radius: distanceFilter * 1000,
-        fill: false,
-        weight: 2,
-        opacity: 0.5,
+        color: "#3b82f6",
+        weight: 1,
+        opacity: 0.7,
+        fill: true,
+        fillColor: "#3b82f6",
+        fillOpacity: 0.15,
       }).addTo(layer)
-
-    /* add one marker per listing with  white-card popup */
-    listings.forEach(listing => {
-      const centreCoord = new Coordinate(center.latitude, center.longitude)
-      const km = centreCoord.distanceTo(new Coordinate(listing.latitude, listing.longitude))
-      const unit = km < 1 ? "m" : "km"
-      const distance = km < 1 ? (km * 1000).toFixed(0) : km.toFixed(2)
-      const thumb = listing.photos.length > 0 ? listing.photos[0] : "/uploads/placeholder.jpg"
-
-      const popupHtml = `
-      <div
-        class="listing-popup bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer
-              transition-transform duration-150
-              hover:shadow-2xl hover:-translate-y-1 w-[200px]"
-        data-listing-id="${listing.id}"
-      >
-        <img
-          src="${thumb}"
-          class="w-full h-32 object-cover"
-          alt="Thumbnail for ${listing.street}, ${listing.city}"
-        />
-        <div class="pl-2">
-          <p class="font-semibold mt-0">${listing.street}, ${listing.postcode}</p>
-          <p>Size: ${listing.size} sq ft </p>
-          <p>${listing.avg_rating ? `Average rating: ${listing.avg_rating}⭐` : "No ratings"}</p>
-          <p>Distance: ${distance} ${unit}</p>
-        </div>
-      </div>
-    `
-      const m = new Marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml)
-      markerByIdRef.current[listing.id] = m
-    })
-
-    /* Attach a click listener to the popup’s root element so any click inside routes */
-    function onPopupOpen(e: L.PopupEvent) {
-      const popupEl = e.popup.getElement()
-      if (!popupEl) return
-      const id = popupEl.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")?.dataset.listingId
-      if (id) {
-        const listing = document.getElementById(`listingCard${id}`)
-        listing?.scrollIntoView({ behavior: "smooth", block: "center" })
-        listing?.classList.add("bg-yellow-500/20")
-      }
-      popupEl.addEventListener("click", evt => {
-        /* determine which listing id was clicked by finding the closest parent with data-listing-id */
-        const card = (evt.target as HTMLElement).closest<HTMLDivElement>(".listing-popup[data-listing-id]")
-        if (!card) return
-
-        const id = card.dataset.listingId
-        if (id) {
-          routerRef.current.push(`/browse/${id}`)
-        }
-      })
     }
 
-    /* Attach a click listener to the popup’s root element so any click inside routes */
-    function onPopupClose(e: L.PopupEvent) {
-      const popupEl = e.popup.getElement()
-      if (!popupEl) return
-      const id = popupEl.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")?.dataset.listingId
-      if (id) {
-        const listing = document.getElementById(`listingCard${id}`)
-        listing?.classList.remove("bg-yellow-500/20")
+    /* Listing markers */
+    listings.forEach(listing => {
+      const marker = new Marker([listing.latitude, listing.longitude]).addTo(layer).bindPopup(popupHtml(listing))
+
+      markerByIdRef.current[listing.id] = marker
+    })
+
+    /* Popup open/close side‑effects */
+    const onPopupOpen = (e: PopupEvent) => {
+      const card = e.popup.getElement()?.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")
+      if (!card) return
+
+      const id = card.dataset.listingId!
+      document.getElementById(`listingCard${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
+      document.getElementById(`listingCard${id}`)?.classList.add("bg-yellow-500/20")
+
+      /* Prefetch listing page only once per session */
+      if (!prefetched.current.has(Number(id))) {
+        router.prefetch(`/browse/${id}`)
+        prefetched.current.add(Number(id))
       }
+
+      /* Navigate on click */
+      card.addEventListener(
+        "click",
+        () => {
+          router.push(`/browse/${id}`)
+        },
+        { once: true },
+      )
+    }
+
+    const onPopupClose = (e: PopupEvent) => {
+      const id = e.popup.getElement()?.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")
+        ?.dataset.listingId
+      if (id) document.getElementById(`listingCard${id}`)?.classList.remove("bg-yellow-500/20")
     }
 
     map.on("popupopen", onPopupOpen)
     map.on("popupclose", onPopupClose)
-
     return () => {
       map.off("popupopen", onPopupOpen)
+      map.off("popupclose", onPopupClose)
     }
-  }, [center, listings, distanceFilter])
+  }, [center, listings, distanceFilter, popupHtml, router])
 
-  /* When selectedId changes, pan + open popup */
+  /* ----------------------------------------------------------------
+   * When `selected` prop changes, pan & open popup
+   * ---------------------------------------------------------------- */
   useEffect(() => {
-    if (!selected) {
-      return
-    }
+    if (!selected) return
     const map = mapRef.current
     const marker = markerByIdRef.current[selected.id]
-    if (!map || !marker) {
-      return
+    if (map && marker) {
+      map.setView(marker.getLatLng(), map.getZoom(), { animate: true })
+      marker.openPopup()
     }
-
-    map.setView(marker.getLatLng(), map.getZoom(), { animate: true })
-    marker.openPopup()
   }, [selected])
 
-  /* render container */
-  return <div id="map" ref={containerRef} style={{ width: "100%", height: "100%" }} />
+  /* ---------------------------------------------------------------- */
+  return <div ref={containerRef} style={{ width: "100%", height: "100%" }} />
 }
