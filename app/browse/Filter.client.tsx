@@ -1,12 +1,20 @@
 "use client"
 
+import { useRouter } from "next/navigation"
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react"
+
+import DualSlider from "@/app/ui/DualSlider"
 import { SortOption, sortOptions } from "@/lib/sortOption"
 
-import DualSlider from "../ui/DualSlider"
-import { init } from "next/dist/compiled/webpack/webpack"
-import { useRouter, useSearchParams } from "next/navigation"
-import { use, useCallback, useEffect, useState, useTransition } from "react"
-
+/* ------------------------------------------------------------------
+ * Props
+ * ------------------------------------------------------------------ */
 type Props = {
   postcode: string
   initialRadius: number | null
@@ -23,116 +31,140 @@ type Props = {
   sort: SortOption | null
 }
 
-export default function Filter({
-  postcode,
-  initialRadius,
-  initialFrom,
-  initialTo,
-  minPrice,
-  maxPrice,
-  initialMinPrice,
-  initialMaxPrice,
-  minSize,
-  maxSize,
-  initialMinSize,
-  initialMaxSize,
-  sort,
-}: Props) {
+/* ------------------------------------------------------------------
+ * Component
+ * ------------------------------------------------------------------ */
+export default function Filter(props: Props) {
+  const {
+    postcode,
+    initialRadius,
+    initialFrom,
+    initialTo,
+    minPrice,
+    maxPrice,
+    initialMinPrice,
+    initialMaxPrice,
+    minSize,
+    maxSize,
+    initialMinSize,
+    initialMaxSize,
+    sort,
+  } = props
+
   const router = useRouter()
-  const qs = useSearchParams()
   const [, startTransition] = useTransition()
 
-  // helper to merge new query params then soft-navigate
+  /* ----------------------------------------------------------------
+   * Helper: pushParams (copare shallow equality of URL)
+   * ---------------------------------------------------------------- */
   const pushParams = useCallback(
     (patch: Record<string, string | undefined>) => {
-      const url = new URL(window.location.pathname, window.location.origin)
+      const current = new URL(window.location.href)
+      const next = new URL(current.href)
 
-      qs.forEach((value, key) => {
-        if (!(key in patch)) {
-          url.searchParams.set(key, value)
-        }
+      // Copy untouched params
+      current.searchParams.forEach((val, key) => {
+        if (!(key in patch)) next.searchParams.set(key, val)
       })
 
-      // Apply our patch (set or delete)
+      // Apply our patch
       Object.entries(patch).forEach(([key, value]) => {
-        if (value === undefined) {
-          url.searchParams.delete(key)
-        } else {
-          url.searchParams.set(key, value)
-        }
+        if (value === undefined || value === "") next.searchParams.delete(key)
+        else next.searchParams.set(key, value)
       })
 
-      startTransition(() => {
-        router.push(url.toString(), { scroll: false })
-      })
+      // Bail if nothing actually changed
+      if (next.searchParams.toString() === current.searchParams.toString()) return
+
+      startTransition(() => router.push(next.toString(), { scroll: false }))
     },
-    [qs, router, startTransition],
+    [router, startTransition]
   )
 
-  /* Controls whether the filter panel is visible */
+  /* ----------------------------------------------------------------
+   * UI state
+   * ---------------------------------------------------------------- */
   const [open, setOpen] = useState(false)
 
+  /* text inputs */
   const [pcText, setPcText] = useState(postcode)
   const [radiusText, setRadiusText] = useState(
-    initialRadius != null && initialRadius >= 0 ? String(initialRadius.toFixed(2)).replace(/\.?0+$/, "") : "",
+    initialRadius != null && initialRadius >= 0
+      ? String(Number(initialRadius.toFixed(2)))
+      : ""
   )
   const [fromText, setFromText] = useState(initialFrom ?? "")
   const [toText, setToText] = useState(initialTo ?? "")
 
-  const [priceRange, setPriceRange] = useState<number[]>([initialMinPrice ?? minPrice, initialMaxPrice ?? maxPrice])
+  /* slider state */
+  const [priceRange, setPriceRange] = useState<number[]>([
+    initialMinPrice ?? minPrice,
+    initialMaxPrice ?? maxPrice,
+  ])
+  const [sizeRange, setSizeRange] = useState<number[]>([
+    initialMinSize ?? minSize,
+    initialMaxSize ?? maxSize,
+  ])
+
+  /* sort state */
+  const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
+
+  /* ----------------------------------------------------------------
+   * Sync URL
+   * ---------------------------------------------------------------- */
+  // Price
   useEffect(() => {
     pushParams({
       minPrice: priceRange[0] === minPrice ? undefined : String(priceRange[0]),
       maxPrice: priceRange[1] === maxPrice ? undefined : String(priceRange[1]),
     })
-  }, [priceRange, maxPrice, minPrice, pushParams])
+  }, [priceRange, minPrice, maxPrice, pushParams])
 
-  const [sizeRange, setSizeRange] = useState<number[]>([initialMinSize ?? minSize, initialMaxSize ?? maxSize])
+  // Size
   useEffect(() => {
+
     pushParams({
       minSize: sizeRange[0] === minSize ? undefined : String(sizeRange[0]),
       maxSize: sizeRange[1] === maxSize ? undefined : String(sizeRange[1]),
     })
-  }, [sizeRange, maxSize, minSize, pushParams])
+  }, [sizeRange, minSize, maxSize, pushParams])
 
-  const [sortBy, setSortBy] = useState<SortOption>(sort ?? "price")
+  // Sort
   useEffect(() => {
-    pushParams({ sort: sortBy })
-  }, [sortBy, pushParams])
-
-  function commitPostcode() {
-    const clean = pcText.trim().toUpperCase()
-    if (clean.length) {
-      pushParams({ pc: clean })
+    if (sortBy !== (sort ?? "price")) {
+      pushParams({ sort: sortBy })
     }
+  }, [sortBy, sort, pushParams])
+
+  /* ----------------------------------------------------------------
+   * Commit helpers
+   * ---------------------------------------------------------------- */
+  const commitPostcode = () => {
+    const clean = pcText.trim().toUpperCase()
+    if (clean) pushParams({ pc: clean })
   }
 
-  function commitRadius() {
+  const commitRadius = () => {
     const n = parseFloat(radiusText)
-    // Round to 2 decimals; if < 0 or NaN, clear it
-    if (!isNaN(n) && n >= 0) {
-      const rounded = Math.round(n * 100) / 100
-      pushParams({ radius: String(rounded) })
-    } else {
+    if (!Number.isFinite(n) || n < 0) {
       setRadiusText("")
       pushParams({ radius: undefined })
+      return
     }
+    pushParams({ radius: String(Math.round(n * 100) / 100) })
   }
 
-  function commitRange() {
-    pushParams({
-      from: fromText || undefined,
-      to: toText || undefined,
-    })
+  const commitRange = () => {
+    pushParams({ from: fromText || undefined, to: toText || undefined })
   }
 
-  function resetFilters() {
+  const resetFilters = () => {
     setRadiusText("")
     setFromText("")
     setToText("")
     setPriceRange([minPrice, maxPrice])
     setSizeRange([minSize, maxSize])
-
+    setSortBy("price")
     pushParams({
       radius: undefined,
       from: undefined,
@@ -141,24 +173,30 @@ export default function Filter({
       maxPrice: undefined,
       minSize: undefined,
       maxSize: undefined,
+      sort: undefined,
     })
   }
 
+  /* ----------------------------------------------------------------
+   * Render
+   * ---------------------------------------------------------------- */
   return (
     <div className="mb-4 py-4 sticky top-0 z-20 bg-white space-y-2 border-b border-gray-200">
-      {/* Toggle button */}
-      <button type="button" className="btn btn-outline w-full" onClick={() => setOpen(o => !o)}>
+      {/* Toggle */}
+      <button
+        type="button"
+        className="btn btn-outline w-full"
+        onClick={() => setOpen(o => !o)}
+      >
         Search Options
         <span className="ml-auto">
           {open ? (
-            /* Chevron up */
-            <svg className="h-4 w-4 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
+            <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path d="M5 15l7-7 7 7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           ) : (
-            /* Chevron down */
-            <svg className="h-4 w-4 inline-block" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+              <path d="M19 9l-7 7-7-7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           )}
         </span>
@@ -166,72 +204,62 @@ export default function Filter({
 
       {open && (
         <div className="space-y-4 pt-2">
-          {/* ── Row 1 : Postcode & Distance ───────────────────────────── */}
+          {/* Row 1 */}
           <div className="grid grid-cols-2 gap-2">
             {/* Postcode */}
             <div className="space-y-1">
               <label className="block text-sm font-medium">Postcode</label>
               <input
-                type="text"
                 className="input input-bordered w-full uppercase"
                 placeholder="SW7 2AZ"
                 value={pcText}
                 onChange={e => setPcText(e.target.value)}
                 onBlur={commitPostcode}
                 onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                aria-label="Search by postcode"
               />
             </div>
-
-            {/* Distance */}
+            {/* Radius */}
             <div className="space-y-1">
               <label className="block text-sm font-medium">Distance (km)</label>
               <input
                 type="number"
+                className="input input-bordered w-full"
                 min={0}
                 step={0.01}
-                className="input input-bordered w-full"
-                placeholder="e.g. 2.50"
+                placeholder="e.g. 2.5"
                 value={radiusText}
                 onChange={e => {
                   const raw = e.target.value
-                  if (/^\d*\.?\d{0,2}$/.test(raw)) {
-                    setRadiusText(raw)
-                  }
+                  if (/^\d*\.?\d{0,2}$/.test(raw)) setRadiusText(raw)
                 }}
                 onBlur={commitRadius}
                 onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                aria-label="Filter by distance in kilometres"
               />
             </div>
           </div>
 
-          {/* ── Date Range ────────────────────────────────── */}
+          {/* Date */}
           <div className="space-y-1">
             <label className="block text-sm font-medium">Date Range</label>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="date"
                 className="input input-bordered w-full"
-                placeholder="From"
                 value={fromText}
                 onChange={e => setFromText(e.target.value)}
                 onBlur={commitRange}
-                aria-label="From date"
               />
               <input
                 type="date"
                 className="input input-bordered w-full"
-                placeholder="To"
                 value={toText}
                 onChange={e => setToText(e.target.value)}
                 onBlur={commitRange}
-                aria-label="To date"
               />
             </div>
           </div>
 
-          {/* Price range */}
+          {/* Price slider */}
           <DualSlider
             label="Price (£)"
             min={minPrice}
@@ -241,7 +269,7 @@ export default function Filter({
             setRange={setPriceRange}
           />
 
-          {/* Size range */}
+          {/* Size slider */}
           <DualSlider
             label="Size (sqft)"
             min={minSize}
@@ -251,16 +279,16 @@ export default function Filter({
             setRange={setSizeRange}
           />
 
-          {/* sort options */}
+          {/* Sort dropdown */}
           <div className="dropdown w-full">
             <div tabIndex={0} role="button" className="btn w-full">
               Sort By: {sortOptions.find(o => o.key === sortBy)?.label}
             </div>
-            <ul tabIndex={0} className="dropdown-content menu bg-base-100 rounded-box z-1 w-full p-2 shadow-sm">
+            <ul className="dropdown-content menu bg-base-100 rounded-box w-full p-2 shadow-sm z-10">
               {sortOptions.map(option => (
                 <li key={option.key}>
                   <a
-                    onClick={e => {
+                    onClick={() => {
                       setSortBy(option.key)
                       if (document.activeElement instanceof HTMLElement) {
                         document.activeElement.blur()
@@ -274,8 +302,8 @@ export default function Filter({
             </ul>
           </div>
 
-          {/* Reset Filters */}
-          <button type="button" className="btn btn-outline w-full" onClick={resetFilters}>
+          {/* Reset */}
+          <button className="btn btn-outline w-full" onClick={resetFilters}>
             Reset Filters
           </button>
         </div>
