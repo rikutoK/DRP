@@ -84,7 +84,7 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
           </div>
         </div>
         <div className="flex-1/4 text-2xl">
-          {listing.avg_rating !== null && (
+          {listing.avg_rating >= 1 && (
             <div className="flex flex-row-reverse items-center">
               <div className="rating align">
                 <div className="mask mask-star-2 bg-yellow-500" aria-label="1 star" aria-current></div>

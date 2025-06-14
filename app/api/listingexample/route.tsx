@@ -102,7 +102,7 @@ const createRandomListing = (): Omit<Listing, "id"> => {
     price: getRandomFloat(1, 8, 2),
     start_date: startDate,
     end_date: endDate,
-    photos: getRandomSubset(PHOTOS),
+    photos: getRandomSubset(PHOTOS, undefined, 1),
     prohibited_items: ["Liquid", "Food"],
     seller_bio: "I am a test seller bio",
   }
@@ -113,7 +113,7 @@ export async function POST(req: NextRequest) {
 
   const listings: Omit<Listing, "id">[] = Array.from({ length: 50 }, createRandomListing)
 
-  for (const [index, listing] of listings.entries()) {
+  for (const listing of listings) {
     const listingMade = await addListing(listing)
     await createReviewExamples(listingMade.id)
   }

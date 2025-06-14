@@ -37,7 +37,7 @@ export type SerializableListing = {
 }
 
 export type SerializableListingWithReview = SerializableListing & {
-  avg_rating: number | null
+  avg_rating: number
 }
 
 export type BookedListing = {

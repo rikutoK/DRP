@@ -24,7 +24,7 @@ function shuffleArray<T>(array: T[]): T[] {
  * @returns A new array containing the random subset of elements.
  *          Returns an empty array if the input array is empty and subsetSize is not 0.
  */
-export function getRandomSubset<T>(sourceArray: ReadonlyArray<T>, subsetSize?: number): T[] {
+export function getRandomSubset<T>(sourceArray: ReadonlyArray<T>, subsetSize?: number, min?: number): T[] {
   if (!sourceArray || sourceArray.length === 0) {
     return []
   }
@@ -36,6 +36,10 @@ export function getRandomSubset<T>(sourceArray: ReadonlyArray<T>, subsetSize?: n
     actualSubsetSize = Math.floor(Math.random() * (sourceArray.length + 1))
   } else {
     actualSubsetSize = Math.max(0, Math.min(subsetSize, sourceArray.length))
+  }
+
+  if (min !== undefined) {
+    actualSubsetSize = Math.max(actualSubsetSize, min)
   }
 
   if (actualSubsetSize === 0) {
