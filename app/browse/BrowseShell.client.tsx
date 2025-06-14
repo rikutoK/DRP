@@ -5,8 +5,7 @@
 import { SortOption, sortOptions } from "@/lib/sortOption"
 import type { SerializableListingWithReview } from "@/lib/types"
 
-import Filter from "./Filter.client"
-
+import CircularProgress from "@mui/material/CircularProgress"
 import dynamic from "next/dynamic"
 import { useRouter, useSearchParams } from "next/navigation"
 import React, { createContext, use, useCallback, useEffect, useMemo, useState } from "react"
@@ -20,6 +19,15 @@ export const SelectionContext = createContext<{
 const Map = dynamic(() => import("@/app/browse/Map.client"), {
   ssr: false,
   loading: () => <div className="flex-1 flex items-center justify-center">Loading map…</div>,
+})
+
+const Filter = dynamic(() => import("./Filter.client"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex justify-center py-4">
+      <CircularProgress size={24} />
+    </div>
+  ),
 })
 
 type Props = {

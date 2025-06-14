@@ -9,6 +9,18 @@ import type { BookedListing, Listing, SerializableListing, SerializableListingWi
 
 /* --------------------- Listing Helpers ----------------------------- */
 
+export interface ListingsFilter {
+  center?: { lat: number; lng: number }
+  radiusKm?: number
+  priceMin?: number
+  priceMax?: number
+  sizeMin?: number
+  sizeMax?: number
+  startDate?: string
+  endDate?: string
+  sortBy?: "price" | "size"
+}
+
 export async function getListings(): Promise<SerializableListing[]> {
   await createListingsTableIfNotExists()
   const [rows] = await connection.query("SELECT * FROM listings ORDER BY id DESC")
@@ -21,26 +33,83 @@ export async function getListings(): Promise<SerializableListing[]> {
   }))
 }
 
-export async function getListingsWithAvgReview(): Promise<SerializableListingWithReview[]> {
+export async function getListingsWithAvgReview(filters: ListingsFilter = {}): Promise<SerializableListingWithReview[]> {
   await Promise.all([createListingsTableIfNotExists(), createReviewsTableIfNotExists()])
-  const [rows] = await connection.query(`
-    SELECT l.*, avg_rating
+
+  const { center, radiusKm, priceMin, priceMax, sizeMin, sizeMax, startDate, endDate, sortBy } = filters
+
+  let sql = `
+    SELECT l.*, COALESCE(r.avg_rating, 0) AS avg_rating
     FROM listings l
     LEFT JOIN (
       SELECT listing_id, AVG(rating) AS avg_rating
       FROM reviews
       GROUP BY listing_id
-    ) AS r
-    ON r.listing_id = l.id
-    ORDER BY l.id DESC
-  `)
-  return (rows as any[]).map(row => ({
+    ) r ON r.listing_id = l.id`
+
+  const conditions: string[] = []
+  const params: any[] = []
+
+  // Spatial filter
+  if (center && radiusKm != null) {
+    conditions.push(`ST_Distance_Sphere(POINT(l.longitude, l.latitude), POINT(?, ?)) <= ?`)
+    params.push(center.lng, center.lat, radiusKm * 1000)
+  }
+
+  // Price range
+  const hasPriceMin = Number.isFinite(priceMin)
+  const hasPriceMax = Number.isFinite(priceMax)
+  if (hasPriceMin && hasPriceMax) {
+    conditions.push("l.price BETWEEN ? AND ?")
+    params.push(priceMin, priceMax)
+  } else if (hasPriceMin) {
+    conditions.push("l.price >= ?")
+    params.push(priceMin)
+  } else if (hasPriceMax) {
+    conditions.push("l.price <= ?")
+    params.push(priceMax)
+  }
+
+  // Size range
+  const hasSizeMin = Number.isFinite(sizeMin)
+  const hasSizeMax = Number.isFinite(sizeMax)
+  if (hasSizeMin && hasSizeMax) {
+    conditions.push("l.size BETWEEN ? AND ?")
+    params.push(sizeMin, sizeMax)
+  } else if (hasSizeMin) {
+    conditions.push("l.size >= ?")
+    params.push(sizeMin)
+  } else if (hasSizeMax) {
+    conditions.push("l.size <= ?")
+    params.push(sizeMax)
+  }
+
+  // Availability dates: ensure full filter range within listing dates
+
+  if (startDate != null && endDate != null) {
+    conditions.push("l.start_date <= ?")
+    params.push(startDate)
+    conditions.push("l.end_date >= ?")
+    params.push(endDate)
+  }
+
+  if (conditions.length) sql += ` WHERE ${conditions.join(" AND ")}`
+
+  sql += sortBy === "price" || sortBy === "size" ? ` ORDER BY l.${sortBy} ASC` : " ORDER BY l.id DESC"
+
+  const [rows] = await connection.query<any[]>(sql, params)
+
+  return rows.map(row => ({
     ...row,
+    price: Number(row.price),
+    size: Number(row.size),
+    latitude: Number(row.latitude),
+    longitude: Number(row.longitude),
     start_date: formatDate(row.start_date),
-    end_date: formatDate(row.end_date),
-    photos: JSON.parse(row.photos) as string[],
-    prohibited_items: JSON.parse(row.prohibited_items) as string[],
-    avg_rating: row.avg_rating ? Number(row.avg_rating).toFixed(1) : null,
+    end_date: row.end_date ? formatDate(row.end_date) : null,
+    photos: row.photos ? (JSON.parse(row.photos) as string[]) : [],
+    prohibited_items: row.prohibited_items ? (JSON.parse(row.prohibited_items) as string[]) : [],
+    avg_rating: Number(row.avg_rating).toFixed(1),
   }))
 }
 
