@@ -211,6 +211,8 @@ export async function addBooking(
      VALUES (?,?, 'pending', ?, ?, ?, ?, ?)`,
     [listingId, renterName, bookingStart, bookingEnd, JSON.stringify(items), stored, notes],
   )
+
+  console.log("Added booking with id: ", listingId)
 }
 
 export async function deleteBooking(id: number) {

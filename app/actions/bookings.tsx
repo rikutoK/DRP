@@ -12,7 +12,9 @@ export async function requestBooking(
   stored: string,
   notes: string,
 ) {
+  console.time('addBooking');
   await addBooking(listingId, "Alex", bookingStart, bookingEnd, items, stored, notes)
+  console.timeEnd('addBooking');
   revalidatePath("/browse")
 }
 
