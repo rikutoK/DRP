@@ -1,3 +1,5 @@
+"use client"
+
 import Box from "@mui/material/Box"
 import Slider from "@mui/material/Slider"
 import * as React from "react"
@@ -21,13 +23,16 @@ const DualSlider: React.FC<DualSliderProps> = ({
   range,
   setRange,
   step,
-  valueToText = value => value.toString(),
+  // 2dp //
+  valueToText = value => value.toFixed(2),
 }) => {
-  const [inputMin, setInputMin] = React.useState(range[0].toString())
-  const [inputMax, setInputMax] = React.useState(range[1].toString())
+  const [inputMin, setInputMin] = React.useState(range[0].toFixed(2))
+  const [inputMax, setInputMax] = React.useState(range[1].toFixed(2))
+
   React.useEffect(() => {
-    setInputMin(range[0].toString())
-    setInputMax(range[1].toString())
+    // 2dp //
+    setInputMin(range[0].toFixed(2))
+    setInputMax(range[1].toFixed(2))
   }, [range])
 
   const handleChange = (event: Event, newValue: number | number[], activeThumb: number) => {
@@ -41,11 +46,12 @@ const DualSlider: React.FC<DualSliderProps> = ({
       newMax = Math.max(newMax, newMin + minDistance)
     }
 
+    // Update range with raw numbers (unrounded)
     setRange([newMin, newMax])
   }
 
   const handleInputChange = (index: 0 | 1, rawValue: string) => {
-    const parsed = parseInt(rawValue, 10)
+    const parsed = parseFloat(rawValue)
     if (isNaN(parsed)) return
 
     let newMin = range[0]
@@ -66,9 +72,9 @@ const DualSlider: React.FC<DualSliderProps> = ({
         <label className="block text-sm font-medium">Min</label>
         <input
           type="text"
-          inputMode="numeric"
-          pattern="\d*"
-          min={inputMin}
+          inputMode="decimal"
+          pattern="[0-9]*\\.?[0-9]*"
+          min={min}
           max={range[1] - minDistance}
           step={step}
           className="input w-full text-sm py-0.5"
@@ -86,6 +92,8 @@ const DualSlider: React.FC<DualSliderProps> = ({
           value={range}
           onChange={handleChange}
           valueLabelDisplay="auto"
+          // format slider's value label to 2dp
+          valueLabelFormat={valueToText}
           getAriaValueText={valueToText}
           min={min}
           max={max}
@@ -98,8 +106,8 @@ const DualSlider: React.FC<DualSliderProps> = ({
         <label className="block text-sm font-medium">Max</label>
         <input
           type="text"
-          inputMode="numeric"
-          pattern="\d*"
+          inputMode="decimal"
+          pattern="[0-9]*\\.?[0-9]*"
           min={range[0] + minDistance}
           max={max}
           step={step}

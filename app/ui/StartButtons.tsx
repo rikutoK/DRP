@@ -1,101 +1,90 @@
 "use client"
 
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import React, { useRef } from "react"
+import { useRouter } from "next/navigation"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 
-const StartButtons: React.FC = () => {
+type SearchParams = { pc: string; from: string; to: string }
+
+export default function StartButtons() {
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [pcText, setPcText] = React.useState("")
-  const [fromText, setFromText] = React.useState("")
-  const [toText, setToText] = React.useState("")
-  const [pcError, setPcError] = React.useState(false)
-  const [fromError, setFromError] = React.useState(false)
-  const [toError, setToError] = React.useState(false)
+  const [pc, setPc] = useState("")
+  const [from, setFrom] = useState("")
+  const [to, setTo] = useState("")
+  const [errors, setErrors] = useState<Partial<SearchParams>>({})
   const router = useRouter()
+
+  useEffect(() => {
+    router.prefetch("/browse")
+  }, [router])
+
+  const openModal = useCallback(() => dialogRef.current?.showModal(), [])
+  const closeModal = useCallback(() => dialogRef.current?.close(), [])
+
+  const onSearch = useCallback(() => {
+    const newErrors: Partial<SearchParams> = {}
+    if (!pc) newErrors.pc = "Required"
+    if (!from) newErrors.from = "Required"
+    if (!to) newErrors.to = "Required"
+    setErrors(newErrors)
+    if (Object.keys(newErrors).length) return
+
+    const params = new URLSearchParams({ pc, from, to })
+    router.push(`/browse?${params.toString()}`)
+    closeModal()
+  }, [pc, from, to, router, closeModal])
+
   return (
     <div className="inline-flex gap-4">
-      <button className="btn btn-md btn-primary" onClick={() => dialogRef.current?.showModal()}>
+      <button className="btn btn-primary" onClick={openModal}>
         I need storage
       </button>
-      <dialog ref={dialogRef} className="modal !m-0">
-        <div className="modal-box relative w-full max-w-2xl flex gap-4 items-start">
-          <button
-            className="btn btn-sm btn-circle absolute right-2 top-2"
-            onClick={() => {
-              dialogRef.current?.close()
-            }}
-          >
-            &#x2715;
+
+      <dialog ref={dialogRef} className="modal">
+        <div className="modal-box max-w-lg">
+          <button className="btn btn-sm btn-circle absolute right-2 top-2" onClick={closeModal}>
+            &times;
           </button>
-          <div className="flex items-stretch gap-6 w-full">
-            <div className="flex-1 space-y-1">
+          <div className="space-y-4">
+            <div>
               <label className="block text-sm font-medium">Postcode</label>
               <input
                 type="text"
-                className={`input input-bordered w-full uppercase ${pcError ? "input-error" : ""}`}
+                className={`input w-full ${errors.pc ? "input-error" : ""}`}
                 placeholder="SW7 2AZ"
-                value={pcText}
-                onChange={e => setPcText(e.target.value)}
-                aria-label="Search by postcode"
+                value={pc}
+                onChange={e => setPc(e.target.value.toUpperCase())}
               />
             </div>
-            <div className="flex-1 space-y-1">
+
+            <div>
               <label className="block text-sm font-medium">Date Range</label>
               <div className="flex gap-2">
                 <input
                   type="date"
-                  className={`input input-bordered w-full ${fromError ? "input-error" : ""}`}
-                  placeholder="From"
-                  value={fromText}
-                  onChange={e => setFromText(e.target.value)}
-                  aria-label="From date"
+                  className={`input w-full ${errors.from ? "input-error" : ""}`}
+                  value={from}
+                  onChange={e => setFrom(e.target.value)}
                 />
                 <input
                   type="date"
-                  className={`input input-bordered w-full ${toError ? "input-error" : ""}`}
-                  placeholder="To"
-                  value={toText}
-                  onChange={e => setToText(e.target.value)}
-                  aria-label="To date"
+                  className={`input w-full ${errors.to ? "input-error" : ""}`}
+                  value={to}
+                  onChange={e => setTo(e.target.value)}
                 />
               </div>
             </div>
-            <div className="flex flex-1 items-stretch">
-              <button
-                className="btn btn-md btn-primary h-full w-full"
-                onClick={() => {
-                  const isPcEmpty = !pcText
-                  const isFromEmpty = !fromText
-                  const isToEmpty = !toText
 
-                  setPcError(isPcEmpty)
-                  setFromError(isFromEmpty)
-                  setToError(isToEmpty)
-
-                  if (isPcEmpty || isFromEmpty || isToEmpty) {
-                    return
-                  }
-
-                  const params = new URLSearchParams({
-                    pc: pcText,
-                    from: fromText,
-                    to: toText,
-                  })
-                  router.push(`/browse?${params.toString()}`)
-                }}
-              >
-                Search
-              </button>
-            </div>
+            <button className="btn btn-primary w-full" onClick={onSearch}>
+              Search
+            </button>
           </div>
         </div>
       </dialog>
+
       <Link href="/host/listings" prefetch>
-        <button className="btn btn-md btn-secondary">I’ve got space</button>
+        <button className="btn btn-secondary">I’ve got space</button>
       </Link>
     </div>
   )
 }
-
-export default StartButtons

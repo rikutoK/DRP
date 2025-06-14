@@ -17,9 +17,23 @@ export type Listing = {
   seller_bio: string
 }
 
-export type SerializableListing = Omit<Listing, "start_date" | "end_date"> & {
+export type SerializableListing = {
+  id: number
+  host_id: number
+  street: string
+  city: string
+  postcode: string
+  country: string
+  latitude: number
+  longitude: number
+  description: string
+  size: number
+  price: number
   start_date: string
   end_date: string
+  photos: string[]
+  prohibited_items: string[]
+  seller_bio: string
 }
 
 export type SerializableListingWithReview = SerializableListing & {

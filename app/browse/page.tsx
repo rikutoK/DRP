@@ -1,13 +1,8 @@
 import ListingsTable from "@/app/browse/ListingsTable.server"
-import { getListingsWithAvgReview } from "@/lib/data"
-import { parseFormattedDate } from "@/lib/formatters"
+import { ListingsFilter, getListingsWithAvgReview } from "@/lib/data"
 import { getCoordinates } from "@/lib/geolocation"
-import { kmBetween } from "@/lib/haversine"
-import { SortOption, sortOptions } from "@/lib/sortOption"
 
 import BrowseShell from "./BrowseShell.client"
-
-const DEFAULT_COORDS = { latitude: 51.509865, longitude: -0.118092 }
 
 export default async function BrowsePage({
   searchParams,
@@ -16,154 +11,67 @@ export default async function BrowsePage({
 }) {
   const query = await searchParams
 
-  const postcode = typeof query.pc === "string" && query.pc.length ? query.pc : "SW7 2AZ"
+  const postcode = typeof query.pc === "string" && query.pc ? query.pc : "SW7 2AZ"
+  const radius = typeof query.radius === "string" && !isNaN(Number(query.radius)) ? Number(query.radius) : undefined
+  const fromStr = typeof query.from === "string" ? query.from : undefined
+  const toStr = typeof query.to === "string" ? query.to : undefined
 
-  let radius: number | null = null
-  if (typeof query.radius === "string") {
-    const parsed = Number(query.radius)
-    if (!Number.isNaN(parsed) && parsed > 0) {
-      radius = parsed
-    }
+  const toFinite = (v?: string | string[]) => {
+    if (typeof v !== "string") return undefined
+    const n = Number(v)
+    return Number.isFinite(n) ? n : undefined
   }
 
-  function iso(d: unknown): d is string {
-    return typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)
-  }
+  const minPrice = toFinite(query.minPrice)
+  const maxPrice = toFinite(query.maxPrice)
+  const minSize = toFinite(query.minSize)
+  const maxSize = toFinite(query.maxSize)
 
-  const fromStr = iso(query.from) ? query.from : null
-  const toStr = iso(query.to) ? query.to : null
+  const sortBy = ["price", "size"].includes(query.sort as string) ? (query.sort as "price" | "size") : undefined
 
-  const fromDate: Date | null = fromStr ? new Date(fromStr) : null
-  const toDate: Date | null = toStr ? new Date(toStr) : null
+  const coords = await getCoordinates(postcode)
 
-  let initialMinPrice: number | null = null
-  if (typeof query.minPrice === "string") {
-    const parsed = parseFloat(query.minPrice)
-    if (!Number.isNaN(parsed) && parsed >= 0) {
-      initialMinPrice = parsed
-    }
-  }
+  const filters: ListingsFilter = {}
+  if (coords) filters.center = { lat: coords.latitude, lng: coords.longitude }
+  if (radius != null) filters.radiusKm = radius
+  if (minPrice != null) filters.priceMin = minPrice
+  if (maxPrice != null) filters.priceMax = maxPrice
+  if (minSize != null) filters.sizeMin = minSize
+  if (maxSize != null) filters.sizeMax = maxSize
+  if (fromStr) filters.startDate = fromStr
+  if (toStr) filters.endDate = toStr
+  if (sortBy) filters.sortBy = sortBy
 
-  let initialMaxPrice: number | null = null
-  if (typeof query.maxPrice === "string") {
-    const parsed = parseFloat(query.maxPrice)
-    if (!Number.isNaN(parsed) && parsed >= 0) {
-      initialMaxPrice = parsed
-    }
-  }
+  const listings = await getListingsWithAvgReview(filters)
 
-  let initialMinSize: number | null = null
-  if (typeof query.minSize === "string") {
-    const parsedSize = parseFloat(query.minSize)
-    if (!Number.isNaN(parsedSize) && parsedSize >= 0) {
-      initialMinSize = parsedSize
-    }
-  }
-
-  let initialMaxSize: number | null = null
-  if (typeof query.maxSize === "string") {
-    const parsedSize = parseFloat(query.maxSize)
-    if (!Number.isNaN(parsedSize) && parsedSize >= 0) {
-      initialMaxSize = parsedSize
-    }
-  }
-
-  let sort: SortOption | null = query.sort as SortOption | null
-
-  const [rawListings, coords] = await Promise.all([getListingsWithAvgReview(), getCoordinates(postcode)])
-
-  const minPrice = rawListings.length > 0 ? Math.min(...rawListings.map(l => l.price)) : 0
-  const maxPrice = rawListings.length > 0 ? Math.max(...rawListings.map(l => l.price)) : 100
-  const minSize = rawListings.length > 0 ? Math.min(...rawListings.map(l => l.size)) : 0
-  const maxSize = rawListings.length > 0 ? Math.max(...rawListings.map(l => l.size)) : 100
-
-  /* Normalize coords */
-  const safeCoords = coords ? { latitude: coords.latitude, longitude: coords.longitude } : DEFAULT_COORDS
-
-  /* Filters */
-  const listings = rawListings.filter(l => {
-    /* ---- radius ------------------------------------------------- */
-    if (radius !== null && kmBetween(safeCoords.latitude, safeCoords.longitude, l.latitude, l.longitude) > radius)
-      return false
-
-    /* ---- date-range -------------------------------------------- */
-    if (fromDate || toDate) {
-      const start = parseFormattedDate(l.start_date)
-      const end = l.end_date ? parseFormattedDate(l.end_date) : start
-      if (!start || !end) return false // malformed
-      if (fromDate && fromDate < start) return false // "starts after filter"
-      if (toDate && end < toDate) return false // "ends before filter"
-    }
-
-    /* ---- price -------------------------------------------------- */
-    if (initialMinPrice !== null) {
-      const priceValue = typeof l.price === "string" ? parseFloat(l.price) : l.price
-
-      if (Number.isNaN(priceValue) || initialMinPrice > priceValue) {
-        return false
-      }
-    }
-
-    if (initialMaxPrice !== null) {
-      const priceValue = typeof l.price === "string" ? parseFloat(l.price) : l.price
-
-      if (Number.isNaN(priceValue) || priceValue > initialMaxPrice) {
-        return false
-      }
-    }
-
-    /* ---- size --------------------------------------------------- */
-    if (initialMinSize !== null) {
-      const sizeValue = typeof l.size === "string" ? parseFloat(l.size) : l.size
-
-      if (Number.isNaN(sizeValue) || initialMinSize > sizeValue) {
-        return false
-      }
-    }
-
-    if (initialMaxSize !== null) {
-      const sizeValue = typeof l.size === "string" ? parseFloat(l.size) : l.size
-
-      if (Number.isNaN(sizeValue) || sizeValue > initialMaxSize) {
-        return false
-      }
-    }
-
-    return true
-  })
-
-  /* Sort the listings (default to price) */
-  const sortBy = (query.sort as SortOption) || "price"
-  listings.sort((a, b) => {
-    if (sortBy === "price") {
-      const priceA = typeof a.price === "string" ? parseFloat(a.price) : a.price
-      const priceB = typeof b.price === "string" ? parseFloat(b.price) : b.price
-      return priceA - priceB
-    } else if (sortBy === "size") {
-      const sizeA = typeof a.size === "string" ? parseFloat(a.size) : a.size
-      const sizeB = typeof b.size === "string" ? parseFloat(b.size) : b.size
-      return sizeA - sizeB
-    }
-    return 0 // Fallback, should not happen
-  })
-
+  // Determine full-range bounds for UI sliders
+  const allData = await getListingsWithAvgReview()
+  const allPrices = allData.map(l => l.price)
+  const allSizes = allData.map(l => l.size)
+  const uiMinPrice = allPrices.length > 0 ? Math.min(...allPrices) : 0
+  const uiMaxPrice = allPrices.length > 0 ? Math.max(...allPrices) : 0
+  const uiMinSize = allSizes.length > 0 ? Math.min(...allSizes) : 0
+  const uiMaxSize = allSizes.length > 0 ? Math.max(...allSizes) : 0
+  const safeCoords = coords
+    ? { latitude: coords.latitude, longitude: coords.longitude }
+    : { latitude: 51.509865, longitude: -0.118092 }
   return (
     <BrowseShell
       listings={listings}
       initialCoords={safeCoords}
       postcode={postcode}
-      radius={radius}
-      from={fromStr}
-      to={toStr}
-      minPrice={minPrice}
-      maxPrice={maxPrice}
-      initialMinPrice={initialMinPrice}
-      initialMaxPrice={initialMaxPrice}
-      minSize={minSize}
-      maxSize={maxSize}
-      initialMinSize={initialMinSize}
-      initialMaxSize={initialMaxSize}
-      sort={sort}
+      radius={radius ?? null}
+      from={fromStr ?? null}
+      to={toStr ?? null}
+      minPrice={uiMinPrice}
+      maxPrice={uiMaxPrice}
+      initialMinPrice={minPrice ?? uiMinPrice}
+      initialMaxPrice={maxPrice ?? uiMaxPrice}
+      minSize={uiMinSize}
+      maxSize={uiMaxSize}
+      initialMinSize={minSize ?? uiMinSize}
+      initialMaxSize={maxSize ?? uiMaxSize}
+      sort={sortBy ?? null}
     >
       <ListingsTable listings={listings} />
     </BrowseShell>
