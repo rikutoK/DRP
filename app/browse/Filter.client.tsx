@@ -268,7 +268,9 @@ export default function Filter(props: Props) {
             <ul className="dropdown-content menu bg-base-100 rounded-box w-full p-2 shadow-sm z-10">
               {sortOptions.map(option => (
                 <li key={option.key}>
-                  <a
+                  <button
+                    type="button"
+                    className="w-full text-left"
                     onClick={() => {
                       setSortBy(option.key)
                       if (document.activeElement instanceof HTMLElement) {
@@ -277,7 +279,7 @@ export default function Filter(props: Props) {
                     }}
                   >
                     {option.label}
-                  </a>
+                  </button>
                 </li>
               ))}
             </ul>
