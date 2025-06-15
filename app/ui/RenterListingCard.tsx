@@ -1,4 +1,3 @@
-/* Server component for listing card */
 import ListingCardClient from "@/app/browse/ListingsSelectButton.client"
 import type { SerializableListingWithReview } from "@/lib/types"
 
@@ -79,7 +78,7 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
             </div>
             {/* Host info next to icons */}
             <UserIcon className="w-6 h-6" />
-            <span className="text-base-content/80 text-lg">{listing.host_name}</span>
+            <span className="text-base-content/80 text-lg">{capitalizeFirst(listing.host_name)}</span>
           </div>
         </div>
         <div className="flex-1/4 text-2xl relative">
@@ -99,4 +98,11 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
       </div>
     </ListingCardClient>
   )
+}
+
+function capitalizeFirst(str: String) {
+  if (str.length === 0) {
+    return "";
+  }
+  return str.charAt(0).toUpperCase() + str.slice(1);
 }
