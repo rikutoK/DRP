@@ -4,7 +4,7 @@ import { addBooking, deleteBooking, updateBooking } from "@/lib/data"
 
 import { revalidatePath } from "next/cache"
 
-export async function requestBooking(
+export async function submitBooking(
   listingId: number,
   bookingStart: string,
   bookingEnd: string,
