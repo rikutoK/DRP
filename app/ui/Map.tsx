@@ -146,8 +146,13 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       if (!card) return
 
       const id = card.dataset.listingId!
-      document.getElementById(`listingCard${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" })
-      document.getElementById(`listingCard${id}`)?.classList.add("bg-yellow-500/20")
+      const listing = document.getElementById(`listingCard${id}`)
+      if (listing) {
+        const { scrollX, scrollY } = window;
+        listing.scrollIntoView({ behavior: "smooth", block: "center" })
+        window.scroll(scrollX, scrollY);
+        listing.classList.add("bg-yellow-500/20")
+      }
 
       /* Prefetch listing page only once per session */
       if (!prefetched.current.has(Number(id))) {

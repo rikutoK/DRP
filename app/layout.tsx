@@ -3,6 +3,7 @@ import Footer from "./ui/Footer"
 
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
+import Navbar from "./ui/Navbar"
 
 export const metadata: Metadata = {
   title: "uStore",
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {/* flex column that fills the screen */}
       <body className={`${inter.className} min-h-screen flex flex-col`}>
         {/* main content column to grow and scroll */}
+        <Navbar />
         <div className="flex-grow flex flex-col">{children}</div>
 
         {/* footer always after the grow-able area */}

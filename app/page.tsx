@@ -1,13 +1,15 @@
 import StartButtons from "./ui/StartButtons"
 import Review from "./ui/reviews/Review"
 
+import Image from "next/image"
+
 export default function HomePage() {
   return (
     <main>
       {/* Hero section */}
       <section className="flex mx-24 mt-24">
         {/* Left: Text */}
-        <div className="flex-1 max-w-3xl *:mb-8">
+        <div className="flex-1/2 max-w-3xl *:mb-8">
           <h1 className="text-5xl">Student storage made simple.</h1>
           <p className="text-lg">
             Tired of dragging your stuff back home every term? Whether it’s textbooks, bikes, or suitcases,
@@ -19,7 +21,9 @@ export default function HomePage() {
         </div>
 
         {/* Right: Image Placeholder */}
-        <div className="flex flex-auto items-center justify-center text-base">Image placeholder</div>
+        <div className="mb-4 flex flex-1/2 items-center justify-center text-base">
+          <Image className="rounded-2xl" src="/home.jpg" alt="A uStore user" width={600} height={360}/>
+        </div>
       </section>
       <div className="divider" />
 
