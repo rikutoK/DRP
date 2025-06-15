@@ -1,9 +1,10 @@
 "use client"
 
+import DateInput from "./DateInput"
+
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import DateInput from "./DateInput"
 
 type SearchParams = { pc: string; from: string; to: string }
 
@@ -35,7 +36,7 @@ export default function StartButtons() {
     closeModal()
   }, [pc, from, to, router, closeModal])
 
-  const commitRange: (dates: (string | undefined)[]) => void = (dates) => {
+  const commitRange: (dates: (string | undefined)[]) => void = dates => {
     const [from, to] = dates
     setFrom(from || "")
     setTo(to || "")
@@ -64,7 +65,7 @@ export default function StartButtons() {
               />
             </div>
 
-            <DateInput callbackFunc={commitRange} minDate={new Date()}/>
+            <DateInput callbackFunc={commitRange} minDate={new Date()} />
 
             <button className="btn btn-primary w-full" onClick={onSearch}>
               Search

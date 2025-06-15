@@ -1,9 +1,9 @@
 import "./globals.css"
 import Footer from "./ui/Footer"
+import Navbar from "./ui/Navbar"
 
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
-import Navbar from "./ui/Navbar"
 
 export const metadata: Metadata = {
   title: "uStore",

@@ -22,7 +22,7 @@ export default function HomePage() {
 
         {/* Right: Image Placeholder */}
         <div className="mb-4 flex flex-1/2 items-center justify-center text-base">
-          <Image className="rounded-2xl" src="/home.jpg" alt="A uStore user" width={600} height={360}/>
+          <Image className="rounded-2xl" src="/home.jpg" alt="A uStore user" width={600} height={360} />
         </div>
       </section>
       <div className="divider" />

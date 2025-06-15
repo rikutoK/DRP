@@ -2,8 +2,8 @@
 
 import { submitBooking } from "@/app/actions/bookings"
 import DateInput from "@/app/ui/DateInput"
-import dayjs from "dayjs"
 
+import dayjs from "dayjs"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
 
@@ -28,9 +28,7 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
 
   // derived total price
   const totalDays =
-    bookingStart && bookingEnd
-      ? Math.max(1, dayjs(bookingEnd).diff(dayjs(bookingStart), "day") + 1 || 0)
-      : 0
+    bookingStart && bookingEnd ? Math.max(1, dayjs(bookingEnd).diff(dayjs(bookingStart), "day") + 1 || 0) : 0
   const totalPrice = totalDays * pricePerDay
 
   /* ------------------------------------------------------------------ */
@@ -65,7 +63,7 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
     })
   }
 
-  const commitRange: (dates: (string | undefined)[]) => void = (dates) => {
+  const commitRange: (dates: (string | undefined)[]) => void = dates => {
     const [from, to] = dates
     setBookingStart(from || "")
     setBookingEnd(to || "")
@@ -76,7 +74,7 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
     <form onSubmit={handleSubmit} className="p-6 bg-base-100 rounded-lg shadow space-y-5">
       {error && <p className="text-error">{error}</p>}
 
-      <DateInput callbackFunc={commitRange} minDate={new Date(startDate)} maxDate={new Date(endDate)}/>
+      <DateInput callbackFunc={commitRange} minDate={new Date(startDate)} maxDate={new Date(endDate)} />
 
       <div className="form-control">
         <label className="label">
@@ -129,8 +127,6 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
           className="textarea textarea-bordered w-full"
         />
       </div>
-
-      <div>{startDate} and {endDate}</div>
       <div className="font-semibold text-lg">Total: {totalDays > 0 ? `£${totalPrice.toFixed(2)}` : "—"}</div>
 
       <button type="submit" disabled={isPending} className="btn btn-success w-full">

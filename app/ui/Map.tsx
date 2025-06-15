@@ -148,9 +148,9 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       const id = card.dataset.listingId!
       const listing = document.getElementById(`listingCard${id}`)
       if (listing) {
-        const { scrollX, scrollY } = window;
+        const { scrollX, scrollY } = window
         listing.scrollIntoView({ behavior: "smooth", block: "center" })
-        window.scroll(scrollX, scrollY);
+        window.scroll(scrollX, scrollY)
         listing.classList.add("bg-yellow-500/20")
       }
 

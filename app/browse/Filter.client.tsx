@@ -3,9 +3,9 @@
 import DualSlider from "@/app/ui/DualSlider"
 import { SortOption, sortOptions } from "@/lib/sortOption"
 
+import DateInput from "../ui/DateInput"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useTransition } from "react"
-import DateInput from '../ui/DateInput';
 
 /* ------------------------------------------------------------------
  * Props
@@ -140,7 +140,7 @@ export default function Filter(props: Props) {
     pushParams({ radius: String(Math.round(n * 100) / 100) })
   }
 
-  const commitRange: (dates: (string | undefined)[]) => void = (dates) => {
+  const commitRange: (dates: (string | undefined)[]) => void = dates => {
     const [from, to] = dates
     pushParams({
       from: from,
@@ -225,7 +225,12 @@ export default function Filter(props: Props) {
           </div>
 
           {/* Date */}
-          <DateInput callbackFunc={commitRange} initialFrom={initialFrom ?? undefined} initialTo={initialTo ?? undefined} minDate={new Date()}/>
+          <DateInput
+            callbackFunc={commitRange}
+            initialFrom={initialFrom ?? undefined}
+            initialTo={initialTo ?? undefined}
+            minDate={new Date()}
+          />
 
           {/* Price slider */}
           <DualSlider
