@@ -102,7 +102,7 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
 
 function capitalizeFirst(str: String) {
   if (str.length === 0) {
-    return "";
+    return ""
   }
-  return str.charAt(0).toUpperCase() + str.slice(1);
+  return str.charAt(0).toUpperCase() + str.slice(1)
 }
