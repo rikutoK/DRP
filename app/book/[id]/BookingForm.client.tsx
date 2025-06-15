@@ -1,6 +1,8 @@
 "use client"
 
 import { submitBooking } from "@/app/actions/bookings"
+import DateInput from "@/app/ui/DateInput"
+import dayjs from "dayjs"
 
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
@@ -27,7 +29,7 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
   // derived total price
   const totalDays =
     bookingStart && bookingEnd
-      ? Math.max(1, Math.ceil((+new Date(bookingEnd) - +new Date(bookingStart)) / 86_400_000))
+      ? Math.max(1, dayjs(bookingEnd).diff(dayjs(bookingStart), "day") + 1 || 0)
       : 0
   const totalPrice = totalDays * pricePerDay
 
@@ -63,41 +65,18 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
     })
   }
 
+  const commitRange: (dates: (string | undefined)[]) => void = (dates) => {
+    const [from, to] = dates
+    setBookingStart(from || "")
+    setBookingEnd(to || "")
+  }
+
   /* ------------------------------------------------------------------ */
   return (
     <form onSubmit={handleSubmit} className="p-6 bg-base-100 rounded-lg shadow space-y-5">
       {error && <p className="text-error">{error}</p>}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="form-control">
-          <label className="label">
-            <span className="label-text">Start date</span>
-          </label>
-          <input
-            type="date"
-            min={startDate}
-            max={endDate}
-            value={bookingStart}
-            onChange={e => setBookingStart(e.target.value)}
-            className="input input-bordered w-full"
-            required
-          />
-        </div>
-        <div className="form-control">
-          <label className="label">
-            <span className="label-text">End date</span>
-          </label>
-          <input
-            type="date"
-            min={bookingStart || startDate}
-            max={endDate}
-            value={bookingEnd}
-            onChange={e => setBookingEnd(e.target.value)}
-            className="input input-bordered w-full"
-            required
-          />
-        </div>
-      </div>
+      <DateInput callbackFunc={commitRange} minDate={new Date(startDate)} maxDate={new Date(endDate)}/>
 
       <div className="form-control">
         <label className="label">
@@ -151,6 +130,7 @@ export default function BookingForm({ listingId, pricePerDay, startDate, endDate
         />
       </div>
 
+      <div>{startDate} and {endDate}</div>
       <div className="font-semibold text-lg">Total: {totalDays > 0 ? `£${totalPrice.toFixed(2)}` : "—"}</div>
 
       <button type="submit" disabled={isPending} className="btn btn-success w-full">

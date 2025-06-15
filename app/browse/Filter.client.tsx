@@ -5,6 +5,7 @@ import { SortOption, sortOptions } from "@/lib/sortOption"
 
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useTransition } from "react"
+import DateInput from '../ui/DateInput';
 
 /* ------------------------------------------------------------------
  * Props
@@ -139,8 +140,12 @@ export default function Filter(props: Props) {
     pushParams({ radius: String(Math.round(n * 100) / 100) })
   }
 
-  const commitRange = () => {
-    pushParams({ from: fromText || undefined, to: toText || undefined })
+  const commitRange: (dates: (string | undefined)[]) => void = (dates) => {
+    const [from, to] = dates
+    pushParams({
+      from: from,
+      to: to,
+    })
   }
 
   const resetFilters = () => {
@@ -191,7 +196,7 @@ export default function Filter(props: Props) {
             <div className="space-y-1">
               <label className="block text-sm font-medium">Postcode</label>
               <input
-                className="input input-bordered w-full uppercase"
+                className="input input-bordered w-full uppercase mb-1"
                 placeholder="SW7 2AZ"
                 value={pcText}
                 onChange={e => setPcText(e.target.value)}
@@ -220,25 +225,7 @@ export default function Filter(props: Props) {
           </div>
 
           {/* Date */}
-          <div className="space-y-1">
-            <label className="block text-sm font-medium">Date Range</label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="date"
-                className="input input-bordered w-full"
-                value={fromText}
-                onChange={e => setFromText(e.target.value)}
-                onBlur={commitRange}
-              />
-              <input
-                type="date"
-                className="input input-bordered w-full"
-                value={toText}
-                onChange={e => setToText(e.target.value)}
-                onBlur={commitRange}
-              />
-            </div>
-          </div>
+          <DateInput callbackFunc={commitRange} initialFrom={initialFrom ?? undefined} initialTo={initialTo ?? undefined} minDate={new Date()}/>
 
           {/* Price slider */}
           <DualSlider
