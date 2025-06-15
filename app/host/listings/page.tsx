@@ -4,8 +4,8 @@ import { getBookedListings } from "@/lib/data"
 export const dynamic = "force-dynamic"
 
 export default async function HostListings() {
-  const hostId = 1
-  const myListings = (await getBookedListings()).filter(l => l.host_id === hostId)
+  const host_name = "Rachel"
+  const myListings = await getBookedListings(host_name)
 
   return (
     <div className="p-6 grid gap-4">

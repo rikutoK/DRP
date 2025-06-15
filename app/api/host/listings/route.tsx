@@ -15,6 +15,8 @@ export async function POST(req: NextRequest) {
 
     // ----- Pull fields --------------------------------------------------
     const field = (k: string) => form.get(k)?.toString() || ""
+    const hostName = field("hostName")
+    const title = field("title")
     const street = field("street")
     const city = field("city")
     const postcode = field("postcode")
@@ -46,10 +48,9 @@ export async function POST(req: NextRequest) {
       saved.push(`/api/uploads/${unique}`)
     }
 
-    // ----- Insert listing ----------------------------------------------
-    await createListingsTableIfNotExists()
-    const newL = await addListing({
-      host_id: 1, //mock host
+    const listing = {
+      host_name: hostName,
+      title,
       street,
       city,
       postcode,
@@ -64,8 +65,13 @@ export async function POST(req: NextRequest) {
       photos: saved,
       prohibited_items: prohibited,
       seller_bio: sellerBio,
-    })
+    }
 
+    // ----- Insert listing ----------------------------------------------
+    await createListingsTableIfNotExists()
+    const newL = await addListing(listing)
+
+    console.log(newL)
     /* let nextjs purge server cache for /host/listings */
     revalidatePath("/host/listings")
 

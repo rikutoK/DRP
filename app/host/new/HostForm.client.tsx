@@ -1,315 +1,264 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { ChangeEvent, FormEvent, useState, useTransition } from "react"
-
-//TODO: Integrate the prohibited item tags, address etc into the
-// database
-
-type Stage1 = {
-  title: string
-  description: string
-  size: string
-  price: string
-  startDate: string
-  endDate: string
-  photos: File[]
-}
-
-type Stage2 = {
-  prohibitedItems: string[]
-  sellerBio: string
-}
+import { ChangeEvent, FormEvent, useState } from "react"
 
 export default function HostForm() {
   const router = useRouter()
   const [step, setStep] = useState<1 | 2>(1)
-  const [stage1, setStage1] = useState<Stage1>({
-    title: "",
-    description: "",
-    size: "",
-    price: "",
-    startDate: "",
-    endDate: "",
-    photos: [],
-  })
-  const [stage2, setStage2] = useState<Stage2>({
-    prohibitedItems: [],
-    sellerBio: "",
-  })
+  const [error, setError] = useState<string | null>(null)
 
-  /* TODO: Error messages ? */
-  const [error, setError] = useState("")
+  // Step 1 state
+  const [street, setStreet] = useState("")
+  const [city, setCity] = useState("")
+  const [postcode, setPostcode] = useState("")
+  const [country, setCountry] = useState("")
+  const [description, setDescription] = useState("")
+  const [size, setSize] = useState("")
+  const [price, setPrice] = useState("")
+  const [startDate, setStartDate] = useState("")
+  const [endDate, setEndDate] = useState("")
+  const [photos, setPhotos] = useState<File[]>([])
 
-  /* Handler for all the text/number/date inputs on stage 1 of the form by  using
-   each input's name attribute to know which piece of state to update */
-  function onStage1Change(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const { name, value } = e.target
+  // Step 2 state
+  const [title, setTitle] = useState("")
+  const [hostName, setHostName] = useState("")
+  const [prohibitedItems, setProhibitedItems] = useState<string[]>([])
+  const [sellerBio, setSellerBio] = useState("")
 
-    /* Make new object copying all of prev and then overrided name */
-    setStage1(prev => ({ ...prev, [name]: value }))
+  // Handle photo selection
+  const onPhotoChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!e.target.files) return
+    setPhotos(Array.from(e.target.files))
   }
 
-  /* Special because e.target.files is a FileList | null type not a string */
-  function onPhotosChange(e: ChangeEvent<HTMLInputElement>) {
-    const files = e.currentTarget.files
-    if (!files) return
-
-    setStage1(prev => ({
-      ...prev,
-      photos: Array.from(files),
-    }))
-  }
-
-  function onStage2Change(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const { name, value } = e.target
-    setStage2(prev => ({ ...prev, [name]: value }))
-  }
-
-  /* Allows the enter key to register a new tag */
-  function onProhibitedKey(e: React.KeyboardEvent<HTMLInputElement>) {
+  // Add prohibited item on Enter
+  const onProhibitedKey = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
-      /* Stop browser's default behaviour of submitting the form */
       e.preventDefault()
-
-      const v = (e.currentTarget.value || "").trim()
-      if (v && !stage2.prohibitedItems.includes(v)) {
-        /* Only add tag if items not already in list and item non-empty */
-        setStage2(prev => ({
-          ...prev,
-          prohibitedItems: [...prev.prohibitedItems, v],
-        }))
-
-        /* Reset the array instance for the new tag */
-        e.currentTarget.value = ""
+      const v = e.currentTarget.value.trim()
+      if (v && !prohibitedItems.includes(v)) {
+        setProhibitedItems(prev => [...prev, v])
       }
+      e.currentTarget.value = ""
     }
   }
-
-  /* Handler for when the user presses the x button on an existing tag */
-  function removeProhibited(item: string) {
-    setStage2(prev => ({
-      ...prev,
-      prohibitedItems: prev.prohibitedItems.filter(x => x !== item),
-    }))
+  const removeProhibited = (item: string) => {
+    setProhibitedItems(prev => prev.filter(i => i !== item))
   }
 
-  function next() {
-    /* Simple front end check that everythings been filled in */
-
-    /* TODO: Make better errors */
-    const { title, description, size, price, startDate, endDate, photos } = stage1
-    if (!title || !description || !size || !price || !startDate || !endDate) {
-      setError("Please fill in all required fields.")
+  // Navigation
+  const nextStep = () => {
+    // Validate step1
+    if (!street || !city || !postcode || !country || !description || !size || !price || !startDate || !endDate) {
+      setError("Please fill in all required fields on this page.")
       return
     }
-
-    /* Enforce at least one photo */
-    if (photos.length < 1) {
-      setError("Please upload at least one image.")
+    if (photos.length === 0) {
+      setError("Please upload at least one photo.")
       return
     }
-
-    /* Everythings filled so theres no error, wipe any old error message in
-       the state */
-    setError("")
+    setError(null)
     setStep(2)
   }
-
-  function back() {
-    setError("")
+  const prevStep = () => {
+    setError(null)
     setStep(1)
   }
 
-  async function submit(e: FormEvent) {
+  // Submit handler
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    setError(null)
+    // Validate step2
+    if (!title) {
+      setError("Please enter a title for your listing.")
+      return
+    }
+    if (!hostName) {
+      setError("Please enter your name.")
+      return
+    }
+    // Build form data
+    const formData = new FormData()
+    formData.append("street", street)
+    formData.append("city", city)
+    formData.append("postcode", postcode)
+    formData.append("country", country)
+    formData.append("description", description)
+    formData.append("size", size)
+    formData.append("price", price)
+    formData.append("startDate", startDate)
+    formData.append("endDate", endDate)
+    photos.forEach(file => formData.append("photos", file))
+    formData.append("title", title)
+    formData.append("hostName", hostName)
+    formData.append("prohibitedItems", JSON.stringify(prohibitedItems))
+    formData.append("sellerBio", sellerBio)
+
     try {
-      setError("")
-
-      /* Build FormData */
-      const formData = new FormData()
-
-      // TODO link form and data
-      formData.append("street", "South Kensington")
-      formData.append("city", "London")
-      formData.append("postcode", stage1.title)
-      formData.append("country", "United Kingdom")
-
-      formData.append("description", stage1.description)
-      formData.append("size", stage1.size) // still as string
-      formData.append("price", stage1.price)
-      formData.append("startDate", stage1.startDate)
-      formData.append("endDate", stage1.endDate)
-
-      /* Append each File under the field name "photos" */
-      stage1.photos.forEach(file => {
-        formData.append("photos", file)
-      })
-
-      formData.append("prohibitedItems", JSON.stringify(stage2.prohibitedItems))
-      formData.append("sellerBio", stage2.sellerBio)
-
-      /* POST without manually setting Content-Type */
-      const res = await fetch("/api/host/listings", {
-        method: "POST",
-        body: formData,
-      })
-
-      if (!res.ok) throw new Error(await res.text())
-
+      const res = await fetch("/api/host/listings", { method: "POST", body: formData })
+      if (!res.ok) {
+        const text = await res.text()
+        throw new Error(text || "Submission failed")
+      }
       router.push("/host/listings")
-      router.refresh() /* force client to fetch fresh RSC payload */
     } catch (err: any) {
-      setError(err.message || "Submission failed")
+      setError(err.message)
     }
   }
 
   return (
-    <div style={{ maxWidth: 600, margin: "2rem auto", fontFamily: "sans-serif" }}>
-      <h1>Host your space</h1>
+    <div className="max-w-3xl mx-auto p-6">
+      <h1 className="text-3xl font-semibold mb-4">New Listing</h1>
+      {error && <div className="mb-4 p-2 bg-red-100 text-red-800 rounded">{error}</div>}
 
-      {/* Conditionally render error state if error exists right now */}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
-      {/* Conditionally render form on step. Note that in react, state
-          changes automatically trigger re-renders */}
       {step === 1 && (
-        /* Catch browser's default enter key behaviour to try to move on to
-           the next stage instead of trying to submit the form */
         <form
           onSubmit={e => {
             e.preventDefault()
-            next()
+            nextStep()
           }}
+          className="space-y-6"
         >
-          <label>
-            Address (title)
-            <br />
-            <input
-              name="title"
-              type="text"
-              value={stage1.title}
-              onChange={onStage1Change}
-              style={{ width: "100%", marginBottom: 10 }}
-              required
-            />
-          </label>
-          <label>
-            Available space description
-            <br />
-            <textarea
-              name="description"
-              rows={3}
-              value={stage1.description}
-              onChange={onStage1Change}
-              style={{ width: "100%", marginBottom: 10 }}
-              required
-            />
-          </label>
-          <label>
-            Size (sqft)
-            <br />
-            <input
-              name="size"
-              type="number"
-              min="0"
-              value={stage1.size}
-              onChange={onStage1Change}
-              style={{ width: "100%", marginBottom: 10 }}
-              required
-            />
-          </label>
-          <label>
-            Price <br />
-            <input
-              name="price"
-              type="number"
-              min="0"
-              value={stage1.price}
-              onChange={onStage1Change}
-              style={{ width: "100%", marginBottom: 10 }}
-              required
-            />
-          </label>
-          <label>
-            Available from / to
-            <br />
-            <input
-              name="startDate"
-              type="date"
-              value={stage1.startDate}
-              onChange={onStage1Change}
-              style={{ marginRight: 10 }}
-              required
-            />
-            <input name="endDate" type="date" value={stage1.endDate} onChange={onStage1Change} required />
-          </label>
-          <br />
-          <br />
-          <label>
-            Photos
-            <br />
-            <input name="photos" type="file" multiple accept="image/*" onChange={onPhotosChange} />
-          </label>
-          <p>{stage1.photos.length} photo(s) selected</p>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium">Street</label>
+              <input value={street} onChange={e => setStreet(e.target.value)} className="input w-full" required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium">City</label>
+              <input value={city} onChange={e => setCity(e.target.value)} className="input w-full" required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium">Postcode</label>
+              <input value={postcode} onChange={e => setPostcode(e.target.value)} className="input w-full" required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium">Country</label>
+              <input value={country} onChange={e => setCountry(e.target.value)} className="input w-full" required />
+            </div>
+          </div>
 
-          <button type="button" onClick={next} style={{ padding: "0.5rem 1rem" }}>
-            Next
-          </button>
+          <div>
+            <label className="block text-sm font-medium">Description</label>
+            <textarea
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              className="textarea w-full"
+              rows={4}
+              required
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium">Size (sqft)</label>
+              <input
+                type="number"
+                min="0"
+                value={size}
+                onChange={e => setSize(e.target.value)}
+                className="input w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium">Price (£)</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={price}
+                onChange={e => setPrice(e.target.value)}
+                className="input w-full"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium">Start Date</label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={e => setStartDate(e.target.value)}
+                className="input w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium">End Date</label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={e => setEndDate(e.target.value)}
+                className="input w-full"
+                required
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium">Photos</label>
+            <input type="file" multiple accept="image/*" onChange={onPhotoChange} className="mt-1" />
+            <p className="text-sm mt-1">{photos.length} photo(s) selected</p>
+          </div>
+
+          <div className="flex justify-end">
+            <button type="submit" className="btn btn-primary">
+              Next
+            </button>
+          </div>
         </form>
       )}
 
       {step === 2 && (
-        <form onSubmit={submit}>
-          <h2>Personal preferences</h2>
-
-          <label>
-            Prohibited items (press Enter to add)
-            <br />
+        <form onSubmit={onSubmit} className="space-y-6">
+          <div>
+            <label className="block text-sm font-medium">Listing Title</label>
             <input
-              name="prohibitedItems"
-              type="text"
-              placeholder="e.g. liquids"
-              onKeyDown={onProhibitedKey}
-              style={{ width: "100%", marginBottom: 10 }}
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              className="input w-full"
+              placeholder="e.g. Secure Climate-Controlled Unit"
+              required
             />
-          </label>
-          <div style={{ marginBottom: 10 }}>
-            {stage2.prohibitedItems.map(item => (
-              <span
-                key={item}
-                style={{
-                  display: "inline-block",
-                  padding: "2px 6px",
-                  margin: "0 4px 4px 0",
-                  background: "#ddd",
-                  cursor: "pointer",
-                }}
-                onClick={() => removeProhibited(item)}
-              >
-                {item} ×
-              </span>
-            ))}
           </div>
 
-          <label>
-            A bit about you
-            <br />
-            <input
-              name="sellerBio"
-              type="text"
-              placeholder="e.g. I am a local business owner"
-              value={stage2.sellerBio}
-              onChange={onStage2Change}
-              style={{ width: "100%", marginBottom: 10 }}
-            />
-          </label>
+          <div>
+            <label className="block text-sm font-medium">Your Name</label>
+            <input value={hostName} onChange={e => setHostName(e.target.value)} className="input w-full" required />
+          </div>
 
-          <div style={{ display: "flex", gap: 10 }}>
-            <button type="button" onClick={back} style={{ padding: "0.5rem 1rem" }}>
+          <div>
+            <label className="block text-sm font-medium">Prohibited Items (press Enter to add)</label>
+            <input type="text" onKeyDown={onProhibitedKey} className="input w-full" placeholder="e.g. Liquids" />
+            <div className="flex flex-wrap gap-2 mt-2">
+              {prohibitedItems.map(item => (
+                <span key={item} className="badge badge-outline cursor-pointer" onClick={() => removeProhibited(item)}>
+                  {item} ×
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium">About You</label>
+            <textarea
+              value={sellerBio}
+              onChange={e => setSellerBio(e.target.value)}
+              className="textarea w-full"
+              rows={3}
+            />
+          </div>
+
+          <div className="flex justify-between">
+            <button type="button" onClick={prevStep} className="btn">
               Back
             </button>
-            <button type="submit" style={{ padding: "0.5rem 1rem" }}>
+            <button type="submit" className="btn btn-success">
               Submit
             </button>
           </div>

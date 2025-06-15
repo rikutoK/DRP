@@ -125,7 +125,8 @@ export async function getListingsWithAvgReview(filters: ListingsFilter = {}): Pr
 export async function addListing(listing: Omit<Listing, "id">): Promise<Listing> {
   // console.log("Adding listing:", listing)
   const {
-    host_id,
+    host_name,
+    title,
     street,
     city,
     postcode,
@@ -143,9 +144,10 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
   } = listing
   await createListingsTableIfNotExists()
   const [result] = await connection.query(
-    "INSERT INTO listings (host_id, street, city, postcode, country, latitude, longitude, description, size, price, start_date, end_date, photos, prohibited_items, seller_bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO listings (host_name, title, street, city, postcode, country, latitude, longitude, description, size, price, start_date, end_date, photos, prohibited_items, seller_bio) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     [
-      host_id,
+      host_name.toLowerCase(),
+      title,
       street,
       city,
       postcode,
@@ -165,7 +167,8 @@ export async function addListing(listing: Omit<Listing, "id">): Promise<Listing>
   const insertId = (result as any).insertId
   return {
     id: insertId,
-    host_id,
+    host_name,
+    title,
     street,
     city,
     postcode,
@@ -252,12 +255,13 @@ export async function getBookingForListing(listingId: number) {
   return row
 }
 
-// select all listings plus any matching booking
-export async function getBookedListings(): Promise<BookedListing[]> {
-  await createBookingsTableIfNotExists()
-  const [rows] = await connection.query<any[]>(`
+// select all listings for a host plus any matching booking
+export async function getBookedListings(name: string): Promise<BookedListing[]> {
+  await Promise.all([createBookingsTableIfNotExists(), createListingsTableIfNotExists])
+  const [rows] = await connection.query<any[]>(
+    `
     SELECT
-      l.id, l.host_id, l.street, l.city, l.postcode, l.country,
+      l.id, l.host_name, l.title, l.street, l.city, l.postcode, l.country,
       l.latitude, l.longitude, l.description,
       l.size, l.price,
       l.start_date AS l_start, l.end_date AS l_end,
@@ -274,11 +278,15 @@ export async function getBookedListings(): Promise<BookedListing[]> {
     FROM listings l
     LEFT JOIN bookings b
       ON l.id = b.listing_id
-  `)
+    WHERE l.host_name = ?
+  `,
+    [name.toLowerCase()],
+  )
 
   return rows.map(row => ({
     id: row.id,
-    host_id: row.host_id,
+    host_name: row.host_name,
+    title: row.title,
     street: row.street,
     city: row.city,
     postcode: row.postcode,
@@ -313,15 +321,15 @@ export async function getPendingByListing(listingId: number) {
   return rows[0] ?? null // at most one pending row
 }
 
-export async function bookingsForHost(hostId: number) {
+export async function bookingsForHost(hostName: string) {
   await createBookingsTableIfNotExists()
   const [rows] = await connection.query<any[]>(
     `SELECT b.*
        FROM bookings b
        JOIN listings l ON b.listing_id = l.id
-      WHERE l.host_id = ?
+      WHERE l.host_name = ?
       ORDER BY requested_at DESC`,
-    [hostId],
+    [hostName],
   )
   return rows
 }
