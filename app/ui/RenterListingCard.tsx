@@ -3,6 +3,7 @@ import ListingCardClient from "@/app/browse/ListingsSelectButton.client"
 import type { SerializableListingWithReview } from "@/lib/types"
 
 import SizeIcon from "./SizeIcon"
+import UserIcon from "./UserIcon"
 
 function getRealLifeComparison(size: number) {
   if (size >= 0 && size < 1) {
@@ -55,18 +56,12 @@ function getRealLifeComparison(size: number) {
 }
 
 export default function ListingCard({ listing }: { listing: SerializableListingWithReview }) {
-  const start = listing.start_date
-  const end = listing.end_date
-
   return (
     <ListingCardClient listing={listing}>
       <div className="flex flex-row">
         <div className="flex-3/4">
-          <p className="text-2xl mb-1">{listing.street}</p>
+          <p className="text-2xl mb-1">{listing.title}</p>
           <p className="text-sm text-base-content/80 line-clamp-2">{listing.description}</p>
-          {/* <p className="mt-2">
-            <strong>Available:</strong> {start} – {end}
-          </p> */}
           <div className="flex mt-2 items-center gap-2 text-xl">
             <SizeIcon /> {listing.size} sq ft
             <div className="btn btn-ghost btn-circle tooltip tooltip-bottom z-10">
@@ -78,16 +73,20 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
                 width="24px"
                 fill="#B7B7B7"
               >
+                {/* question-mark icon path */}
                 <path d="M478-240q21 0 35.5-14.5T528-290q0-21-14.5-35.5T478-340q-21 0-35.5 14.5T428-290q0 21 14.5 35.5T478-240Zm-36-154h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z" />
               </svg>
             </div>
+            {/* Host info next to icons */}
+            <UserIcon className="w-6 h-6" />
+            <span className="text-base-content/80 text-lg">{listing.host_name}</span>
           </div>
         </div>
-        <div className="flex-1/4 text-2xl">
+        <div className="flex-1/4 text-2xl relative">
           {listing.avg_rating >= 1 && (
             <div className="flex flex-row-reverse items-center">
               <div className="rating align">
-                <div className="mask mask-star-2 bg-yellow-500" aria-label="1 star" aria-current></div>
+                <div className="mask mask-star-2 bg-yellow-500" aria-label="1 star" aria-current />
               </div>
               {listing.avg_rating}
             </div>

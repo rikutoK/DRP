@@ -1,6 +1,7 @@
 export type Listing = {
   id: number
-  host_id: number
+  host_name: string
+  title: string
   street: string
   city: string
   postcode: string
@@ -19,7 +20,8 @@ export type Listing = {
 
 export type SerializableListing = {
   id: number
-  host_id: number
+  host_name: string
+  title: string
   street: string
   city: string
   postcode: string
@@ -42,7 +44,8 @@ export type SerializableListingWithReview = SerializableListing & {
 
 export type BookedListing = {
   id: number
-  host_id: number
+  host_name: string
+  title: string
   street: string
   city: string
   postcode: string
