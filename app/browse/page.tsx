@@ -72,8 +72,6 @@ export default async function BrowsePage({
       initialMinSize={minSize ?? uiMinSize}
       initialMaxSize={maxSize ?? uiMaxSize}
       sort={sortBy ?? null}
-    >
-      <ListingsTable listings={listings} />
-    </BrowseShell>
+    />
   )
 }

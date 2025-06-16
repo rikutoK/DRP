@@ -9,6 +9,7 @@ import CircularProgress from "@mui/material/CircularProgress"
 import dynamic from "next/dynamic"
 import { useRouter, useSearchParams } from "next/navigation"
 import React, { createContext, use, useCallback, useEffect, useMemo, useState } from "react"
+import ListingsTable from "./ListingsTable.server"
 
 /* context so child client components can select a listing */
 export const SelectionContext = createContext<{
@@ -47,8 +48,6 @@ type Props = {
   initialMinSize: number | null
   initialMaxSize: number | null
   sort: SortOption | null
-  /* server-rendered markup passed via child pattern */
-  children: React.ReactNode
 }
 
 type Selected = { id: number; token: number } | null
@@ -70,10 +69,11 @@ export default function BrowseShell({
   initialMinSize,
   initialMaxSize,
   sort,
-  children,
 }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
+
+  const [loadedListings, setLoadedListings] = useState<SerializableListingWithReview[]>(listings)
 
   /* which listing (if any) is currently selected */
   const [selected, setSelected] = useState<Selected>(null)
@@ -117,8 +117,7 @@ export default function BrowseShell({
             sort={sort}
           />
 
-          {/* server‐rendered cards */}
-          {children}
+          <ListingsTable loadedListings={loadedListings} setLoadedListings={setLoadedListings} />
         </aside>
 
         {/* RIGHT COLUMN: client‐side map */}
@@ -132,7 +131,7 @@ export default function BrowseShell({
       */}
 
         {/* RIGHT --- map */}
-        <Map center={defaultCentre} listings={listings} selected={selected} distanceFilter={distanceFilter} />
+        <Map center={defaultCentre} listings={loadedListings} selected={selected} distanceFilter={distanceFilter} />
       </div>
     </SelectionContext.Provider>
   )
