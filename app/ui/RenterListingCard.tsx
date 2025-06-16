@@ -58,9 +58,7 @@ export default function ListingCard({ listing }: { listing: SerializableListingW
     <ListingCardClient listing={listing}>
       <div className="flex flex-row">
         <div className="flex-1">
-          <p className="text-2xl mb-1">
-            {capitalizeFirst(listing.host_name)}'s {listing.title}
-          </p>
+          <p className="text-2xl mb-1">{`${capitalizeFirst(listing.host_name)}'s ${listing.title}`}</p>
           <p className="text-sm text-base-content/80 line-clamp-2">{listing.description}</p>
           <div className="flex mt-2 items-center gap-2 text-xl">
             <SizeIcon /> {listing.size} sq ft
