@@ -71,7 +71,7 @@ export default function DualSlider({
 
   return (
     <div className="flex items-center gap-x-4 w-full">
-      <div className="flex flex-col w-24 space-y-1">
+      <div className="flex flex-col w-24">
         <label className="block text-sm font-medium">Min</label>
         <input
           type="text"
@@ -89,7 +89,7 @@ export default function DualSlider({
         />
       </div>
 
-      <div className="flex-1 space-y-1">
+      <div className="flex-1">
         <label className="block text-sm font-medium">{label}</label>
         <Slider
           value={internalRange}
@@ -105,7 +105,7 @@ export default function DualSlider({
         />
       </div>
 
-      <div className="flex flex-col w-24 space-y-1">
+      <div className="flex flex-col w-24">
         <label className="block text-sm font-medium">Max</label>
         <input
           type="text"

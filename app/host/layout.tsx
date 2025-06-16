@@ -24,13 +24,6 @@ export default function HostLayout({ children }: PropsWithChildren<{}>) {
       <div className="drawer-side bg-base-200">
         <label htmlFor="host-drawer" className="drawer-overlay" />
         <ul className="menu p-4 w-80 space-y-2">
-          {/* Home */}
-          <li>
-            <Link href="/" className="btn btn-sm btn-outline w-full">
-              Home
-            </Link>
-          </li>
-
           <li>
             <Link href="/host/reviewsDashboard" className={`${baseClass} ${isReviews ? activeClass : ""}`.trim()}>
               My Reviews
