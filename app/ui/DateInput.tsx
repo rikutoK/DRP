@@ -7,6 +7,7 @@ import { DateRange, Range } from "react-date-range"
 import "react-date-range/dist/styles.css"
 // main style file
 import "react-date-range/dist/theme/default.css"
+import { start } from "repl"
 
 type DateInputProps = {
   callbackFunc: (args: (string | undefined)[]) => void
@@ -33,7 +34,7 @@ function DateInput(props: DateInputProps) {
         editableDateInputs={true}
         onChange={item => {
           setDateState([item.selection])
-          callbackFunc([item.selection.startDate?.toISOString(), item.selection.endDate?.toISOString()])
+          callbackFunc([item.selection.startDate?.toString(), item.selection.endDate?.toString()])
         }}
         moveRangeOnFirstSelection={false}
         ranges={dateState}

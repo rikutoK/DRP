@@ -97,9 +97,9 @@ export async function getListingsWithAvgReview(filters: ListingsFilter = {}): Pr
 
   if (startDate != null && endDate != null) {
     conditions.push("l.start_date <= ?")
-    params.push(startDate)
+    params.push(new Date(startDate))
     conditions.push("l.end_date >= ?")
-    params.push(endDate)
+    params.push(new Date(endDate))
   }
 
   if (conditions.length) sql += ` WHERE ${conditions.join(" AND ")}`
@@ -221,7 +221,7 @@ export async function addBooking(
         start, end,
         items, stored_items, host_notes)
      VALUES (?,?, 'pending', ?, ?, ?, ?, ?)`,
-    [listingId, renterName, bookingStart, bookingEnd, JSON.stringify(items), stored, notes],
+    [listingId, renterName, new Date(bookingStart), new Date(bookingEnd), JSON.stringify(items), stored, notes],
   )
 
   console.log("Added booking with id: ", listingId)
