@@ -176,10 +176,14 @@ export default function Filter(props: Props) {
     <div className="py-4 sticky top-0 z-20 bg-white border-b border-gray-200">
       {/* Toggle */}
       <div className="flex flex-row place-items-center gap-x-2">
-        <button type="button" className="btn btn-outline flex-1/2" onClick={() => {
-          setOpen(o => !o)
-          setDatesOpen(false)
-        }}>
+        <button
+          type="button"
+          className="btn btn-outline flex-1/2"
+          onClick={() => {
+            setOpen(o => !o)
+            setDatesOpen(false)
+          }}
+        >
           Filters
           <span className="">
             {open ? (
@@ -219,7 +223,6 @@ export default function Filter(props: Props) {
         </div>
       </div>
 
-
       {open && (
         <div className="space-y-1 pt-2">
           {/* Row 1 */}
@@ -246,7 +249,10 @@ export default function Filter(props: Props) {
                 valueLabelDisplay="auto"
                 min={0}
                 max={5}
-                marks={[{ value: 0, label: "Any" }, { value: 5, label: "5" }]}
+                marks={[
+                  { value: 0, label: "Any" },
+                  { value: 5, label: "5" },
+                ]}
                 step={0.1}
                 size="medium"
               />

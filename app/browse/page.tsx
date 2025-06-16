@@ -1,9 +1,9 @@
 import ListingsTable from "@/app/browse/ListingsTable.server"
 import { ListingsFilter, getListingsWithAvgReview } from "@/lib/data"
 import { getCoordinates } from "@/lib/geolocation"
+import { SortOption, sortOptions } from "@/lib/sortOption"
 
 import BrowseShell from "./BrowseShell.client"
-import { SortOption, sortOptions } from "@/lib/sortOption"
 
 export default async function BrowsePage({
   searchParams,
@@ -28,10 +28,9 @@ export default async function BrowsePage({
   const minSize = toFinite(query.minSize)
   const maxSize = toFinite(query.maxSize)
 
-  const sortBy =
-    (typeof query.sort === "string" && sortOptions.some(opt => opt.key === query.sort)
-      ? query.sort
-      : null) as SortOption | null
+  const sortBy = (
+    typeof query.sort === "string" && sortOptions.some(opt => opt.key === query.sort) ? query.sort : null
+  ) as SortOption | null
 
   const coords = await getCoordinates(postcode)
 
