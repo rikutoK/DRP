@@ -4,6 +4,7 @@ import DualSlider from "@/app/ui/DualSlider"
 import { SortOption, sortOptions } from "@/lib/sortOption"
 
 import DateInput from "../ui/DateInput"
+import { Slider } from "@mui/material"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState, useTransition } from "react"
 
@@ -191,12 +192,12 @@ export default function Filter(props: Props) {
       {open && (
         <div className="space-y-4 pt-2">
           {/* Row 1 */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-row place-items-center gap-x-4">
             {/* Postcode */}
-            <div className="space-y-1">
+            <div className="flex-1/3 space-y-1">
               <label className="block text-sm font-medium">Postcode</label>
               <input
-                className="input input-bordered w-full uppercase mb-1"
+                className="input input-bordered uppercase mb-1"
                 placeholder="SW7 2AZ"
                 value={pcText}
                 onChange={e => setPcText(e.target.value)}
@@ -205,22 +206,39 @@ export default function Filter(props: Props) {
               />
             </div>
             {/* Radius */}
-            <div className="space-y-1">
+            <div className="flex-2/3 space-y-1">
               <label className="block text-sm font-medium">Distance (km)</label>
-              <input
-                type="number"
-                className="input input-bordered w-full"
-                min={0}
-                step={0.01}
-                placeholder="e.g. 2.5"
-                value={radiusText}
-                onChange={e => {
-                  const raw = e.target.value
-                  if (/^\d*\.?\d{0,2}$/.test(raw)) setRadiusText(raw)
-                }}
-                onBlur={commitRadius}
-                onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-              />
+              <div className="flex flex-row gap-x-4">
+                <Slider
+                  className="flex-2/3"
+                  value={Number(radiusText)}
+                  onChange={(_, newValue) => setRadiusText(newValue > 0 ? String(newValue) : "")}
+                  onChangeCommitted={commitRadius}
+                  valueLabelDisplay="auto"
+                  min={0}
+                  max={5}
+                  step={0.1}
+                />
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  pattern="[0-9]*\\.?[0-9]*"
+                  min={0}
+                  step={1}
+                  className="input flex-1/3 max-w-min w-full text-sm py-0.5"
+                  value={radiusText}
+                  onChange={e => {
+                    setRadiusText(e.target.value)
+                    commitRadius()
+                  }}
+                  onBlur={e => {
+                    setRadiusText(e.target.value)
+                    commitRadius()
+                  }}
+                  onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+                  aria-label="Distance (km)"
+                />
+              </div>
             </div>
           </div>
 
