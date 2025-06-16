@@ -86,11 +86,11 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       return `
       <div class="listing-popup bg-white rounded-lg shadow-lg overflow-hidden cursor-pointer transition-transform duration-150 hover:shadow-2xl hover:-translate-y-1 w-[200px]" data-listing-id="${listing.id}">
         <img src="${thumb}" class="w-full h-32 object-cover" alt="Thumbnail for ${listing.street}, ${listing.city}" />
-        <div class="pl-2">
-          <p class="font-semibold mt-0">${listing.street}, ${listing.postcode}</p>
-          <p>Size: ${listing.size} sq ft</p>
-          <p>${listing.avg_rating >= 1 ? `Average rating: ${listing.avg_rating}⭐` : "No ratings"}</p>
-          <p>Distance: ${distance} ${unit}</p>
+        <div class="pl-2 text-lg">
+          <p><span class="font-semibold">${listing.street}, ${listing.postcode}</span></br>
+          Size: ${listing.size} sq ft </br>
+          ${listing.avg_rating >= 1 ? `Average rating: ${listing.avg_rating}⭐` : "No ratings"}</br>
+          Distance: ${distance} ${unit}</p>
         </div>
       </div>`
     },
@@ -118,7 +118,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       }),
     })
       .addTo(layer)
-      .bindPopup('<div class="text-center text-xs bg-white">You are here</div>')
+      .bindPopup('<div class="text-center text-lg bg-white">You are here</div>')
 
     /* Distance circle */
     if (distanceFilter) {
