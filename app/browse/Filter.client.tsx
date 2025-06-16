@@ -81,6 +81,7 @@ export default function Filter(props: Props) {
    * UI state
    * ---------------------------------------------------------------- */
   const [open, setOpen] = useState(false)
+  const [datesOpen, setDatesOpen] = useState(false)
 
   /* text inputs */
   const [pcText, setPcText] = useState(postcode)
@@ -118,7 +119,7 @@ export default function Filter(props: Props) {
 
   // Sort
   useEffect(() => {
-    if (sortBy !== (sort ?? "price")) {
+    if (sortBy !== sort) {
       pushParams({ sort: sortBy })
     }
   }, [sortBy, sort, pushParams])
@@ -164,7 +165,7 @@ export default function Filter(props: Props) {
       maxPrice: undefined,
       minSize: undefined,
       maxSize: undefined,
-      sort: undefined,
+      sort: "price",
     })
   }
 
@@ -172,27 +173,57 @@ export default function Filter(props: Props) {
    * Render
    * ---------------------------------------------------------------- */
   return (
-    <div className="mb-4 py-4 sticky top-0 z-20 bg-white space-y-2 border-b border-gray-200">
+    <div className="py-4 sticky top-0 z-20 bg-white border-b border-gray-200">
       {/* Toggle */}
-      <button type="button" className="btn btn-outline w-full" onClick={() => setOpen(o => !o)}>
-        Search Options
-        <span className="ml-auto">
-          {open ? (
-            <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-              <path d="M5 15l7-7 7 7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          ) : (
-            <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
-              <path d="M19 9l-7 7-7-7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-        </span>
-      </button>
+      <div className="flex flex-row place-items-center gap-x-2">
+        <button type="button" className="btn btn-outline flex-1/2" onClick={() => {
+          setOpen(o => !o)
+          setDatesOpen(false)
+        }}>
+          Filters
+          <span className="">
+            {open ? (
+              <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                <path d="M5 15l7-7 7 7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            ) : (
+              <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                <path d="M19 9l-7 7-7-7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
+        </button>
+        {/* Sort dropdown */}
+        <div className="flex-1/2 dropdown w-full">
+          <div tabIndex={0} role="button" className="btn w-full">
+            Sort By: {sortOptions.find(o => o.key === sortBy)?.label}
+          </div>
+          <ul className="dropdown-content menu bg-base-100 rounded-box w-full p-2 shadow-sm z-10">
+            {sortOptions.map(option => (
+              <li key={option.key}>
+                <button
+                  type="button"
+                  className="w-full text-left"
+                  onClick={() => {
+                    setSortBy(option.key)
+                    if (document.activeElement instanceof HTMLElement) {
+                      document.activeElement.blur()
+                    }
+                  }}
+                >
+                  {option.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
 
       {open && (
-        <div className="space-y-4 pt-2">
+        <div className="space-y-1 pt-2">
           {/* Row 1 */}
-          <div className="flex flex-row place-items-center gap-x-4">
+          <div className="flex flex-row place-items-center gap-x-7">
             {/* Postcode */}
             <div className="flex-1/3 space-y-1">
               <label className="block text-sm font-medium">Postcode</label>
@@ -206,49 +237,21 @@ export default function Filter(props: Props) {
               />
             </div>
             {/* Radius */}
-            <div className="flex-2/3 space-y-1">
+            <div className="flex-2/3 space-y-1 px-4">
               <label className="block text-sm font-medium">Distance (km)</label>
-              <div className="flex flex-row gap-x-4">
-                <Slider
-                  className="flex-2/3"
-                  value={Number(radiusText)}
-                  onChange={(_, newValue) => setRadiusText(newValue > 0 ? String(newValue) : "")}
-                  onChangeCommitted={commitRadius}
-                  valueLabelDisplay="auto"
-                  min={0}
-                  max={5}
-                  step={0.1}
-                />
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  pattern="[0-9]*\\.?[0-9]*"
-                  min={0}
-                  step={1}
-                  className="input flex-1/3 max-w-min w-full text-sm py-0.5"
-                  value={radiusText}
-                  onChange={e => {
-                    setRadiusText(e.target.value)
-                    commitRadius()
-                  }}
-                  onBlur={e => {
-                    setRadiusText(e.target.value)
-                    commitRadius()
-                  }}
-                  onKeyDown={e => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                  aria-label="Distance (km)"
-                />
-              </div>
+              <Slider
+                value={Number(radiusText)}
+                onChange={(_, newValue) => setRadiusText(newValue > 0 ? String(newValue) : "")}
+                onChangeCommitted={commitRadius}
+                valueLabelDisplay="auto"
+                min={0}
+                max={5}
+                marks={[{ value: 0, label: "Any" }, { value: 5, label: "5" }]}
+                step={0.1}
+                size="medium"
+              />
             </div>
           </div>
-
-          {/* Date */}
-          <DateInput
-            callbackFunc={commitRange}
-            initialFrom={initialFrom ?? undefined}
-            initialTo={initialTo ?? undefined}
-            minDate={new Date()}
-          />
 
           {/* Price slider */}
           <DualSlider
@@ -270,35 +273,35 @@ export default function Filter(props: Props) {
             setRange={setSizeRange}
           />
 
-          {/* Sort dropdown */}
-          <div className="dropdown w-full">
-            <div tabIndex={0} role="button" className="btn w-full">
-              Sort By: {sortOptions.find(o => o.key === sortBy)?.label}
-            </div>
-            <ul className="dropdown-content menu bg-base-100 rounded-box w-full p-2 shadow-sm z-10">
-              {sortOptions.map(option => (
-                <li key={option.key}>
-                  <button
-                    type="button"
-                    className="w-full text-left"
-                    onClick={() => {
-                      setSortBy(option.key)
-                      if (document.activeElement instanceof HTMLElement) {
-                        document.activeElement.blur()
-                      }
-                    }}
-                  >
-                    {option.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
+          <div className="flex flex-row place-items-center gap-x-2">
+            {/* Date */}
+            <button className="flex-1/2 btn btn-outline" onClick={() => setDatesOpen(o => !o)}>
+              Edit dates
+              <span className="">
+                {datesOpen ? (
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                    <path d="M5 15l7-7 7 7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                ) : (
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" stroke="currentColor" fill="none">
+                    <path d="M19 9l-7 7-7-7" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </span>
+            </button>
+            {/* Reset */}
+            <button className="flex-1/2 btn btn-outline" onClick={resetFilters}>
+              Reset Filters
+            </button>
           </div>
-
-          {/* Reset */}
-          <button className="btn btn-outline w-full" onClick={resetFilters}>
-            Reset Filters
-          </button>
+          {datesOpen && (
+            <DateInput
+              callbackFunc={commitRange}
+              initialFrom={initialFrom ?? undefined}
+              initialTo={initialTo ?? undefined}
+              minDate={new Date()}
+            />
+          )}
         </div>
       )}
     </div>

@@ -32,7 +32,7 @@ export default function StartButtons() {
     if (Object.keys(newErrors).length) return
 
     const params = new URLSearchParams({ pc, from, to })
-    router.push(`/browse?${params.toString()}`)
+    router.push(`/browse?sort=price&${params.toString()}`)
     closeModal()
   }, [pc, from, to, router, closeModal])
 

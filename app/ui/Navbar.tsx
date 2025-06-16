@@ -4,10 +4,10 @@ import React from "react"
 
 function Navbar() {
   return (
-    <div className="navbar z-30 bg-base-100 shadow-sm">
+    <div className="navbar min-h-0 h-10 z-30 bg-base-100 shadow-sm">
       <div className="ml-2 flex-1 flex flex-row place-items-center">
-        <Image className="mr-4" src="/logo.png" alt="uStore logo" width={42} height={42} />
-        <Link className="btn btn-ghost text-2xl" href="/" prefetch>
+        <Image className="mr-4" src="/logo.png" alt="uStore logo" width={32} height={32} />
+        <Link className="btn btn-ghost text-xl" href="/" prefetch>
           uStore
         </Link>
       </div>
