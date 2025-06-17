@@ -99,8 +99,9 @@ export default function BrowseShell({
         avg_rating: 0,
       } as SerializableListingWithReview
 
-      const priceInRange = newListing.price >= minPrice && newListing.price <= maxPrice
-      const sizeInRange = newListing.size >= minSize && newListing.size <= maxSize
+      const priceInRange =
+        newListing.price >= (initialMinPrice ?? 0) && newListing.price <= (initialMaxPrice ?? Infinity)
+      const sizeInRange = newListing.size >= (initialMinSize ?? 0) && newListing.size <= (initialMaxSize ?? Infinity)
 
       const dateInRange =
         (!from || new Date(newListing.start_date) >= new Date(from)) &&
@@ -130,7 +131,7 @@ export default function BrowseShell({
       socket.off("connect_error")
       console.log("Disconnecting from socket")
     }
-  }, [loadedListings, minPrice, maxPrice, minSize, maxSize, from, to, radius, sort])
+  }, [loadedListings, initialMinPrice, initialMaxPrice, initialMinSize, initialMaxSize, from, to, radius, sort])
 
   /* selected listing for ListingContext */
   const [selected, setSelected] = useState<number | null>(null)
