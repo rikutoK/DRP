@@ -83,6 +83,10 @@ export default function BrowseShell({
 
   const [loadedListings, setLoadedListings] = useState<SerializableListingWithReview[]>(listings)
 
+  useEffect(() => {
+    setLoadedListings(listings);
+  }, [listings]);
+
   /* selected listing for ListingContext */
   const [selected, setSelected] = useState<number | null>(null);
 
