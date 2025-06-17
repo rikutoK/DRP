@@ -1,7 +1,6 @@
 import { createServer, get } from "node:http";
 import next from "next";
 import { Server } from "socket.io";
-import { getServerSocket, setServerSocket } from "./serverSocket.ts";
 import type { Listing } from "./lib/types.ts";
 
 const dev = process.env.NODE_ENV !== "production";
@@ -15,7 +14,6 @@ app.prepare().then(() => {
   const httpServer = createServer(handler);
 
   const io = new Server(httpServer);
-  // setServerSocket(io);
 
   console.log("Socket.IO server initialized");
 

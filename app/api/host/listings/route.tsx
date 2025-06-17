@@ -1,7 +1,6 @@
 import { addListing } from "@/lib/data"
 import { getCoordinates } from "@/lib/geolocation"
 import { createBookingsTableIfNotExists, createListingsTableIfNotExists } from "@/lib/tasks"
-import { getServerSocket } from "../../../../serverSocket.ts"
 
 import fs from "fs/promises"
 import { revalidatePath } from "next/cache"
@@ -74,10 +73,6 @@ export async function POST(req: NextRequest) {
     const newL = await addListing(listing)
 
     console.log(newL)
-
-    // ----- Broadcast new listing to all clients ------------------------
-    // const io = getServerSocket()
-    // socket.emit("new-listing-post", newL)
 
     /* let nextjs purge server cache for /host/listings */
     revalidatePath("/host/listings")
