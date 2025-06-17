@@ -23,6 +23,7 @@ COPY --chown=node:node . .
 # Build the Next.js application
 RUN npm run build
 RUN cp -r public .next/standalone/ && cp -r .\next/static .next/standalone/.next/
+RUN chown -R node:node .next/standalone
 
 # Expose the port the app runs on
 EXPOSE 3000

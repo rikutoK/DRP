@@ -99,6 +99,8 @@ export default function BrowseShell({
         avg_rating: 0,
       } as SerializableListingWithReview
 
+      console.log("New listing: ", newListing)
+
       const priceInRange =
         newListing.price >= (initialMinPrice ?? 0) && newListing.price <= (initialMaxPrice ?? Infinity)
       const sizeInRange = newListing.size >= (initialMinSize ?? 0) && newListing.size <= (initialMaxSize ?? Infinity)
