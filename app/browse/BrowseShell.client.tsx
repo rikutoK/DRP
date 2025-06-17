@@ -106,10 +106,12 @@ export default function BrowseShell({
       const sizeInRange = newListing.size >= (initialMinSize ?? 0) && newListing.size <= (initialMaxSize ?? Infinity)
 
       const dateInRange =
-        (!from || new Date(newListing.start_date) >= new Date(from)) &&
-        (!to || new Date(newListing.end_date) <= new Date(to))
+        (!from || new Date(newListing.start_date) <= new Date(from)) &&
+        (!to || new Date(newListing.end_date) >= new Date(to))
 
       if (!(priceInRange && sizeInRange && dateInRange)) return
+
+      console.log("In the filter. Inserting new listing")
 
       let updatedListings = [...loadedListings, newListing]
 
