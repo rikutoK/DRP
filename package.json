@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.ts",
     "build": "next build",
-    "start": "NODE_ENV=production node .next/standalone/server.js",
+    "start": "NODE_ENV=production tsx server.ts",
     "lint": "prettier --check '{app,components,lib}/**/*.{ts,tsx}'",
     "format": "prettier --write '{app,components,lib}/**/*.{ts,tsx}'"
   },
