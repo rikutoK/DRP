@@ -3,6 +3,7 @@
 import { Coordinate } from "@/lib/coordinate"
 import type { SerializableListingWithReview } from "@/lib/types"
 
+import { useListingContext } from "../browse/BrowseShell.client"
 import { Circle, Icon, LayerGroup, Map as LeafletMap, Marker, type PopupEvent, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
@@ -14,7 +15,6 @@ import { useCallback, useEffect, useRef } from "react"
 export interface MapProps {
   center: { postcode: string; latitude: number; longitude: number }
   listings: SerializableListingWithReview[]
-  selected: { id: number; token: number } | null
   distanceFilter?: number
 }
 
@@ -27,7 +27,7 @@ Icon.Default.mergeOptions({
 /* ------------------------------------------------------------------
  * Component
  * ---------------------------------------------------------------- */
-export default function Map({ center, listings, selected, distanceFilter }: MapProps) {
+export default function Map({ center, listings, distanceFilter }: MapProps) {
   /* Refs that persist across renders without causing rerenders */
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<LeafletMap | null>(null)
@@ -38,6 +38,8 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
 
   // track which listing pages we've already prefetched
   const prefetched = useRef<Set<number>>(new Set())
+
+  const { selected, setSelected } = useListingContext()
 
   /* ----------------------------------------------------------------
    * Map initialisation — run exactly once on mount
@@ -145,14 +147,9 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       const card = e.popup.getElement()?.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")
       if (!card) return
 
-      const id = card.dataset.listingId!
-      const listing = document.getElementById(`listingCard${id}`)
-      if (listing) {
-        const { scrollX, scrollY } = window
-        listing.scrollIntoView({ behavior: "smooth", block: "center" })
-        window.scroll(scrollX, scrollY)
-        listing.classList.add("bg-yellow-500/20")
-      }
+      const id = Number(card.dataset.listingId!)
+      if (!id) return
+      setSelected(id)
 
       /* Prefetch listing page only once per session */
       if (!prefetched.current.has(Number(id))) {
@@ -171,9 +168,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
     }
 
     const onPopupClose = (e: PopupEvent) => {
-      const id = e.popup.getElement()?.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")
-        ?.dataset.listingId
-      if (id) document.getElementById(`listingCard${id}`)?.classList.remove("bg-yellow-500/20")
+      setSelected(null)
     }
 
     map.on("popupopen", onPopupOpen)
@@ -182,7 +177,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
       map.off("popupopen", onPopupOpen)
       map.off("popupclose", onPopupClose)
     }
-  }, [center, listings, distanceFilter, popupHtml, router])
+  }, [center, listings, distanceFilter, popupHtml, router, setSelected])
 
   /* ----------------------------------------------------------------
    * When `selected` prop changes, pan & open popup
@@ -190,7 +185,7 @@ export default function Map({ center, listings, selected, distanceFilter }: MapP
   useEffect(() => {
     if (!selected) return
     const map = mapRef.current
-    const marker = markerByIdRef.current[selected.id]
+    const marker = markerByIdRef.current[selected]
     if (map && marker) {
       map.setView(marker.getLatLng(), map.getZoom(), { animate: true })
       marker.openPopup()

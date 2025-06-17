@@ -1,6 +1,8 @@
 "use client"
 
+import { socket } from "@/app/socket"
 import DateInput from "@/app/ui/DateInput"
+import { Listing } from "@/lib/types"
 
 import { useRouter } from "next/navigation"
 import { ChangeEvent, FormEvent, useState } from "react"
@@ -104,6 +106,11 @@ export default function HostForm() {
         const text = await res.text()
         throw new Error(text || "Submission failed")
       }
+
+      const newL: Listing = await res.json()
+      socket.emit("new-listing-post", newL)
+      console.log("Broadcasting:", newL)
+
       router.push("/host/listings")
     } catch (err: any) {
       setError(err.message)

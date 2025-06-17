@@ -1,3 +1,4 @@
+import { socket } from "@/app/socket.ts"
 import { addListing } from "@/lib/data"
 import { getCoordinates } from "@/lib/geolocation"
 import { createBookingsTableIfNotExists, createListingsTableIfNotExists } from "@/lib/tasks"
@@ -72,6 +73,7 @@ export async function POST(req: NextRequest) {
     const newL = await addListing(listing)
 
     console.log(newL)
+
     /* let nextjs purge server cache for /host/listings */
     revalidatePath("/host/listings")
 

@@ -1,4 +1,6 @@
-import type { SerializableListing, SerializableListingWithReview } from "@/lib/types"
+"use client"
+
+import type { Listing, SerializableListing, SerializableListingWithReview } from "@/lib/types"
 
 /* We seperate the listings into a server component because it needs no event
    listeners, so would need no hydration on client. Rendering it on the server
@@ -10,8 +12,14 @@ import type { SerializableListing, SerializableListingWithReview } from "@/lib/t
 
 import RenterListingCard from "../ui/RenterListingCard"
 
-export default function ListingsTable({ listings }: { listings: SerializableListingWithReview[] }) {
-  if (!listings.length) {
+export default function ListingsTable({
+  loadedListings,
+  setLoadedListings,
+}: {
+  loadedListings: SerializableListingWithReview[]
+  setLoadedListings: (listings: SerializableListingWithReview[]) => void
+}) {
+  if (!loadedListings.length) {
     return (
       <div className="text-center mt-8">
         <p>No listings found.</p>
@@ -21,7 +29,7 @@ export default function ListingsTable({ listings }: { listings: SerializableList
 
   return (
     <div className="space-y-4">
-      {listings.map(l => (
+      {loadedListings.map(l => (
         <RenterListingCard key={l.id} listing={l} />
       ))}
     </div>

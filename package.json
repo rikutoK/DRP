@@ -1,11 +1,12 @@
 {
   "name": "impaas-template",
   "version": "0.1.0",
+  "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node server.ts",
     "build": "next build",
-    "start": "next start",
+    "start": "NODE_ENV=production node .next/standalone/server.js",
     "lint": "prettier --check '{app,components,lib}/**/*.{ts,tsx}'",
     "format": "prettier --write '{app,components,lib}/**/*.{ts,tsx}'"
   },
@@ -25,7 +26,9 @@
     "react-date-range": "^2.0.1",
     "react-dom": "^19.1.0",
     "react-leaflet": "^5.0.0",
-    "react-plock": "^3.5.1"
+    "react-plock": "^3.5.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.8",
@@ -37,12 +40,14 @@
     "@types/react": "^19",
     "@types/react-date-range": "^1.4.10",
     "@types/react-dom": "^19",
+    "@types/socket.io": "^3.0.1",
+    "@types/socket.io-client": "^1.4.36",
     "daisyui": "^5.0.43",
     "eslint": "^9",
     "eslint-config-next": "15.3.2",
     "postcss": "^8.5.4",
     "tailwindcss": "^4.1.8",
-    "typescript": "^5"
+    "typescript": "^5.8.3"
   },
   "license": "MIT",
   "contributors": [

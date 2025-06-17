@@ -5,6 +5,7 @@ import Modal from "@/app/ui/Modal"
 import { ReviewStatsType, ReviewType } from "@/lib/reviews"
 import type { SerializableListing } from "@/lib/types"
 
+import { ListingContext } from "../BrowseShell.client"
 import dynamic from "next/dynamic"
 import React, { useMemo } from "react"
 
@@ -56,7 +57,7 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
           {/* Left: Description & details */}
           <div className="flex-1/2">
             {/* Title */}
-            <h1 className="my-6 text-5xl">{listing.street}</h1>
+            <h1 className="my-6 text-4xl">{listing.title}</h1>
             <p className="mb-4 text-lg">{listing.description}</p>
             <ul className="list-none p-0 mt-4 *:text-lg">
               <li>
@@ -126,7 +127,9 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
         <h2 className="text-4xl">Location</h2>
         <div className="size-full bg-gray-200 items-center justify-center overflow-hidden border rounded-lg">
           {coords && (
-            <Map center={{ postcode: listing.postcode, ...coords }} listings={[listingWithReview]} selected={null} />
+            <ListingContext.Provider value={{ selected: null, setSelected: () => {} }}>
+              <Map center={{ postcode: listing.postcode, ...coords }} listings={[listingWithReview]} />
+            </ListingContext.Provider>
           )}
           {!coords && <p className="text-lg"> Error when locating the listing</p>}
         </div>

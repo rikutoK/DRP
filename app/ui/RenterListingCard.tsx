@@ -1,3 +1,5 @@
+"use client"
+
 import ListingCardClient from "@/app/browse/ListingsSelectButton.client"
 import type { SerializableListingWithReview } from "@/lib/types"
 
