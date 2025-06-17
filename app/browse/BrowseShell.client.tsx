@@ -2,14 +2,17 @@
 
 /* the shell recieves the data from the server page and wires all the widgets
    like the map together on the client's end */
+import { formatDate } from "@/lib/formatters"
 import { SortOption, sortOptions } from "@/lib/sortOption"
-import type { SerializableListingWithReview } from "@/lib/types"
+import type { Listing, SerializableListingWithReview } from "@/lib/types"
 
+import ListingsTable from "./ListingsTable.server"
+
+import { socket } from "../socket"
 import CircularProgress from "@mui/material/CircularProgress"
 import dynamic from "next/dynamic"
 import { useRouter, useSearchParams } from "next/navigation"
 import React, { createContext, use, useCallback, useContext, useEffect, useMemo, useState } from "react"
-import ListingsTable from "./ListingsTable.server"
 
 /* Lazy-load heavy map (no SSR) on hydration */
 const Map = dynamic(() => import("@/app/browse/Map.client"), {
@@ -84,11 +87,53 @@ export default function BrowseShell({
   const [loadedListings, setLoadedListings] = useState<SerializableListingWithReview[]>(listings)
 
   useEffect(() => {
-    setLoadedListings(listings);
-  }, [listings]);
+    setLoadedListings(listings)
+  }, [listings])
+
+  useEffect(() => {
+    socket.on("new-listing", (listing: Listing) => {
+      const newListing = {
+        ...listing,
+        start_date: formatDate(listing.start_date),
+        end_date: formatDate(listing.end_date),
+        avg_rating: 0,
+      } as SerializableListingWithReview
+
+      const priceInRange = newListing.price >= minPrice && newListing.price <= maxPrice
+      const sizeInRange = newListing.size >= minSize && newListing.size <= maxSize
+
+      const dateInRange =
+        (!from || new Date(newListing.start_date) >= new Date(from)) &&
+        (!to || new Date(newListing.end_date) <= new Date(to))
+
+      if (!(priceInRange && sizeInRange && dateInRange)) return
+
+      let updatedListings = [...loadedListings, newListing]
+
+      if (sort === "price") {
+        updatedListings.sort((a, b) => a.price - b.price)
+      } else if (sort === "size") {
+        updatedListings.sort((a, b) => a.size - b.size)
+      } else {
+        updatedListings.sort((a, b) => b.avg_rating - a.avg_rating)
+      }
+
+      setLoadedListings(updatedListings)
+    })
+
+    socket.on("connect_error", (err: any) => {
+      console.error("Connection failed:", err.message)
+    })
+
+    return () => {
+      socket.off("new-listing")
+      socket.off("connect_error")
+      console.log("Disconnecting from socket")
+    }
+  }, [loadedListings, minPrice, maxPrice, minSize, maxSize, from, to, radius, sort])
 
   /* selected listing for ListingContext */
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null)
 
   /* centre based on postcode */
   const defaultCentre = useMemo(

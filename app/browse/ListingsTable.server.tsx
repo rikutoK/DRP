@@ -11,28 +11,14 @@ import type { Listing, SerializableListing, SerializableListingWithReview } from
 */
 
 import RenterListingCard from "../ui/RenterListingCard"
-import { useEffect, useState } from "react"
-import { socket } from "../socket"
-import { formatDate } from "@/lib/formatters"
 
-export default function ListingsTable({ loadedListings, setLoadedListings }: { loadedListings: SerializableListingWithReview[], setLoadedListings: (listings: SerializableListingWithReview[]) => void }) {
-  useEffect(() => {
-    socket.on("new-listing", (listing: Listing) => {
-      const newListing = ({ ...listing, start_date: formatDate(listing.start_date), end_date: formatDate(listing.end_date), avg_rating: 0 } as SerializableListingWithReview);
-      setLoadedListings([newListing, ...loadedListings]);
-    });
-
-    socket.on("connect_error", (err: any) => {
-      console.error("Connection failed:", err.message);
-    });
-
-    return () => {
-      socket.off("new-listing");
-      socket.off("connect_error");
-      console.log("Disconnecting from socket");
-    };
-  }, [])
-
+export default function ListingsTable({
+  loadedListings,
+  setLoadedListings,
+}: {
+  loadedListings: SerializableListingWithReview[]
+  setLoadedListings: (listings: SerializableListingWithReview[]) => void
+}) {
   if (!loadedListings.length) {
     return (
       <div className="text-center mt-8">

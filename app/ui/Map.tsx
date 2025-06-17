@@ -3,11 +3,11 @@
 import { Coordinate } from "@/lib/coordinate"
 import type { SerializableListingWithReview } from "@/lib/types"
 
+import { useListingContext } from "../browse/BrowseShell.client"
 import { Circle, Icon, LayerGroup, Map as LeafletMap, Marker, type PopupEvent, TileLayer } from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef } from "react"
-import { useListingContext } from "../browse/BrowseShell.client"
 
 /* ------------------------------------------------------------------
  * Types & Constants
