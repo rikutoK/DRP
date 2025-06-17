@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "ts-node server.ts",
+    "dev": "node server.ts",
     "build": "next build",
     "start": "NODE_ENV=production node .next/standalone/server.js",
     "lint": "prettier --check '{app,components,lib}/**/*.{ts,tsx}'",
@@ -45,10 +45,8 @@
     "daisyui": "^5.0.43",
     "eslint": "^9",
     "eslint-config-next": "15.3.2",
-    "node": "^24.2.0",
     "postcss": "^8.5.4",
     "tailwindcss": "^4.1.8",
-    "ts-node": "^10.9.2",
     "typescript": "^5.8.3"
   },
   "license": "MIT",
