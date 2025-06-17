@@ -8,13 +8,8 @@ import type { SerializableListingWithReview } from "@/lib/types"
 import CircularProgress from "@mui/material/CircularProgress"
 import dynamic from "next/dynamic"
 import { useRouter, useSearchParams } from "next/navigation"
-import React, { createContext, use, useCallback, useEffect, useMemo, useState } from "react"
+import React, { createContext, use, useCallback, useContext, useEffect, useMemo, useState } from "react"
 import ListingsTable from "./ListingsTable.server"
-
-/* context so child client components can select a listing */
-export const SelectionContext = createContext<{
-  select: (l: SerializableListingWithReview) => void
-}>({ select: () => {} })
 
 /* Lazy-load heavy map (no SSR) on hydration */
 const Map = dynamic(() => import("@/app/browse/Map.client"), {
@@ -50,7 +45,20 @@ type Props = {
   sort: SortOption | null
 }
 
-type Selected = { id: number; token: number } | null
+export type ListingContextType = {
+  selected: number | null
+  setSelected: React.Dispatch<React.SetStateAction<number | null>>
+}
+
+export const ListingContext = createContext<ListingContextType | null>(null)
+
+export function useListingContext() {
+  const context = useContext(ListingContext)
+  if (!context) {
+    throw new Error("useListingContext must be used within a ListingContext.Provider")
+  }
+  return context
+}
 
 /* owns local UI state, not data fetching */
 export default function BrowseShell({
@@ -75,13 +83,8 @@ export default function BrowseShell({
 
   const [loadedListings, setLoadedListings] = useState<SerializableListingWithReview[]>(listings)
 
-  /* which listing (if any) is currently selected */
-  const [selected, setSelected] = useState<Selected>(null)
-
-  /* stable callback to pass through context */
-  const select = useCallback((l: SerializableListingWithReview) => {
-    setSelected({ id: l.id, token: Date.now() })
-  }, [])
+  /* selected listing for ListingContext */
+  const [selected, setSelected] = useState<number | null>(null);
 
   /* centre based on postcode */
   const defaultCentre = useMemo(
@@ -96,7 +99,7 @@ export default function BrowseShell({
   const distanceFilter = radius === null ? undefined : radius
 
   return (
-    <SelectionContext.Provider value={{ select }}>
+    <ListingContext.Provider value={{ selected, setSelected }}>
       <div className="flex h-screen">
         {/* LEFT COLUMN: filters + cards */}
         <aside className="w-[500px] px-4 pb-4 overflow-y-auto space-y-4">
@@ -131,8 +134,8 @@ export default function BrowseShell({
       */}
 
         {/* RIGHT --- map */}
-        <Map center={defaultCentre} listings={loadedListings} selected={selected} distanceFilter={distanceFilter} />
+        <Map center={defaultCentre} listings={loadedListings} distanceFilter={distanceFilter} />
       </div>
-    </SelectionContext.Provider>
+    </ListingContext.Provider>
   )
 }

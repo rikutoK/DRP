@@ -8,6 +8,7 @@ import type { SerializableListing } from "@/lib/types"
 
 import dynamic from "next/dynamic"
 import React, { useMemo } from "react"
+import { ListingContext } from "../BrowseShell.client"
 
 // Dynamically import client-only modules
 const BookingForm = dynamic(() => import("@/app/book/[id]/BookingForm.client"), {
@@ -128,7 +129,9 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
         <h2 className="text-4xl">Location</h2>
         <div className="size-full bg-gray-200 items-center justify-center overflow-hidden border rounded-lg">
           {coords && (
-            <Map center={{ postcode: listing.postcode, ...coords }} listings={[listingWithReview]} selected={null} />
+            <ListingContext.Provider value={{selected: null, setSelected: () => {}}}>
+              <Map center={{ postcode: listing.postcode, ...coords }} listings={[listingWithReview]} />
+            </ListingContext.Provider>
           )}
           {!coords && <p className="text-lg"> Error when locating the listing</p>}
         </div>
