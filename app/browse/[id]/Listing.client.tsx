@@ -57,7 +57,7 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
           {/* Left: Description & details */}
           <div className="flex-1/2">
             {/* Title */}
-            <h1 className="my-6 text-5xl">{listing.street}</h1>
+            <h1 className="my-6 text-4xl">{listing.title}</h1>
             <p className="mb-4 text-lg">{listing.description}</p>
             <ul className="list-none p-0 mt-4 *:text-lg">
               <li>
