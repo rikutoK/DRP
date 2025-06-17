@@ -144,7 +144,7 @@ export default function Map({ center, listings, distanceFilter }: MapProps) {
 
     /* Popup open/close side‑effects */
     const onPopupOpen = (e: PopupEvent) => {
-      const popupEl = e.popup.getElement();
+      const popupEl = e.popup.getElement()
       if (!popupEl) return
       const card = popupEl.querySelector<HTMLDivElement>(".listing-popup[data-listing-id]")
       if (!card) return
@@ -159,12 +159,16 @@ export default function Map({ center, listings, distanceFilter }: MapProps) {
         prefetched.current.add(Number(id))
       }
 
-      popupEl.addEventListener("click", (event) => {
-        const clickedCard = (event.target as HTMLElement).closest(".listing-popup[data-listing-id]") as HTMLDivElement;
-        if (!clickedCard) return;
-        const id = Number(clickedCard.dataset.listingId);
-        if (id) router.push(`/browse/${id}`);
-      }, { once: true });
+      popupEl.addEventListener(
+        "click",
+        event => {
+          const clickedCard = (event.target as HTMLElement).closest(".listing-popup[data-listing-id]") as HTMLDivElement
+          if (!clickedCard) return
+          const id = Number(clickedCard.dataset.listingId)
+          if (id) router.push(`/browse/${id}`)
+        },
+        { once: true },
+      )
     }
 
     const onPopupClose = (e: PopupEvent) => {
