@@ -1,6 +1,7 @@
 import connection from "./db"
 import { formatDate } from "./formatters"
 import { createReviewsTableIfNotExists } from "./reviews"
+import { SortOption } from "./sortOption"
 import { createListingsTableIfNotExists } from "./tasks"
 /* --------------------- Booking Helpers ----------------------------- */
 
@@ -18,7 +19,7 @@ export interface ListingsFilter {
   sizeMax?: number
   startDate?: string
   endDate?: string
-  sortBy?: "price" | "size"
+  sortBy?: SortOption
 }
 
 export async function getListings(): Promise<SerializableListing[]> {
@@ -97,14 +98,14 @@ export async function getListingsWithAvgReview(filters: ListingsFilter = {}): Pr
 
   if (startDate != null && endDate != null) {
     conditions.push("l.start_date <= ?")
-    params.push(startDate)
+    params.push(new Date(startDate))
     conditions.push("l.end_date >= ?")
-    params.push(endDate)
+    params.push(new Date(endDate))
   }
 
   if (conditions.length) sql += ` WHERE ${conditions.join(" AND ")}`
 
-  sql += sortBy === "price" || sortBy === "size" ? ` ORDER BY l.${sortBy} ASC` : " ORDER BY l.id DESC"
+  sql += sortBy !== undefined ? ` ORDER BY ${sortBy} ${sortBy == "avg_rating" ? "DESC" : "ASC"}` : " ORDER BY l.id DESC"
 
   const [rows] = await connection.query<any[]>(sql, params)
 
@@ -221,7 +222,7 @@ export async function addBooking(
         start, end,
         items, stored_items, host_notes)
      VALUES (?,?, 'pending', ?, ?, ?, ?, ?)`,
-    [listingId, renterName, bookingStart, bookingEnd, JSON.stringify(items), stored, notes],
+    [listingId, renterName, new Date(bookingStart), new Date(bookingEnd), JSON.stringify(items), stored, notes],
   )
 
   console.log("Added booking with id: ", listingId)

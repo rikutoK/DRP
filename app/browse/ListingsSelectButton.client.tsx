@@ -32,7 +32,7 @@ export default function ListingCardClient({
           rounded-lg
           px-4 py-2
           transition-shadow duration-150
-          hover:shadow-lg hover:-translate-y-1
+          hover:shadow-md hover:-translate-y-1
           cursor-pointer` + (selected === listing.id ? "\nbg-yellow-500/20" : "")}
     >
       {children}

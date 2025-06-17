@@ -1,5 +1,7 @@
 "use client"
 
+import DateInput from "./DateInput"
+
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import React, { useCallback, useEffect, useRef, useState } from "react"
@@ -30,9 +32,15 @@ export default function StartButtons() {
     if (Object.keys(newErrors).length) return
 
     const params = new URLSearchParams({ pc, from, to })
-    router.push(`/browse?${params.toString()}`)
+    router.push(`/browse?sort=price&${params.toString()}`)
     closeModal()
   }, [pc, from, to, router, closeModal])
+
+  const commitRange: (dates: (string | undefined)[]) => void = dates => {
+    const [from, to] = dates
+    setFrom(from || "")
+    setTo(to || "")
+  }
 
   return (
     <div className="inline-flex gap-4">
@@ -57,23 +65,7 @@ export default function StartButtons() {
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-medium">Date Range</label>
-              <div className="flex gap-2">
-                <input
-                  type="date"
-                  className={`input w-full ${errors.from ? "input-error" : ""}`}
-                  value={from}
-                  onChange={e => setFrom(e.target.value)}
-                />
-                <input
-                  type="date"
-                  className={`input w-full ${errors.to ? "input-error" : ""}`}
-                  value={to}
-                  onChange={e => setTo(e.target.value)}
-                />
-              </div>
-            </div>
+            <DateInput callbackFunc={commitRange} minDate={new Date()} />
 
             <button className="btn btn-primary w-full" onClick={onSearch}>
               Search

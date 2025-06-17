@@ -1,5 +1,7 @@
 "use client"
 
+import DateInput from "@/app/ui/DateInput"
+
 import { socket } from "@/app/socket"
 import { Listing } from "@/lib/types"
 import { useRouter } from "next/navigation"
@@ -115,11 +117,16 @@ export default function HostForm() {
     }
   }
 
+  const commitRange: (dates: (string | undefined)[]) => void = dates => {
+    const [from, to] = dates
+    setStartDate(from || "")
+    setEndDate(to || "")
+    console.log("Date range committed:", from, to)
+  }
+
   return (
     <div className="max-w-3xl mx-auto p-6">
       <h1 className="text-3xl font-semibold mb-4">New Listing</h1>
-      {error && <div className="mb-4 p-2 bg-red-100 text-red-800 rounded">{error}</div>}
-
       {step === 1 && (
         <form
           onSubmit={e => {
@@ -160,7 +167,7 @@ export default function HostForm() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium">Size (sqft)</label>
+              <label className="block text-sm font-medium">Size (sq ft)</label>
               <input
                 type="number"
                 min="0"
@@ -171,7 +178,7 @@ export default function HostForm() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium">Price (£)</label>
+              <label className="block text-sm font-medium">Price per day (£)</label>
               <input
                 type="number"
                 min="0"
@@ -184,27 +191,9 @@ export default function HostForm() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium">Start Date</label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={e => setStartDate(e.target.value)}
-                className="input w-full"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium">End Date</label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={e => setEndDate(e.target.value)}
-                className="input w-full"
-                required
-              />
-            </div>
+          <div>
+            <label className="ml-10 mb-1 block text-sm font-medium">Available date range</label>
+            <DateInput callbackFunc={commitRange} minDate={new Date()} />
           </div>
 
           <div>
@@ -212,7 +201,7 @@ export default function HostForm() {
             <input type="file" multiple accept="image/*" onChange={onPhotoChange} className="mt-1" />
             <p className="text-sm mt-1">{photos.length} photo(s) selected</p>
           </div>
-
+          {error && <div className="mb-4 p-2 bg-red-100 text-red-800 rounded">{error}</div>}
           <div className="flex justify-end">
             <button type="submit" className="btn btn-primary">
               Next
@@ -261,6 +250,7 @@ export default function HostForm() {
             />
           </div>
 
+          {error && <div className="mb-4 p-2 bg-red-100 text-red-800 rounded">{error}</div>}
           <div className="flex justify-between">
             <button type="button" onClick={prevStep} className="btn">
               Back

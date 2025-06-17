@@ -2,7 +2,6 @@
 
 import BackButton from "@/app/ui/Back"
 import Modal from "@/app/ui/Modal"
-import Navbar from "@/app/ui/Navbar"
 import { ReviewStatsType, ReviewType } from "@/lib/reviews"
 import type { SerializableListing } from "@/lib/types"
 
@@ -50,7 +49,6 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
 
   return (
     <>
-      <Navbar />
       <section className="mx-36 my-6">
         {/* Back button */}
         <BackButton text="← Back to all listings" />
