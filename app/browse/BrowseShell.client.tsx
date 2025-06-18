@@ -92,39 +92,39 @@ export default function BrowseShell({
 
   useEffect(() => {
     socket.on("new-listing", (listing: Listing) => {
-      router.refresh();
-    //   const newListing = {
-    //     ...listing,
-    //     start_date: formatDate(listing.start_date),
-    //     end_date: formatDate(listing.end_date),
-    //     avg_rating: 0,
-    //   } as SerializableListingWithReview
+      router.refresh()
+      //   const newListing = {
+      //     ...listing,
+      //     start_date: formatDate(listing.start_date),
+      //     end_date: formatDate(listing.end_date),
+      //     avg_rating: 0,
+      //   } as SerializableListingWithReview
 
-    //   console.log("New listing: ", newListing)
+      //   console.log("New listing: ", newListing)
 
-    //   const priceInRange =
-    //     newListing.price >= (initialMinPrice ?? 0) && newListing.price <= (initialMaxPrice ?? Infinity)
-    //   const sizeInRange = newListing.size >= (initialMinSize ?? 0) && newListing.size <= (initialMaxSize ?? Infinity)
+      //   const priceInRange =
+      //     newListing.price >= (initialMinPrice ?? 0) && newListing.price <= (initialMaxPrice ?? Infinity)
+      //   const sizeInRange = newListing.size >= (initialMinSize ?? 0) && newListing.size <= (initialMaxSize ?? Infinity)
 
-    //   const dateInRange =
-    //     (!from || new Date(newListing.start_date) <= new Date(from)) &&
-    //     (!to || new Date(newListing.end_date) >= new Date(to))
+      //   const dateInRange =
+      //     (!from || new Date(newListing.start_date) <= new Date(from)) &&
+      //     (!to || new Date(newListing.end_date) >= new Date(to))
 
-    //   if (!(priceInRange && sizeInRange && dateInRange)) return
+      //   if (!(priceInRange && sizeInRange && dateInRange)) return
 
-    //   console.log("In the filter. Inserting new listing")
+      //   console.log("In the filter. Inserting new listing")
 
-    //   let updatedListings = [...loadedListings, newListing]
+      //   let updatedListings = [...loadedListings, newListing]
 
-    //   if (sort === "price") {
-    //     updatedListings.sort((a, b) => a.price - b.price)
-    //   } else if (sort === "size") {
-    //     updatedListings.sort((a, b) => a.size - b.size)
-    //   } else {
-    //     updatedListings.sort((a, b) => b.avg_rating - a.avg_rating)
-    //   }
+      //   if (sort === "price") {
+      //     updatedListings.sort((a, b) => a.price - b.price)
+      //   } else if (sort === "size") {
+      //     updatedListings.sort((a, b) => a.size - b.size)
+      //   } else {
+      //     updatedListings.sort((a, b) => b.avg_rating - a.avg_rating)
+      //   }
 
-    //   setLoadedListings(updatedListings)
+      //   setLoadedListings(updatedListings)
     })
 
     socket.on("connect_error", (err: any) => {
