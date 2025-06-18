@@ -68,6 +68,16 @@ export default function Listing({ listing, reviews, reviewStats, coords }: Listi
                 <strong>Size:</strong> {listing.size} sqft
               </li>
             </ul>
+            {listing.prohibited_items && listing.prohibited_items.length > 0 && (
+              <div className="mt-4">
+                <p className="font-semibold text-lg mb-2">Prohibited items:</p>
+                <ul className="list-disc ml-6 *:text-lg">
+                  {listing.prohibited_items.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="flex *:m-4 ">
               <p className="place-content-center text-3xl">£{listing.price}</p>
               <Modal>
