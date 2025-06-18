@@ -4,6 +4,7 @@ import connection from "./db"
 import { getRandomSubset } from "./random"
 
 import { ResultSetHeader } from "mysql2"
+import { PHOTOS } from "@/app/api/listingexample/route"
 
 export type ReviewType = {
   /** The id of the review */
@@ -130,19 +131,19 @@ export async function likeReview(reviewId: number, dislike = false): Promise<boo
 function REVIEW_QUERIES(listing_id: number): string[] {
   return [
     // 5-star reviews
-    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Alice', 'Great Service', 'The staff were really helpful and the facility was spotless.', 5, '2025-05-01 14:30:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');`,
+    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Alice', 'Great Service', 'The staff were really helpful and the facility was spotless.', 5, '2025-05-01 14:30:00', '${JSON.stringify(getRandomSubset(PHOTOS, 2))}');`,
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'David', 'Very Satisfied', 'Easy to book and good security. Highly recommend.', 5, '2025-05-05 17:45:00', '');`,
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Frank', 'Convenient and Clean', 'Storage was easy to access and very clean. Staff was friendly too.', 5, '2025-05-07 11:20:00', '');`,
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Hannah', 'Super Secure', 'Felt confident leaving my stuff here. Great security system.', 5, '2025-05-09 09:30:00', '');`,
-    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Lara', 'Easy Access', '24/7 access made everything super convenient for me.', 5, '2025-05-11 18:25:00', '["/api/uploads/1749041897947-qtr_test_img.jpg", "/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');`,
+    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Lara', 'Easy Access', '24/7 access made everything super convenient for me.', 5, '2025-05-11 18:25:00', '${JSON.stringify(getRandomSubset(PHOTOS, 2))}');`,
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Zane', 'Perfect Experience', 'Absolutely flawless from start to finish. Highly recommended!', 5, '2025-05-23 15:40:00', '');`,
 
     // 4-star reviews
-    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Bob', 'Decent Experience', 'Had no major issues. The location is a bit far though.', 4, '2025-05-03 10:15:00', '["/api/uploads/1749041897993-imp-130820-campus1-lib-008_136473_001 (1).jpg"]');`,
+    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Bob', 'Decent Experience', 'Had no major issues. The location is a bit far though.', 4, '2025-05-03 10:15:00', '${JSON.stringify(getRandomSubset(PHOTOS, 1))}');`,
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Julia', 'Helpful Staff', 'I wasn’t sure how much space I needed but they helped me figure it out.', 4, '2025-05-10 10:00:00', '');`,
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Oscar', 'Did the Job', 'Nothing fancy but got the job done. Good enough.', 4, '2025-05-13 11:05:00', '');`,
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Xander', 'Pretty Good', 'Good experience overall, but could be closer to campus.', 4, '2025-05-20 12:00:00', '');`,
-    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Mona', 'Spacious and Reliable', 'Plenty of space and everything worked as expected. Would use again.', 4, '2025-05-22 13:15:00', '');`,
+    `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Mona', 'Spacious and Reliable', 'Plenty of space and everything worked as expected. Would use again.', 4, '2025-05-22 13:15:00', '${JSON.stringify(getRandomSubset(PHOTOS, undefined, 2))}');`,
 
     // 3-star reviews
     `INSERT INTO reviews (listing_id, author, title, text, rating, date, photos) VALUES (${listing_id}, 'Grace', 'Average Storage', 'Nothing special. It did the job but nothing stood out.', 3, '2025-05-08 16:40:00', '');`,
