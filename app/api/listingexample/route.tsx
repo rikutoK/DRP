@@ -118,7 +118,7 @@ const createRandomListing = (): Omit<Listing, "id"> => {
       "Varden Street",
       "Wotton Road",
       "York Grove",
-      "Zetland Street"
+      "Zetland Street",
     ])}`,
     city: "London",
     postcode: `${choose(["W1", "SW7", "SW10", "W2"])} ${getRandomInt(1, 9)}${String.fromCharCode(getRandomInt(65, 90))}${String.fromCharCode(getRandomInt(65, 90))}`,

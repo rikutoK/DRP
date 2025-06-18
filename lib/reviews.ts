@@ -1,10 +1,10 @@
+import { PHOTOS } from "@/app/api/listingexample/route"
 import { formatDate } from "@/lib/formatters"
 
 import connection from "./db"
 import { getRandomSubset } from "./random"
 
 import { ResultSetHeader } from "mysql2"
-import { PHOTOS } from "@/app/api/listingexample/route"
 
 export type ReviewType = {
   /** The id of the review */
