@@ -39,7 +39,7 @@ export function getRandomSubset<T>(sourceArray: ReadonlyArray<T>, subsetSize?: n
   }
 
   if (min !== undefined) {
-    actualSubsetSize = Math.max(actualSubsetSize, min)
+    actualSubsetSize = Math.min(actualSubsetSize, min)
   }
 
   if (actualSubsetSize === 0) {

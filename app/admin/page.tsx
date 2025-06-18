@@ -41,6 +41,15 @@ export default function Page() {
     else setResult("Done")
   }
 
+  const handleDelete = async () => {
+    const res = await fetch(`/api/deleteFiles`, {
+      method: "GET",
+    })
+    const code = await res.status
+    if (code != 200) setError("An error occured")
+    else setResult("Done")
+  }
+
   return (
     <div className="flex flex-col *:my-4 items-center justify-center min-h-screen bg-gray-50">
       <button onClick={handleClick} className="btn btn-secondary btn-wide">
@@ -51,6 +60,9 @@ export default function Page() {
       </button>
       <button disabled={disabled} onClick={() => handleClickExample("listing")} className="btn btn-primary btn-wide">
         Create Listing Examples
+      </button>
+      <button onClick={() => handleDelete()} className="btn btn-primary btn-wide">
+        Delete files
       </button>
 
       {error && <p className="text-red-600 mt-6">{error}</p>}
